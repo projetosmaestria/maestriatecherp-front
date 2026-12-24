@@ -20,6 +20,11 @@ import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
  *   contar: (definicao) => Promise<number>, // total com a definição + filtros da tela
  *   aoAplicar: (definicao | null) => {},    // recarrega a grid
  * });
+ * Dentro de um formulário (ex.: montagem de Meus relatórios, general/custom_reports), sem aplicar nem salvar à parte:
+ *   embutido: true, carregar: () => Promise<{ campos }>, aoMudar: () => {}
+ *   fixo: true   só os valores das condições podem mudar (perguntas ao abrir um relatório)
+ * filtro.rascunho() / filtro.pendencias(paraAplicar) / filtro.usar(definicao)
+ *
  * filtro.definicao() / filtro.descricao() / filtro.estado() / filtro.restaurar(estado) / filtro.limpar()
  */
 
@@ -57,11 +62,11 @@ export function criarFiltroAvancado(opcoes) {
     /* ---------- catálogo ---------- */
 
     async function carregarCatalogo() {
-        const resposta = await api_get(opcoes.catalogo, {}).catch(() => null);
+        const resposta = await (opcoes.carregar ? opcoes.carregar() : api_get(opcoes.catalogo, {})).catch(() => null);
         const lista = resposta && Array.isArray(resposta.campos) ? resposta.campos : [];
         campos = new Map(lista.map((c) => [c.campo, c]));
         atalhos = resposta && Array.isArray(resposta.atalhos) ? resposta.atalhos : [];
-        await carregarSalvos();
+        if (!opcoes.embutido) await carregarSalvos();
     }
 
     async function carregarSalvos() {
@@ -128,7 +133,7 @@ export function criarFiltroAvancado(opcoes) {
             const campo = campos.get(i.campo);
             if (!campo) return lista.push({ item: i, texto: "Escolha o campo da condição" });
             if (!i.operador) return lista.push({ item: i, texto: `Escolha como comparar "${campo.rotulo}"` });
-            if (campo.parametro && !i.parametro && !(i.perguntar && !paraAplicar)) lista.push({ item: i, texto: `Escolha o ${campo.parametro.rotulo.toLowerCase()} em "${campo.rotulo}"` });
+            if (campo.parametro && !i.parametro && (opcoes.embutido || !(i.perguntar && !paraAplicar))) lista.push({ item: i, texto: `Escolha o ${campo.parametro.rotulo.toLowerCase()} em "${campo.rotulo}"` });
             if (!precisaValor(campo, i.operador)) return;
             const v = i.valor;
             const faltando = v === undefined || v === null || v === "" || (Array.isArray(v) && (!v.length || v.some((x) => x === "" || x === null || x === undefined)));
@@ -189,6 +194,13 @@ export function criarFiltroAvancado(opcoes) {
         const id = `fa_${++sequencia}`;
         c._id = id;
         const campo = campos.get(c.campo);
+        if (opcoes.fixo) {
+            return `
+            <div class="form-group fa-condicao fa-fixa${c._pendente ? " fa-pendente" : ""}" data-id="${id}">
+                <label for="${id}_valor">${escapar(descreverCondicao({ ...c, valor: "", perguntar: false }).trim())}</label>
+                <div class="fa-valor">${htmlValor(c, campo, id)}</div>
+            </div>`;
+        }
         const ops = campo ? campo.operadores : [];
         const parametro = campo && campo.parametro
             ? `<select class="form-control fa-parametro" aria-label="${escapar(campo.parametro.rotulo)}"><option value="">${escapar(campo.parametro.rotulo)}…</option>
@@ -204,7 +216,7 @@ export function criarFiltroAvancado(opcoes) {
                 <div class="fa-valor">${htmlValor(c, campo, id)}</div>
                 <div class="fa-acoes-condicao">
                     ${podePerguntar ? `<button type="button" class="btn btn-sm ${c.perguntar ? "btn-warning" : "btn-light border"} fa-perguntar" aria-pressed="${c.perguntar ? "true" : "false"}"
-                        title="Perguntar ao usar: o valor é pedido cada vez que o filtro salvo é aplicado"><i class="fas fa-question"></i></button>` : ""}
+                        title="Perguntar ao usar: o valor é pedido cada vez que o ${opcoes.embutido ? "relatório é aberto" : "filtro salvo é aplicado"}"><i class="fas fa-question"></i></button>` : ""}
                     <button type="button" class="btn btn-sm btn-light border fa-remover" title="Remover condição" aria-label="Remover condição"><i class="fas fa-trash-alt"></i></button>
                 </div>
             </div>`;
@@ -214,6 +226,7 @@ export function criarFiltroAvancado(opcoes) {
         const itens = g.itens.map((i) => (ehGrupo(i) ? htmlGrupo(i, nivel + 1) : htmlCondicao(i))).join("");
         const id = `fg_${++sequencia}`;
         g._id = id;
+        if (opcoes.fixo) return itens;
         const seletor = `<select class="form-control form-control-sm fa-op" aria-label="Combinação"><option value="E" ${g.op !== "OU" ? "selected" : ""}>todas</option><option value="OU" ${g.op === "OU" ? "selected" : ""}>qualquer uma</option></select>`;
         const cabecalho = nivel === 1
             ? `<div class="fa-grupo-cabecalho">Mostrar ${escapar(plural)} que atendem ${seletor} das condições:</div>`
@@ -222,7 +235,7 @@ export function criarFiltroAvancado(opcoes) {
         return `
             <div class="fa-grupo fa-nivel-${nivel}" data-id="${id}">
                 ${cabecalho}
-                <div class="fa-itens">${itens || (nivel === 1 ? `<p class="fa-vazio">Nenhuma condição. Adicione a primeira ou comece por um filtro pronto em <b>Filtros salvos</b>.</p>` : "")}</div>
+                <div class="fa-itens">${itens || (nivel === 1 ? `<p class="fa-vazio">Nenhuma condição. ${opcoes.embutido ? "O relatório traz tudo o que você pode ver no período." : "Adicione a primeira ou comece por um filtro pronto em <b>Filtros salvos</b>."}</p>` : "")}</div>
                 <div class="fa-grupo-rodape">
                     <button type="button" class="btn btn-sm btn-link fa-add-condicao"><i class="fas fa-plus mr-1"></i>Adicionar condição</button>
                     ${nivel < MAX_NIVEIS ? `<button type="button" class="btn btn-sm btn-link fa-add-grupo" title="Um grupo junta condições com outra combinação (ex.: uma OU outra)"><i class="fas fa-layer-group mr-1"></i>Adicionar grupo</button>` : ""}
@@ -289,6 +302,7 @@ export function criarFiltroAvancado(opcoes) {
     }
 
     function agendarContagem() {
+        if (opcoes.embutido) return opcoes.aoMudar && opcoes.aoMudar();
         clearTimeout(temporizadorContagem);
         const $contagem = $painel.find(".fa-contagem");
         const def = limparDefinicao(edicao);
@@ -599,7 +613,8 @@ export function criarFiltroAvancado(opcoes) {
 
     /* ---------- início ---------- */
 
-    $painel.hide().html(`
+    if (opcoes.embutido) $painel.html('<div class="fa-arvore"></div>');
+    else $painel.hide().html(`
         <div class="fa-painel-cabecalho">
             <h2 class="fa-titulo">Filtro avançado <span class="fa-titulo-carregado"></span></h2>
             <button type="button" class="close fa-fechar" aria-label="Fechar">&times;</button>
@@ -616,8 +631,27 @@ export function criarFiltroAvancado(opcoes) {
     ligarEventos();
     pronto = carregarCatalogo().then(() => desenhar());
 
+    /** O que está no painel, sem os controles da tela. */
+    const rascunho = () => {
+        const def = limparDefinicao(edicao);
+        return def.itens.length ? limparParaSalvar(def) : null;
+    };
+
     return {
         pronto: () => pronto,
+        rascunho,
+        descreverRascunho: () => descreverGrupo(limparDefinicao(edicao)),
+        /** O que falta preencher (textos); com `marcar`, destaca as condições no painel. */
+        pendencias(paraAplicar = false, marcar = false) {
+            const lista = problemas(edicao, paraAplicar);
+            if (marcar) lista.forEach((p) => $painel.find(`[data-id="${p.item._id}"]`).addClass("fa-pendente"));
+            return [...new Set(lista.map((p) => p.texto))];
+        },
+        async usar(definicao) {
+            await pronto;
+            edicao = definicao && definicao.itens ? copia(definicao) : grupoVazio();
+            desenhar();
+        },
         definicao: () => (aplicado ? limparParaSalvar(aplicado) : null),
         descricao: () => (aplicado ? `${carregado && carregado.nome ? carregado.nome + ": " : ""}${descreverGrupo(aplicado)}` : ""),
         estado: () => ({ aplicado: aplicado ? limparParaSalvar(aplicado) : null, carregado: carregado ? { ...carregado, perguntas: null } : null }),

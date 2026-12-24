@@ -189,6 +189,7 @@ class UserLog extends BaseController
         'empresas_recibo' => ['nome' => 'Configuração do recibo', 'tela' => 'param/receipt_text?filial='],
         'empresas_termo' => ['nome' => 'Termo dos livros fiscais', 'tela' => 'param/fiscal_term_text?filial='],
         'empresas_holerite' => ['nome' => 'Configuração do holerite', 'tela' => 'param/payslip_text?filial='],
+        'ibpt' => ['nome' => 'Tabela IBPT', 'tela' => 'param/ibpt#'],
         'parametros_indice' => ['nome' => 'Índice dos produtos indexados', 'tela' => 'param/product_index#'],
         'configuracao_notificacao_tarefa' => ['nome' => 'Notificação de tarefas', 'tela' => 'param/task_notifications?abrir='],
         // Ações do supervisor (o código do registro é 0 e é ignorado)
@@ -216,6 +217,7 @@ class UserLog extends BaseController
         'contabil_publicidade' => ['nome' => 'Planejamento e realização em publicidade (por empresa)', 'tela' => 'accounting/advertising_fund?filial='],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
         'contabil_lote_mvto' => ['nome' => 'Lançamentos contábeis (Contábil)', 'tela' => 'accounting/entries/view/'],
+        'relatorio_personalizado' => ['nome' => 'Meus relatórios', 'tela' => 'general/custom_reports/view/'],
         'contabil_lote_exportacao' => ['nome' => 'Exportação para o Cordilheira (Contábil e Escrita)', 'tela' => 'accounting/cordilheira/view/'],
         'contabil_historico' => ['nome' => 'Histórico contábil (Contábil)', 'tela' => 'accounting/histories/view/'],
         'resumo_contabil' => ['nome' => 'Blocos do resumo do balancete (Contábil)', 'tela' => 'accounting/trial_balance_blocks/'],

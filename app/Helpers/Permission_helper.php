@@ -2166,6 +2166,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
             ],
+            // Parâmetros > Tabela IBPT (permissão criada pelo Maestria ERP; no desktop a importação não confere nenhuma)
+            '1072' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1072 - Tabela IBPT',
+                'objeto' => 'a Tabela IBPT',
+                'funcoes' => ['01' => ['consultar a Tabela IBPT', 'Consultar'], '02' => ['importar a Tabela IBPT', 'Importar'], '03' => ['emitir relatórios da Tabela IBPT', 'Relatórios']],
+            ],
             '076' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 076 - Parâmetros do sistema',
                 'funcoes' => ['01' => ['alterar os parâmetros do sistema', 'Acessar']],
@@ -2232,6 +2238,19 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['reenviar e cancelar envios do MaestriaTech Chat', 'Reenviar e cancelar envios'],
                     '05' => ['exportar os envios do MaestriaTech Chat', 'Relatórios'],
                     '06' => ['configurar a cobrança automática pelo MaestriaTech Chat', 'Configurar a cobrança automática'],
+                ],
+            ],
+            // Meus relatórios (gerador): os dados de cada relatório ainda seguem a permissão da tela de origem
+            '1071' => [
+                'caminho' => 'Aba Venda e Faturamento, Contábil e Escrita ou Financeiro &gt; Supervisor &gt; 1071 - Meus relatórios',
+                'objeto' => 'relatórios em Meus relatórios',
+                'funcoes' => [
+                    '01' => ['abrir Meus relatórios', 'Consultar'],
+                    '02' => ['criar relatórios', 'Novo'],
+                    '03' => ['alterar relatórios', 'Alterar'],
+                    '04' => ['excluir relatórios', 'Excluir'],
+                    '05' => ['exportar em Meus relatórios', 'Exportar'],
+                    '06' => ['compartilhar relatórios com todos', 'Compartilhar com todos'],
                 ],
             ],
             // API Distribuidor: pedidos lidos do distribuidor e fila de produtos (a configuração segue a 1014; a API confere de novo)
@@ -2603,7 +2622,7 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
@@ -2612,7 +2631,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 4 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }
