@@ -105,6 +105,14 @@ export function editar({ titulo, subtitulo = "", corpo, aoConfirmar, rotulo = "A
     return $m;
 }
 
+/** Janela de `editar` aberta por cima de outra (faturar pedido): fica acima dela e, ao fechar, devolve a rolagem. */
+export function porCimaDeOutra($m) {
+    if (!$(".modal.show").not($m).length) return;
+    $m.css("z-index", 1060);
+    $(".modal-backdrop").last().css("z-index", 1055);
+    $m.on("hidden.bs.modal", () => { if ($(".modal.show").length) $("body").addClass("modal-open"); });
+}
+
 /** Lista de pendências (validação local ou 422 da API) num Swal; foca o campo da primeira, se houver. */
 export async function listarPendencias(titulo, itens, mensagem = "") {
     const lista = itens.map((x) => (typeof x === "string" ? { texto: x } : x));

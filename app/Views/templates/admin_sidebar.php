@@ -166,8 +166,6 @@
 						['Parâmetros de bloqueio de vendas', 'fa-user-lock', 'general/sale_block_parameters', '362.01', 'General\Sale_block_parameters'],
 						['Exceções de bloqueio de vendas', 'fa-unlock-alt', 'general/sale_block_exceptions', '361.01', 'General\Sale_block_exceptions'],
 						['Composição de outras despesas', 'fa-file-invoice-dollar', 'general/other_expenses', '353.01', 'General\Other_expenses'],
-						['Dispositivos', 'fa-mobile-alt', 'general/devices', '', 'General\Devices'],
-						['Modelos de dispositivos', 'fa-mobile', 'general/device_model', '', 'General\Device_model'],
 					]],
 				],
 				'Fiscal e integrações' => [
