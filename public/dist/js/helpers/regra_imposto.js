@@ -22,13 +22,14 @@ const diferenca = (v) => (v ? `<span class="${v > 0 ? "text-danger" : "text-succ
 
 function textoResultado(s) {
     const periodo = s.periodo ? ` (de ${dataBr(s.periodo.inicio)} a ${dataBr(s.periodo.fim)})` : "";
-    if (!s.notas) return '<div class="alert alert-warning py-2">Nenhuma nota encontrada com estes filtros. A regra pode ser salva, mas não há nota para comparar.</div>';
+    const aviso = s.aviso ? `<div class="mt-1">${escapar(s.aviso)}</div>` : "";
+    if (!s.notas) return `<div class="alert alert-warning py-2">Nenhuma nota encontrada com estes filtros. A regra pode ser salva, mas não há nota para comparar.${aviso}</div>`;
     const partes = [`<strong>${plural(s.mudaram, "nota muda", "notas mudam")}</strong> de ${plural(s.notas, "recalculada", "recalculadas")}${periodo}.`];
-    if (!s.mudaram) partes.push("Se você esperava diferença, confira as condições da regra ou escolha outro período ou transação.");
-    if (s.so_dados) partes.push(`${plural(s.so_dados, "muda", "mudam")} só o CST ou outros dados, sem diferença de valor.`);
+    if (!s.mudaram && !s.aviso) partes.push("Se você esperava diferença, confira as condições da regra ou escolha outro período ou transação.");
+    if (s.so_dados) partes.push(`${plural(s.so_dados, "muda", "mudam")} só o CFOP, o CST ou outros dados, sem diferença de valor.`);
     if (s.nao_calculadas) partes.push(`${plural(s.nao_calculadas, "nota não pôde ser recalculada e ficou", "notas não puderam ser recalculadas e ficaram")} de fora.`);
     if (s.parciais) partes.push(`${plural(s.parciais, "nota ficou", "notas ficaram")} de fora pelo limite de tempo.`);
-    return `<div class="alert ${s.mudaram ? "alert-info" : "alert-secondary"} py-2">${partes.join(" ")}</div>`;
+    return `<div class="alert ${s.mudaram ? "alert-info" : "alert-secondary"} py-2">${partes.join(" ")}${aviso}</div>`;
 }
 
 function desenharResultado(s) {
@@ -38,7 +39,8 @@ function desenharResultado(s) {
     const notas = tabela([["Nota"], ["O que muda"]], s.lista.map((n) => `<tr>
         <td><div class="grid-titulo">${escapar(n.numero || n.codigo)}</div><div class="grid-subtitulo">${dataBr(n.data)} · empresa ${escapar(n.filial)} · transação ${escapar(n.transacao)}</div>
             <div class="grid-subtitulo">${escapar(n.nome)}</div><div class="grid-subtitulo">Total: ${moeda(n.total_depois)}</div></td>
-        <td>${n.so_dados ? '<span class="text-muted">CST ou outros dados, sem diferença de valor</span>'
+        <td>${n.cfops.map((c) => `<div>CFOP: ${escapar(c.antes || "nenhum")} → ${escapar(c.depois || "nenhum")}</div>`).join("")}
+            ${n.so_dados ? `<span class="text-muted">${n.cfops.length ? "Sem" : "CST ou outros dados, sem"} diferença de valor</span>`
         : n.diferencas.map((d) => `<div>${escapar(d.rotulo)}: ${moeda(d.antes)} → ${moeda(d.depois)}</div>`).join("")}</td></tr>`), "");
     return `${textoResultado(s)}${s.notas ? `<h6>Soma das notas recalculadas</h6>${totais}` : ""}${s.lista.length ? `<h6 class="mt-3">Notas que mudam</h6>${notas}` : ""}`;
 }
@@ -181,7 +183,7 @@ export async function iniciarRegraImposto({ imposto, codigo = null, tela, coleta
     };
     $data.on("input change", explicar);
     explicar();
-    $("#ajuda_alcance").text(`${config.todas_empresas ? "Esta regra vale para todas as empresas do sistema. " : ""}As notas já emitidas não mudam.${config.simulacao_obrigatoria ? " Simule a regra antes de salvar." : ""}`);
+    $("#ajuda_alcance").text(`${config.alcance ? `${config.alcance} ` : ""}As notas já emitidas não mudam.${config.simulacao_obrigatoria ? " Simule a regra antes de salvar." : ""}`);
 
     const simular = () => {
         if (!validar(coletar())) return;
