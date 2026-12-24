@@ -49,6 +49,7 @@ const ROTAS = [
   { rota: 'general/clients', modulo: 1, nome: 'Clientes' },
   { rota: 'general/clients_bulk', modulo: 1, nome: 'Alterações dinâmicas',
     semBaixarCsv: 'o menu Exportar desta tela exporta a prévia da alteração (de → para), que só existe depois de "Ver prévia"' },
+  { rota: 'general/cofins_rules', modulo: 1, nome: 'Regras de Cofins, PIS/Pasep e CSLL' },
   { rota: 'general/collaborators', modulo: 1, nome: 'Colaboradores' },
   { rota: 'general/commission_rules', modulo: 1, nome: 'Regras de comissão' },
   { rota: 'general/discount_rules', modulo: 1, nome: 'Regras de desconto' },
