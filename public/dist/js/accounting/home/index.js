@@ -1,4 +1,5 @@
-import { base, escapar, brl, inteiro, dataBr, iso, carregarEmpresas, lerSalvos, guardarSalvos, consultar } from "../../helpers/tela_inicial.js";
+import { base, escapar, brl, inteiro, dataBr, iso, carregarEmpresas, lerSalvos, guardarSalvos, consultar, avisar as avisarPermissao } from "../../helpers/tela_inicial.js";
+import { abrirPacoteXml } from "../../helpers/pacote_xml.js";
 
 /*
  * Contábil e Escrita > Tela inicial (área do contador): situação do mês, prazos e documentos emitidos de uma empresa
@@ -107,6 +108,12 @@ async function situacaoCbs(empresa) {
     return { situacao: CBS[e.semaforo], situacao_nome: e.semaforo_rotulo, texto: q ? e.motivos[0].texto + (q > 1 ? ` (e mais ${q - 1})` : "") : "Nenhuma pendência" };
 }
 
+/** Janela do pacote de XML; sem a permissão da exportação em lote, mostra o caminho para liberar. */
+function abrirPacote() {
+    if (aviso("xml")) { avisarPermissao(aviso("xml")); return; }
+    abrirPacoteXml({ empresas: $("#ti_filial option").map((i, o) => ({ codigo: Number(o.value), texto: o.text })).get(), filial: filial(), mes: mesEscolhido() });
+}
+
 function avisar(texto) {
     $("#ti_aviso").toggleClass("d-none", !texto).text(texto);
     $("#ti_painel").toggleClass("d-none", !!texto);
@@ -146,6 +153,17 @@ $(async function () {
     // Primeiro acesso: a empresa de menor código (a lista vem por nome)
     if (!salvos.filial) $("#ti_filial").val(Math.min(...$("#ti_filial option").map((i, o) => Number(o.value)).get()));
 
+    // Aberta pelo aviso do sino: accounting/home?pacote=AAAA-MM&filial=N
+    const url = new URLSearchParams(window.location.search);
+    const pacote = /^\d{4}-(0[1-9]|1[0-2])$/.test(url.get("pacote") || "") ? url.get("pacote") : "";
+    if (pacote) {
+        $("#ti_mes").val(pacote);
+        if ($("#ti_filial option").get().some((o) => o.value === url.get("filial"))) $("#ti_filial").val(url.get("filial"));
+        window.history.replaceState(null, "", window.location.pathname);
+        abrirPacote();
+    }
+
+    $("#btnPacoteXml").on("click", abrirPacote);
     $("#ti_mes, #ti_filial").on("change", carregar);
     $("#ti_atualizar").on("click", carregar);
     $(document).on("click", "a[data-destino]", function () {
