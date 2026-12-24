@@ -665,10 +665,17 @@
 
 		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
 		?>
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<li class="nav-item">
+				<a href="<?= base_url('accounting/home') ?>" class="nav-link <?= $controller === '\App\Controllers\Accounting\Home' ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
+				</a>
+			</li>
+
 			<?php
 			// Menu Contábil e Escrita: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
-			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível. A primeira tela permitida
-			// é a que abre ao entrar no módulo (tela_inicial_modulo). Tela que só existe no desktop: sem rota, com o caminho de lá
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível. Tela que só existe no desktop: sem rota, com o caminho de lá
 			// (u_menucontabil); ao migrar, troque o caminho pela rota. Itens ocultos no desktop (Dashboard gerencial, Parâmetros para
 			// integração, Recalcular saldos, EBS, Ledger, Multifiltros, Domínio) ficam de fora.
 			$menu_contabil = [

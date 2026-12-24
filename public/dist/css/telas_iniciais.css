@@ -264,6 +264,7 @@
 .tela-inicial .ti-selo { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 0.7188rem; font-weight: 500; line-height: 1.6; }
 .tela-inicial .ti-selo-alerta { background: #fdecea; color: var(--ti-erro); }
 .tela-inicial .ti-selo-aviso { background: #fff4e5; color: #9a5b00; }
+.tela-inicial .ti-selo-ok { background: #e7f5ec; color: var(--ti-ok); }
 .tela-inicial .ti-selo-neutro { background: var(--ti-claro); color: var(--ti-principal); }
 .tela-inicial .ti-progresso { height: 6px; background: var(--ti-claro); border-radius: 3px; overflow: hidden; min-width: 70px; }
 .tela-inicial .ti-progresso > span { display: block; height: 100%; background: var(--ti-principal); }

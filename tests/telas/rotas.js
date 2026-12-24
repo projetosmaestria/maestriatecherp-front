@@ -261,6 +261,7 @@ const ROTAS = [
   { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
+  { rota: 'accounting/home', modulo: 4, nome: 'Tela inicial do Contábil', telaInicial: 'tela inicial do módulo: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
