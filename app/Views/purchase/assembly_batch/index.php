@@ -15,11 +15,14 @@
                     <button <?= bloqueio_permissao('063.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
                     </button>
-                    <div class="dropdown-menu dropdown-menu-right">
+                    <div class="dropdown-menu">
                         <h6 class="dropdown-header">Com os filtros aplicados</h6>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Lista em PDF</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header">Um produto por linha, com subtotais</h6>
+                        <a class="dropdown-item btn-relacao" href="#"><i class="fas fa-list-alt text-primary mr-2"></i>Relação de lotes…</a>
                         <div class="dropdown-divider"></div>
                         <h6 class="dropdown-header">Ficha de cada lote (selecionados, até 10)</h6>
                         <a class="dropdown-item btn-imprimir-selecionados" href="#"><i class="fas fa-print text-danger mr-2"></i>Imprimir os selecionados</a>
@@ -39,7 +42,8 @@
 <div class="content tela" <?= bloqueio_permissao('063.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('063.04', 'data-aviso-excluir') ?>
     <?= bloqueio_permissao('063.05', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('063.07', 'data-aviso-finalizar') ?>
     <?= bloqueio_permissao('063.08', 'data-aviso-reabrir') ?> <?= bloqueio_permissao('009.01', 'data-aviso-produto') ?>
-    <?= bloqueio_permissao('017.01', 'data-aviso-pedido') ?> <?= bloqueio_permissao('051.01', 'data-aviso-estoque') ?>>
+    <?= bloqueio_permissao('017.01', 'data-aviso-pedido') ?> <?= bloqueio_permissao('051.01', 'data-aviso-estoque') ?>
+    data-chave-preferencias="<?= esc($chave_preferencias, 'attr') ?>">
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
@@ -120,6 +124,9 @@
                         </div>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
                             <i class="fas fa-columns mr-1"></i> Colunas
+                        </button>
+                        <button <?= bloqueio_permissao('063.07') ?> type="button" id="btnFinalizarSelecionados" class="btn btn-outline-primary" disabled title="Finalizar os lotes marcados: movimenta o estoque de cada um">
+                            <i class="fas fa-check-double mr-1"></i> <span>Finalizar</span>
                         </button>
                         <button <?= bloqueio_permissao('063.04') ?> type="button" id="btnRemover" class="btn btn-outline-danger" disabled title="Excluir os lotes marcados (só abertos e sem produção)">
                             <i class="fas fa-trash-alt mr-1"></i> <span>Excluir</span>
