@@ -18,7 +18,7 @@ $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', '
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?> <?= bloqueio_permissao('169.02', 'data-aviso-condominio') ?>>
+<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-encerrar') ?> <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?> <?= bloqueio_permissao('169.02', 'data-aviso-condominio') ?>>
     <div class="container-fluid">
         <form id="form-competencia" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
@@ -119,7 +119,7 @@ $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', '
                                 </div>
                             </div>
                         </div>
-                        <div class="ajuda mb-3">A apuração de resultados e o encerramento são feitos no SAX desktop (Contábil &gt; Competências &gt; Apuração).</div>
+                        <div class="ajuda mb-3">Para apurar o resultado e encerrar, use Mais ações &gt; Encerrar competência. A prévia mostra as contas e o lucro ou prejuízo antes de gravar.</div>
                     </div>
                 </div>
 
