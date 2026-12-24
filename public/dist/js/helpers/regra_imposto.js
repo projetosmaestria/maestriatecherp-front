@@ -34,8 +34,8 @@ function textoResultado(s) {
 
 function desenharResultado(s) {
     // No celular não cabem quatro colunas: a diferença vai embaixo do nome do imposto
-    const totais = tabela([["Imposto"], ["Regra atual", 1], ["Regra nova", 1], ['<span class="d-none d-sm-inline">Diferença</span>', 1]], s.totais.map((t) => `<tr>
-        <td>${escapar(t.rotulo)}<div class="d-sm-none small text-nowrap">${diferenca(t.diferenca)}</div></td><td class="text-right grid-numero">${moeda(t.antes)}</td><td class="text-right grid-numero">${moeda(t.depois)}</td><td class="text-right grid-numero"><span class="d-none d-sm-inline">${diferenca(t.diferenca)}</span></td></tr>`), "Nenhum imposto nas notas recalculadas.");
+    const totais = tabela([["Imposto"], ["Regra atual", 1], ["Regra nova", 1], ["Diferença", 1, "d-none d-sm-table-cell"]], s.totais.map((t) => `<tr>
+        <td class="text-wrap">${escapar(t.rotulo)}<div class="d-sm-none small text-nowrap">${diferenca(t.diferenca)}</div></td><td class="text-right grid-numero">${moeda(t.antes)}</td><td class="text-right grid-numero">${moeda(t.depois)}</td><td class="text-right grid-numero d-none d-sm-table-cell">${diferenca(t.diferenca)}</td></tr>`), "Nenhum imposto nas notas recalculadas.");
     const notas = tabela([["Nota"], ["O que muda"]], s.lista.map((n) => `<tr>
         <td><div class="grid-titulo">${escapar(n.numero || n.codigo)}</div><div class="grid-subtitulo">${dataBr(n.data)} · empresa ${escapar(n.filial)} · transação ${escapar(n.transacao)}</div>
             <div class="grid-subtitulo">${escapar(n.nome)}</div><div class="grid-subtitulo">Total: ${moeda(n.total_depois)}</div></td>
