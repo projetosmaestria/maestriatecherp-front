@@ -129,6 +129,7 @@ class Billings extends BaseController
         $this->context['estados'] = get_uf();
         $this->context['baseURI'] = api_url_empresa(true);
         $this->context['bloqueio_emissao'] = bloqueio_permissao('032.02');
+        $this->context['bloqueio_entrada'] = bloqueio_permissao('032.03');
         // Aberta por Documentos fiscais recebidos (?documento=&empresa=): começa na empresa do documento
         $this->context['empresa_inicial'] = (int) $this->request->getGet('empresa') ?: '';
 
