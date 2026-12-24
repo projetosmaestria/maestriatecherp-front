@@ -25,6 +25,7 @@ export function menuAcoes(r) {
             ["copiar", "fa-copy", "Copiar para uma nova"],
             ["imprimir", "fa-print", "Imprimir (relatório da transferência)"],
             ["movimentacao", "fa-exchange-alt", "Movimentação de estoque do 1º produto"],
+            ...(Number(r.producao) > 0 ? [["relatorio-op", "fa-industry", `Relatório da OP ${escapar(r.producao)}`]] : []),
         ]],
     ], { atributo: "acao-transf", codigo: r.codigo });
 }
@@ -155,6 +156,14 @@ function abrirMovimentacao(d) {
     location.href = `${base()}/purchase/stock_movement`;
 }
 
+/** Relatório de transferências com tudo o que foi transferido para a OP, em qualquer data, com os produtos. */
+function abrirRelatorioDaOp(d) {
+    try {
+        sessionStorage.setItem("relatorio_transferencias_filtros", JSON.stringify({ tipo: "T", data_inicial: "", data_final: "", producao: String(d.producao), produtos: true }));
+    } catch (erro) { /* armazenamento indisponível: abre a tela sem o filtro */ }
+    location.href = `${base()}/purchase/transfer_report`;
+}
+
 /**
  * Liga os cliques do menu. registro(codigo) devolve a transferência completa (com itens) ou a promessa dela;
  * aoMudar(codigo) roda depois de efetuar, cancelar ou estornar.
@@ -175,6 +184,7 @@ export function ligarAcoes({ registro, aoMudar }) {
             case "copiar": return copiar(r);
             case "imprimir": return imprimir(codigo);
             case "movimentacao": return abrirMovimentacao(r);
+            case "relatorio-op": return abrirRelatorioDaOp(r);
             default:
         }
     });

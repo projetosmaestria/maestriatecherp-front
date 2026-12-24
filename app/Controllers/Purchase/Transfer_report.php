@@ -69,7 +69,7 @@ class Transfer_report extends BaseController
     /**
      * Exporta todas as movimentações do filtro.
      * GET purchase/transfer_report/exportar/{csv|xlsx|pdf}?data_inicial=&data_final=&tipo=&situacao=&requerente=&origem=
-     *     &destino=&centro_custo=&produtos=1&valor=&tabela= (+ *_nome para descrever os filtros)
+     *     &destino=&centro_custo=&producao=&com_producao=1&pedido=&produtos=1&valor=&tabela= (+ *_nome para descrever os filtros)
      */
     public function exportar($formato = 'pdf')
     {
@@ -101,7 +101,7 @@ class Transfer_report extends BaseController
         // Referência e código de barras como texto no Excel (colunas a partir de 1)
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
-            : $exportacao->xlsx($arquivo, 'Transferências', $linhas, $descricao, $comProdutos ? [14, 15] : [], 'B2');
+            : $exportacao->xlsx($arquivo, 'Transferências', $linhas, $descricao, $comProdutos ? [17, 18] : [], 'B2');
     }
 
     /** Uma linha por movimentação ou, com os produtos, uma por produto (com os dados da movimentação em cada uma). */
@@ -109,7 +109,8 @@ class Transfer_report extends BaseController
     {
         $comValor = $valor !== 'nenhum';
         $cabecalho = ['Código', 'Tipo', 'Data do movimento', 'Requerente', 'Efetivação/cancelamento', 'Responsável', 'Origem/baixa',
-            'Destino/requisitante', 'Centro de custo', 'Situação', 'Histórico'];
+            'Destino/requisitante', 'Centro de custo', 'Situação', 'Histórico',
+            'Ordem de produção', 'Produto da OP', 'Pedido'];
         if ($comProdutos) {
             $cabecalho = array_merge($cabecalho, ['Item', 'Produto', 'Referência', 'Código de barras', 'Descrição', 'Quantidade', 'Unidade', 'Fator da unidade']);
             if ($comValor) $cabecalho = array_merge($cabecalho, [self::TITULO_VALOR[$valor] . ' (unidade base)', 'Total']);
@@ -118,7 +119,8 @@ class Transfer_report extends BaseController
         foreach ($dados->data as $m) {
             $mov = [(int) $m->codigo, $m->tipo_texto ?? '', self::data($m->data_mov ?? ''), self::pessoa($m->requerente, $m->requerente_nome ?? ''),
                 self::data($m->data_efetuacao ?? ''), self::pessoa($m->responsavel, $m->responsavel_nome ?? ''), self::setor($m->origem, $m->origem_nome ?? ''),
-                self::setor($m->destino, $m->destino_nome ?? ''), self::setor($m->centro_custo, $m->centro_custo_nome ?? ''), $m->situacao_texto ?? '', $m->historico ?? ''];
+                self::setor($m->destino, $m->destino_nome ?? ''), self::setor($m->centro_custo, $m->centro_custo_nome ?? ''), $m->situacao_texto ?? '', $m->historico ?? '',
+                (int) ($m->producao ?? 0) ?: '', self::setor($m->producao_produto ?? 0, $m->producao_descricao ?? ''), (int) ($m->pedido ?? 0) ?: ''];
             if (!$comProdutos) {
                 $linhas[] = $mov;
                 continue;
@@ -135,7 +137,7 @@ class Transfer_report extends BaseController
         $total = ['Total geral', (int) $t->movimentos . ' movimentações'];
         if ($comProdutos) {
             $total = array_pad($total, count($cabecalho) - ($comValor ? 2 : 0), '');
-            $total[11] = (int) $t->itens . ' itens';
+            $total[14] = (int) $t->itens . ' itens';
             if ($comValor) $total = array_merge($total, ['', (float) $t->valor]);
         }
         $linhas[] = $total;
@@ -154,16 +156,16 @@ class Transfer_report extends BaseController
         $m = fn($v) => number_format((float) $v, 2, ',', '.');
         $comValor = $comProdutos && $valor !== 'nenhum';
 
-        $cab = '<tr><th style="width:6%">Código</th><th style="width:5%">Tipo</th><th style="width:8%">Data mov.</th><th style="width:15%">Requerente</th>'
-            . '<th style="width:8%">Efet./canc.</th><th style="width:15%">Responsável</th><th style="width:14%">Origem/baixa</th>'
-            . '<th style="width:14%">Destino/requisitante</th><th>Situação</th></tr>';
+        $cab = '<tr><th style="width:6%">Código</th><th style="width:5%">Tipo</th><th style="width:7%">Data mov.</th><th style="width:13%">Requerente</th>'
+            . '<th style="width:7%">Efet./canc.</th><th style="width:12%">Responsável</th><th style="width:13%">Origem/baixa</th>'
+            . '<th style="width:13%">Destino/requisitante</th><th style="width:15%">OP / pedido</th><th>Situação</th></tr>';
         $linhasHtml = [];
         foreach ($dados->data as $mov) {
             $linhasHtml[] = '<tr class="mov"><td>' . (int) $mov->codigo . '</td><td>' . ($mov->tipo === 'Q' ? 'REQ' : 'TRAN') . '</td>'
                 . '<td>' . self::data($mov->data_mov ?? '') . '</td><td>' . $e(self::pessoa($mov->requerente, $mov->requerente_nome ?? '')) . '</td>'
                 . '<td>' . self::data($mov->data_efetuacao ?? '') . '</td><td>' . $e(self::pessoa($mov->responsavel, $mov->responsavel_nome ?? '')) . '</td>'
                 . '<td>' . $e(self::setor($mov->origem, $mov->origem_nome ?? '')) . '</td><td>' . $e(self::setor($mov->destino, $mov->destino_nome ?? '')) . '</td>'
-                . '<td>' . $e($mov->situacao_texto ?? '') . '</td></tr>';
+                . '<td>' . $e(self::opEPedido($mov)) . '</td><td>' . $e($mov->situacao_texto ?? '') . '</td></tr>';
             if (!$comProdutos) continue;
             foreach ($mov->produtos ?? [] as $p) {
                 $ident = trim(implode(' · ', array_filter([$p->referencia ?? '', $p->codigo_barras ?? ''])));
@@ -171,12 +173,12 @@ class Transfer_report extends BaseController
                     . ($ident !== '' ? ' <small>(' . $e($ident) . ')</small>' : '') . '</td>'
                     . '<td class="num">' . self::quantidade($p->quantidade) . ' ' . $e($p->unidade ?? '')
                     . ((float) ($p->fator ?? 1) > 1 ? ' <small>(× ' . self::quantidade($p->fator) . ')</small>' : '') . '</td>'
-                    . ($comValor ? '<td class="num">' . $e(self::TITULO_VALOR[$valor]) . ' ' . $m($p->unitario) . '</td><td class="num">' . $m($p->total) . '</td><td></td>' : '<td colspan="3"></td>')
+                    . ($comValor ? '<td class="num">' . $e(self::TITULO_VALOR[$valor]) . ' ' . $m($p->unitario) . '</td><td class="num">' . $m($p->total) . '</td><td colspan="2"></td>' : '<td colspan="4"></td>')
                     . '</tr>';
             }
             $qtdItens = (int) ($mov->total_itens ?? 0);
             $linhasHtml[] = '<tr class="sub"><td></td><td colspan="5">Total de itens: ' . $qtdItens . '</td>'
-                . ($comValor ? '<td class="num">Total do movimento:</td><td class="num">' . $m($mov->total_valor) . '</td><td></td>' : '<td colspan="3"></td>') . '</tr>';
+                . ($comValor ? '<td class="num">Total do movimento:</td><td class="num">' . $m($mov->total_valor) . '</td><td colspan="2"></td>' : '<td colspan="4"></td>') . '</tr>';
         }
         $corpo = '';
         foreach (array_chunk($linhasHtml, 50) as $bloco) {
@@ -214,6 +216,10 @@ class Transfer_report extends BaseController
             'origem'       => $codigo('origem'),
             'destino'      => $codigo('destino'),
             'centro_custo' => $codigo('centro_custo'),
+            // OP e pedido vão como vieram: a API recusa o código que não lê, em vez de listar tudo
+            'producao'     => $g('producao'),
+            'com_producao' => $g('com_producao') === '1' ? '1' : '',
+            'pedido'       => $g('pedido'),
             'produtos'     => $g('produtos') === '1' ? '1' : '',
             'valor'        => in_array($g('valor'), self::VALORES, true) ? $g('valor') : 'nenhum',
             'tabela'       => ctype_digit($g('tabela')) ? $g('tabela') : '',
@@ -235,17 +241,37 @@ class Transfer_report extends BaseController
     {
         $nome = fn($campo) => trim((string) $this->request->getGet($campo . '_nome'));
         $tipos = ['T' => 'Transferências', 'Q' => 'Requisições', 'TODOS' => 'Transferências e requisições'];
-        $partes = [$tipos[$f['tipo']], 'Data do movimento: ' . self::data($f['data_inicial']) . ' a ' . self::data($f['data_final'])];
+        $partes = [$tipos[$f['tipo']], self::periodo($f['data_inicial'], $f['data_final'])];
         $partes[] = 'Situação: ' . ($f['situacao'] !== '' ? ($nome('situacao') ?: $f['situacao']) : 'todas');
         $rotulos = ['requerente' => 'Requerente', 'origem' => 'Origem/baixa', 'destino' => 'Destino/requisitante', 'centro_custo' => 'Centro de custo'];
         foreach ($rotulos as $campo => $rotulo) {
             if ($f[$campo] !== '') $partes[] = $rotulo . ': ' . ($nome($campo) ?: $f[$campo]);
         }
+        if ($f['producao'] !== '') $partes[] = $nome('producao') ?: 'OP ' . $f['producao'];
+        elseif ($f['com_producao'] === '1') $partes[] = 'Só com ordem de produção';
+        if ($f['pedido'] !== '') $partes[] = $nome('pedido') ?: 'Pedido ' . $f['pedido'];
         if ($f['produtos'] === '1') {
             $partes[] = 'Com os produtos' . ($f['valor'] !== 'nenhum' ? ' e o ' . mb_strtolower(self::TITULO_VALOR[$f['valor']])
                 . ($f['valor'] === 'preco' ? ' (' . ($nome('tabela') ?: 'tabela ' . $f['tabela']) . ')' : '') : '');
         }
         return implode(' · ', $partes);
+    }
+
+    private static function periodo(string $inicio, string $fim): string
+    {
+        if ($inicio !== '' && $fim !== '') return 'Data do movimento: ' . self::data($inicio) . ' a ' . self::data($fim);
+        if ($inicio !== '') return 'Data do movimento: a partir de ' . self::data($inicio);
+        return 'Data do movimento: ' . ($fim !== '' ? 'até ' . self::data($fim) : 'todas');
+    }
+
+    /** "OP 1001 (90-Mesa) · Pedido 55"; a OP excluída fica só com o número. */
+    private static function opEPedido($mov): string
+    {
+        $produto = self::setor($mov->producao_produto ?? 0, $mov->producao_descricao ?? '');
+        return implode(' · ', array_filter([
+            (int) ($mov->producao ?? 0) ? 'OP ' . (int) $mov->producao . ($produto !== '' ? ' (' . $produto . ')' : '') : '',
+            (int) ($mov->pedido ?? 0) ? 'Pedido ' . (int) $mov->pedido : '',
+        ]));
     }
 
     private static function pessoa($codigo, string $nome): string
