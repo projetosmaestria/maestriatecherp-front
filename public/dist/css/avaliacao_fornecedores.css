@@ -128,3 +128,8 @@ body.tela-nova .af-faixa-linha input.form-control { width: 3.7rem; min-width: 0;
     max-width: 22rem;
     white-space: normal;
 }
+
+/* Prévia da ocorrência: textos com as quebras digitadas e a lista das outras ocorrências do fornecedor */
+.fo-paragrafo { white-space: pre-line; overflow-wrap: anywhere; }
+.fo-outra { display: block; padding: .45rem 0; border-top: 1px solid #e6ecf2; color: inherit; }
+.fo-outra:hover, .fo-outra:focus { background: #f5f8fa; text-decoration: none; }
