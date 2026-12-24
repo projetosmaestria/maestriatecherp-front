@@ -164,6 +164,7 @@ $menuServicos = '<div class="btn-group">
                 <div class="card-body pb-1">
                     <div class="row"><?= $select('aplic_trans', 'Tipo de aplicação', 'col-12 col-md-6') ?></div>
                     <?= $lista('trans', 'Adicionar transação') ?>
+                    <p class="ajuda" id="aviso_trans_ocultas" style="display:none"></p>
                 </div>
             </div>
 
