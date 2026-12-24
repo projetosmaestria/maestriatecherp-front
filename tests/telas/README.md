@@ -133,6 +133,7 @@ de operação) ficam em `FORA_DO_TESTE`, no fim do `rotas.js`, cada uma com o mo
 |---|---|
 | `rotas.js` | as telas percorridas (e as que ficam de fora, com o motivo) |
 | `listagens.spec.js` | o teste, um por tela, com um passo para cada regra |
+| `balanco.spec.js` | Balanço patrimonial: totais das duas datas, detalhe, conferência do plano, exportação e celular |
 | `playwright.config.js` | endereço, projetos `desktop` e `celular`, relatório e repetição |
 | `preparar-sessao.js`, `sessao.js` | sessão de supervisor do demo, uma por módulo |
 | `resumo.js` | resumo da última execução por regra ou por tela |
