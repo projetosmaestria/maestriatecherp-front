@@ -3,6 +3,7 @@ import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { avisoItensOcultos, copiaSemItensOcultos, textoItensOcultos } from "../../../helpers/itens_ocultos.js";
 
 /*
  * Cadastro de regra de ISS (criar, editar, visualizar e duplicar), como o SAX desktop (VENDAS/CadRegraISSQN.pas):
@@ -16,6 +17,7 @@ let leitura = false;
 let recursos = { cidades: true, tributacao: true };
 let itens = [];
 let cidades = [];
+let ocultos = 0; // filiais não liberadas ao usuário que continuam na regra
 let tiposItem = {};
 
 const SELECTS = {
@@ -48,7 +50,8 @@ function desenharItens() {
     const linhas = itens.map((item, i) => `<tr><td class="text-nowrap">${escapar(item.codigo)}</td><td>${escapar(item.nome)}</td><td class="text-muted">${escapar(item.detalhe)}</td>${remover(i)}</tr>`);
     const colunas = leitura ? 3 : 4;
     $("#tabela_itens tbody").html(linhas.join("") || `<tr><td colspan="${colunas}" class="text-muted text-center py-3">Nenhum item. ${leitura ? "" : "Use \"Incluir\" para escolher."}</td></tr>`);
-    $("#titulo_itens").html(`${escapar(tiposItem[tipoItem()] || "Itens")} da regra <span class="badge badge-light border">${itens.length}</span>`);
+    $("#titulo_itens").html(`${escapar(tiposItem[tipoItem()] || "Itens")} da regra <span class="badge badge-light border">${itens.length + ocultos}</span>`);
+    $("#aviso_itens_ocultos").toggleClass("d-none", !ocultos).text(avisoItensOcultos(ocultos, "filiais"));
 }
 
 function incluirItem(item) {
@@ -196,6 +199,7 @@ function preencher(r, duplicando) {
     $("#aliq_issqn").val(aliquotaBr(r.aliq_issqn));
     $("#data_regra").text(dataHoraBr(r.data_regra));
     itens = (r.itens || []).map((i) => ({ ...i }));
+    ocultos = duplicando ? 0 : Number(r.itens_ocultos) || 0;
     cidades = (r.cidades || []).map((c) => ({ ...c }));
     $("#item_lista_servico").val(r.item_lista_servico || 0);
     $("#item_lista_texto").val(r.item_lista_servico ? `${r.item_lista_codigo || r.item_lista_servico} - ${r.item_lista_descricao || ""}` : "").attr("title", r.item_lista_descricao || "");
@@ -214,7 +218,7 @@ async function carregar(codigo, duplicando = false) {
     preencher(r, duplicando);
     if (duplicando) {
         alterado = true;
-        toastr["info"]("Altere as condições, os serviços ou as cidades: não pode haver duas regras iguais.", "Nova regra a partir da nº " + codigo, { timeOut: 8000 });
+        toastr["info"](`Altere as condições, os serviços ou as cidades: não pode haver duas regras iguais.${copiaSemItensOcultos({ filiais: r.itens_ocultos })}`, "Nova regra a partir da nº " + codigo, { timeOut: 8000 });
     }
 }
 
@@ -231,6 +235,7 @@ function validar() {
         problemas.push("A alíquota do ISS deve ficar entre 0 e 100%.");
     }
     if ($("#aplic_serv").val() === "E" && !itens.length) problemas.push(`Inclua ao menos um item em ${(tiposItem[tipoItem()] || "itens").toLowerCase()} (aplicação específica).`);
+    if (ocultos && ($("#aplic_serv").val() !== "E" || tipoItem() !== "F")) problemas.push(`A regra também vale para ${textoItensOcultos(ocultos, "filiais")}: mantenha a aplicação específica por filiais.`);
     if (recursos.cidades && $("#aplicacao_cidade").val() === "ESPECIFICA" && !cidades.length) problemas.push("Inclua ao menos uma cidade (aplicação específica nas cidades).");
     if (!problemas.length) return true;
     Swal.fire({ icon: "warning", title: "Revise a regra", html: `<ul class="text-left mb-0">${problemas.map((p) => `<li>${escapar(p)}</li>`).join("")}</ul>` })

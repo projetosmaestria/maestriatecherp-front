@@ -4,6 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, problemasAplicacao, mostrarDimensao } from "./aplicacao.js";
+import { copiaSemItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade, seloSituacao, textoComissao } from "../utils/listagem.js";
 import { textoUso } from "../utils/previa.js";
@@ -162,7 +163,7 @@ export function iniciarFormulario(modo) {
             if (origem && origem.ok) {
                 dados = origem.dados;
                 preencher(dados, { copia: true });
-                toastr["info"](`Copiado da regra ${dados.id}. Revise a descrição, a validade e as listas.`);
+                toastr["info"](`Copiado da regra ${dados.id}. Revise a descrição, a validade e as listas.${copiaSemItensOcultos({ empresas: dados.aplicacao.empresas.ocultas })}`);
             } else {
                 $("#ativo").prop("checked", true);
                 $("#frete_por_conta").val(opcoes.padroes.frete_por_conta);
