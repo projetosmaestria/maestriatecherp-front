@@ -19,6 +19,9 @@
             <h1>Regras de CFOP</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-regras-de-cfop', 'as regras de CFOP') ?>
+                <button type="button" class="btn btn-outline-secondary" id="btnAlteracoesRegra" title="Regras com data de início futura ou aguardando aprovação">
+                    <i class="fas fa-calendar-alt mr-1"></i> Alterações programadas <span class="badge badge-primary d-none"></span>
+                </button>
                 <button type="button" class="btn btn-outline-danger" id="btnExcluirSelecionados" disabled <?= bloqueio_permissao('036.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> <span>Excluir selecionadas</span>
                 </button>

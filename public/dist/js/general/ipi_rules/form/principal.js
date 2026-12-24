@@ -3,9 +3,10 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
-import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, transacoesDeOutraEmpresa } from "./aplicacao.js";
+import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, textoOcultas, transacoesDeOutraEmpresa } from "./aplicacao.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade } from "../utils/listagem.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Regra de IPI e II (Nova, Alterar e Ver), como o TCad_RegraIPIeII do desktop: operação e empresa, emitente,
@@ -16,6 +17,7 @@ import { seloPrioridade } from "../utils/listagem.js";
 let alterado = false;
 let registro = null;
 let tela = null;
+let seguranca = null; // data de início, aprovação e simulação (helpers/regra_imposto.js)
 const $tela = () => $(".tela").first();
 const leitura = () => $tela().data("modo") === "view";
 const marcarAlterado = () => { alterado = true; atualizarPrioridade(); };
@@ -178,7 +180,8 @@ function validar(d) {
 
 async function salvar(modo) {
     const d = coletar();
-    if (!validar(d)) return;
+    if (!validar(d) || !seguranca.podeSalvar()) return;
+    Object.assign(d, seguranca.extras());
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
     const r = modo === "edit" ? await api_requisicao("PUT", `/regra_ipi/${$tela().data("id")}`, d) : await api_requisicao("POST", "/regra_ipi/", d);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
@@ -195,6 +198,7 @@ async function salvar(modo) {
         return avisarErroApi(r, "Não foi possível gravar a regra");
     }
     alterado = false;
+    if (await seguranca.concluir(r)) return;
     toastr["success"](r.dados.message, "Sucesso");
     setTimeout(() => (location.href = `${base()}/general/ipi_rules/view/${r.dados.codigo}`), 700);
 }
@@ -249,7 +253,7 @@ export function iniciarFormulario(modo) {
             if (origem && origem.ok) {
                 dados = origem.dados;
                 preencher(dados, { copia: true });
-                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem ser equivalentes.`);
+                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem ser equivalentes.${dados.transacoes.ocultas ? ` ${dados.transacoes.ocultas === 1 ? "Não veio" : "Não vieram"} ${textoOcultas(dados.transacoes.ocultas)}.` : ""}`);
             } else {
                 $("#todas_ufs").prop("checked", true);
                 preencherCst("50");
@@ -259,6 +263,7 @@ export function iniciarFormulario(modo) {
         atualizarDependentes();
         atualizarPrioridade();
 
+        if (modo !== "create") avisarPendente({ imposto: "IPI_II", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {
             $("#menu_regra").html(menuAcoes(registro));
             ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/ipi_rules`; } });
@@ -274,6 +279,9 @@ export function iniciarFormulario(modo) {
             if (String($(this).val()).trim() && Number.isFinite(v)) $(this).val(num(v, casas));
         });
         $("#btn_copiar_regra").on("click", copiarDeOutra);
+        seguranca = await iniciarRegraImposto({
+            imposto: "IPI_II", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/ipi_rules", coletar, validar, salvar: () => salvar(modo),
+        });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
         window.addEventListener("beforeunload", (e) => { if (!alterado) return; e.preventDefault(); e.returnValue = ""; });
