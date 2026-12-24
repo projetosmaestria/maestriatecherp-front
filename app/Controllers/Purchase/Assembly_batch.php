@@ -30,6 +30,8 @@ class Assembly_batch extends BaseController
     public const SITUACOES = ['A' => 'Aberto', 'F' => 'Finalizado'];
     private const ORDENACOES = ['codigo', 'data_abertura', 'data_fechamento', 'situacao', 'setor', 'usuario', 'empresa', 'itens', 'qtde_total', 'qtde_produzida'];
     private const ROTA = 'purchase/assembly_batch';
+    private const COMPONENTES = ['produto' => 'por produto', 'somados' => 'somados no lote', 'sem' => 'não mostrados'];
+    private const AGRUPAMENTOS = ['lote' => 'lote', 'produto' => 'produto', 'cliente' => 'cliente', 'pedido' => 'pedido'];
 
     public function __construct() {
         $this->styles = ['/plugins/toastr/toastr.min.css'];
@@ -119,7 +121,8 @@ class Assembly_batch extends BaseController
     /**
      * Ficha do lote (botão Relatório da tela do lote no desktop): dados do lote, responsáveis, produtos com a quantidade
      * e o produzido e a composição de cada um. Custos só com 063.09 (a API confere).
-     * GET purchase/assembly_batch/imprimir?codigos=1,2&custos=1
+     * Componentes por produto, somados no lote ou sem eles; estoque atual dos componentes opcional.
+     * GET purchase/assembly_batch/imprimir?codigos=1,2&custos=1&componentes=produto|somados|sem&estoque=1
      */
     public function imprimir()
     {
@@ -131,23 +134,26 @@ class Assembly_batch extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
         $custos = $this->request->getGet('custos') === '1' ? '1' : '';
-        $resposta = $this->curl->request('GET', 'lote_montagem/0/relatorio', ['http_errors' => false, 'query' => ['codigos' => $codigos, 'custos' => $custos]]);
+        $componentes = isset(self::COMPONENTES[(string) $this->request->getGet('componentes')]) ? (string) $this->request->getGet('componentes') : 'produto';
+        $estoque = $componentes !== 'sem' && $this->request->getGet('estoque') === '1' ? '1' : '';
+        $resposta = $this->curl->request('GET', 'lote_montagem/0/relatorio', ['http_errors' => false, 'query' => ['codigos' => $codigos, 'custos' => $custos, 'estoque' => $estoque]]);
         $dados = json_decode((string) $resposta->getBody());
         if ($erro = $this->erroApi($resposta, $dados, 'a ficha do lote de montagem')) {
             return $erro;
         }
-        $corpo = view('purchase/assembly_batch/relatorio_pdf', ['dados' => $dados]);
+        $corpo = view('purchase/assembly_batch/relatorio_pdf', ['dados' => $dados, 'componentes' => $componentes]);
         $lista = $dados->data;
         $titulo = count($lista) === 1 ? 'Lote de montagem nº ' . $lista[0]->codigo : 'Lotes de montagem (' . count($lista) . ')';
         $filtro = $custos !== '' && empty($dados->custos)
             ? 'Sem custos: você não tem a permissão para ver os custos (063.09)'
             : (!empty($dados->custos) ? 'Custos pelo custo médio atual dos componentes' : 'Sem custos');
+        $filtro .= ' · Componentes ' . self::COMPONENTES[$componentes] . ($estoque !== '' ? ' · Estoque atual somado nos setores do estoque atual das empresas liberadas' : '');
         return (new Exportacao($this->curl))->pdf('lote-montagem-' . str_replace(',', '-', mb_strimwidth($codigos, 0, 40, '')) . '-' . date('Ymd-Hi'), $titulo, [], [], $filtro, 'portrait', [
             'corpo' => $corpo,
             'total' => array_sum(array_map(fn($l) => count($l->produtos ?? []), $lista)),
             'estilos' => '.dados td { padding: 2px 6px; vertical-align: top; } .dados td.r { color: #6b7280; width: 18%; } h2.secao { font-size: 10pt; color: #3d5170; margin: 12px 0 4px; }
                 .assinaturas { width: 100%; margin-top: 36px; } .assinaturas td { width: 50%; text-align: center; padding: 0 16px; } .assinaturas .linha { border-top: 1px solid #374151; padding-top: 4px; }
-                .quebra { page-break-after: always; } .totais td { font-weight: bold; background: #e5e9f0 !important; } .comp td { color: #4b5563; font-size: 8pt; }',
+                .quebra { page-break-after: always; } .totais td { font-weight: bold; background: #e5e9f0 !important; } .comp td { color: #4b5563; font-size: 8pt; } .ficha { table-layout: fixed; } .ficha th { white-space: normal; }',
         ]);
     }
 
@@ -156,6 +162,8 @@ class Assembly_batch extends BaseController
      * grid do usuário; o PDF é a lista (a ficha de cada lote sai pelo Imprimir).
      * GET purchase/assembly_batch/exportar/{csv|xlsx|pdf}?texto=&situacao=&automaticos=&setor=&produto=&responsavel=&tipo_data=
      *     &data_inicial=&data_final=&codigos=&avancado=&avancado_texto=&setor_texto=&produto_texto=&responsavel_texto=&colunas=&ordem=&direcao=
+     * Com relatorio=relacao (&agrupar=lote|produto|cliente|pedido&composicao=1), a Relação de lotes: um produto por linha,
+     * com subtotais (pela mesma rota, para a exportação grande também rodar em segundo plano).
      */
     public function exportar($formato = 'xlsx')
     {
@@ -188,6 +196,10 @@ class Assembly_batch extends BaseController
         $descricaoFiltros = $this->descreverFiltros($filtros, $g('setor_texto'), $g('produto_texto'), $g('responsavel_texto'), $g('avancado_texto'));
         $ordemApi = json_encode([['campo' => $ordem, 'ordem' => $direcao]]);
         $exportacao = new Exportacao($this->curl);
+
+        if ($g('relatorio') === 'relacao') {
+            return $this->relacao($exportacao, $formato, $filtros, isset(self::AGRUPAMENTOS[$g('agrupar')]) ? $g('agrupar') : 'lote', $g('composicao') === '1', $descricaoFiltros);
+        }
 
         $resposta = $this->curl->request('GET', 'lote_montagem/', [
             'http_errors' => false,
@@ -245,6 +257,54 @@ class Assembly_batch extends BaseController
             : $exportacao->xlsx($arquivo, 'Lotes de montagem', $linhas, $descricaoFiltros, [], 'B2');
     }
 
+    /** Relação de lotes: PDF agrupado com subtotais; na planilha, os componentes vão em outra aba e, no CSV, no fim do arquivo. */
+    private function relacao(Exportacao $exportacao, string $formato, array $filtros, string $agrupar, bool $composicao, string $descricaoFiltros)
+    {
+        ini_set('memory_limit', '1024M');
+        set_time_limit(300);
+        $resposta = $this->curl->request('GET', 'lote_montagem/relacao', [
+            'http_errors' => false,
+            'timeout' => 300,
+            'query' => array_merge($filtros, ['agrupar' => $agrupar], $composicao ? ['composicao' => 1] : []),
+        ]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($erro = $this->erroApi($resposta, $dados, 'a relação de lotes de montagem')) {
+            return $erro;
+        }
+        $arquivo = 'relacao-de-lotes-' . date('Ymd-Hi');
+        $descricaoFiltros .= ' · Agrupado por ' . self::AGRUPAMENTOS[$agrupar];
+
+        if ($formato === 'pdf') {
+            return $exportacao->pdf($arquivo, 'Relação de lotes de montagem', [], [], $descricaoFiltros, 'landscape', [
+                'corpo' => view('purchase/assembly_batch/relacao_pdf', ['dados' => $dados]),
+                'total' => count($dados->data),
+                'estilos' => 'h2.secao { font-size: 9.5pt; color: #3d5170; margin: 10px 0 4px; } .lista { table-layout: fixed; } .grupo td { font-weight: bold; color: #3d5170; background: #dbe4ee !important; } .grupo { page-break-after: avoid; } .totais { page-break-before: avoid; } .totais td { font-weight: bold; background: #e5e9f0 !important; }
+                    .lista small { color: #6b7280; } .geral { font-weight: bold; text-align: right; margin: 10px 0; }',
+            ]);
+        }
+
+        $linhas = [['Lote', 'Situação', 'Abertura', 'Finalização', 'Setor', 'Empresa', 'Item', 'Produto', 'Descrição', 'Unidade', 'Quantidade', 'Produzido',
+            'Pedido', 'Emissão do pedido', 'Cliente', 'Nome do cliente', 'Cidade', 'UF', 'Responsáveis', 'Observação']];
+        foreach ($dados->data as $l) {
+            $linhas[] = [(int) $l->lote, self::SITUACOES[$l->situacao] ?? '', self::data($l->data_abertura), self::data($l->data_fechamento), $l->setor_nome, (int) $l->filial ?: '', (int) $l->item,
+                (int) $l->produto, $l->descricao, $l->unidade, (float) $l->quantidade, (float) $l->produzido, (int) $l->pedido ?: '', self::data($l->emissao), (int) $l->cliente ?: '',
+                $l->cliente_nome, $l->cidade, $l->estado, $l->responsaveis, $l->observacao];
+        }
+        $componentes = [['Componente', 'Descrição', 'Unidade', 'Quantidade', 'Montado', 'Estoque atual']];
+        foreach ($dados->componentes ?? [] as $c) {
+            $componentes[] = [(int) $c->subproduto, $c->descricao, $c->unidade, (float) $c->quantidade, (float) $c->montada, (float) $c->estoque];
+        }
+        if ($formato === 'csv') {
+            return $exportacao->csv($arquivo, $composicao ? array_merge($linhas, [['']], $componentes) : $linhas);
+        }
+        // Colunas de texto (a partir de 1), para o que foi digitado nunca virar fórmula ou número no Excel
+        $abas = ['Relação de lotes' => ['linhas' => $linhas, 'texto' => [5, 9, 10, 16, 17, 18, 19, 20]]];
+        if ($composicao) {
+            $abas['Componentes'] = ['linhas' => $componentes, 'texto' => [2, 3]];
+        }
+        return $exportacao->xlsxAbas($arquivo, 'Relação de lotes de montagem', $abas, $descricaoFiltros);
+    }
+
     private function erroApi($resposta, $dados, string $oque)
     {
         if (in_array($resposta->getStatusCode(), [403, 404, 422], true)) {
@@ -286,6 +346,8 @@ class Assembly_batch extends BaseController
     }
 
     private function tela(string $view) {
+        // Chave das preferências guardadas no navegador (opções da ficha e da relação): por empresa e usuário
+        $this->context['chave_preferencias'] = empresa_cnpj() . ':' . (int) ((session()->get('user_data') ?? [])['id'] ?? 0);
         $this->context['styles'] = $this->styles;
         $this->context['scripts'] = $this->scripts;
         $this->context['scripts_m'] = $this->scripts_m;

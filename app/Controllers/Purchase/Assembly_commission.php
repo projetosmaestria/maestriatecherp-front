@@ -70,7 +70,7 @@ class Assembly_commission extends BaseController
     /**
      * Exporta todas as linhas dos filtros, na ordem do agrupamento.
      * GET purchase/assembly_commission/exportar/{csv|xlsx|pdf}?periodo=&data_inicial=&data_final=&situacao=&produto=
-     *     &setor=&responsavel=&lote=&agrupar= (+ *_nome para descrever os filtros)
+     *     &setor=&responsavel=&lote=&agrupar=&insumos=1 (+ *_nome para descrever os filtros); valores=N tira a comissão
      */
     public function exportar($formato = 'xlsx')
     {
@@ -92,9 +92,10 @@ class Assembly_commission extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'comissao-sobre-montagem-' . date('Ymd-Hi');
         $descricaoFiltros = $this->descreverFiltros($filtros);
+        $valores = $this->request->getGet('valores') !== 'N';
 
         if ($formato === 'pdf') {
-            return $this->pdf($exportacao, $arquivo, $dados, $descricaoFiltros, $filtros['agrupar']);
+            return $this->pdf($exportacao, $arquivo, $dados, $descricaoFiltros, $filtros['agrupar'], $filtros['insumos'] === '1', $valores);
         }
 
         $linhas = [[
@@ -114,6 +115,15 @@ class Assembly_commission extends BaseController
         if ($t) {
             $linhas[] = ['Total geral', '', '', '', '', '', '', '', (int) $t->registros . ' linhas', '', '', '', '', '', '', (float) $t->produzido, '', (float) $t->comissao, '', ''];
         }
+        if ($filtros['insumos'] === '1') {
+            $linhas[0][] = 'Insumos';
+            foreach ($dados->data as $i => $o) $linhas[$i + 1][] = implode('; ', array_map(fn($c) => self::insumo($c), $o->insumos ?? []));
+            if ($t) $linhas[count($linhas) - 1][] = '';
+        }
+        if (!$valores) {
+            // Sem as colunas de valor: Valor unitário, Comissão e Sem valor cadastrado
+            $linhas = array_map(fn($l) => array_values(array_diff_key($l, [16 => 1, 17 => 1, 19 => 1])), $linhas);
+        }
         // Unidade como texto no Excel (colunas 1-based)
         return $formato === 'csv'
             ? $exportacao->csv($arquivo, $linhas)
@@ -124,7 +134,7 @@ class Assembly_commission extends BaseController
      * PDF agrupado como o relatorioComissaoMontagem.fr3: cabeçalho do grupo, as colunas do fr3 (com o responsável da
      * linha), "(*)" no lote grande, subtotal por grupo e total geral. Tabelas em blocos de 50 linhas e sem aninhar (dompdf).
      */
-    private function pdf(Exportacao $exportacao, string $arquivo, $dados, string $descricaoFiltros, string $agrupar)
+    private function pdf(Exportacao $exportacao, string $arquivo, $dados, string $descricaoFiltros, string $agrupar, bool $insumos = false, bool $valores = true)
     {
         ini_set('memory_limit', '1024M');
         set_time_limit(300);
@@ -141,24 +151,31 @@ class Assembly_commission extends BaseController
         foreach ($dados->grupos ?? [] as $g) $grupos[(string) $g->chave] = $g;
 
         $cab = '<tr><th style="width:6%">Lote</th><th style="width:12%">Setor</th><th style="width:6%">Produto</th><th>Descrição</th>'
-            . '<th class="num" style="width:8%">Qtde. produzido</th><th style="width:7%">Situação</th><th class="num" style="width:7%">Unit. comissão</th>'
-            . '<th class="num" style="width:9%">Total comissão</th><th style="width:16%">Responsável</th></tr>';
+            . '<th class="num" style="width:8%">Qtde. produzido</th><th style="width:7%">Situação</th>'
+            . ($valores ? '<th class="num" style="width:7%">Unit. comissão</th><th class="num" style="width:9%">Total comissão</th>' : '') . '<th style="width:16%">Responsável</th></tr>';
 
         $corpo = '';
         foreach ($porGrupo as $chave => $itens) {
             $linhasHtml = [];
+            $comInsumos = [];
             foreach ($itens as $o) {
+                // Os insumos são do produto no lote: aparecem uma vez no grupo, na linha do primeiro responsável
+                $textoInsumos = '';
+                if ($insumos && empty($comInsumos[$o->lote . '/' . $o->item])) {
+                    $comInsumos[$o->lote . '/' . $o->item] = true;
+                    $textoInsumos = '<br><small>' . (!empty($o->insumos) ? 'Insumos: ' . $e(implode('; ', array_map(fn($c) => self::insumo($c), $o->insumos))) : 'Sem insumos no lote') . '</small>';
+                }
                 $marca = !empty($o->lote_grande) ? ' <b>(*)</b>' : '';
                 $outros = ($o->responsaveis ?? '') !== '' && (int) $o->num_div > 1 ? '<br><small>Lote: ' . $e($o->responsaveis) . '</small>' : '';
                 $linhasHtml[] = '<tr><td>' . (int) $o->lote . '</td><td>' . $e($o->setor_nome ?? '') . '</td><td>' . (int) $o->produto . '</td>'
-                    . '<td>' . $e($o->descricao ?? '') . '</td><td class="num">' . (!empty($o->lote_grande) ? '<b>' . $q($o->qtde_creditada) . '</b>' : $q($o->qtde_creditada)) . $marca . '</td>'
+                    . '<td>' . $e($o->descricao ?? '') . $textoInsumos . '</td><td class="num">' . (!empty($o->lote_grande) ? '<b>' . $q($o->qtde_creditada) . '</b>' : $q($o->qtde_creditada)) . $marca . '</td>'
                     . '<td>' . (($o->situacao ?? '') === 'F' ? 'Finalizado' : 'Aberto') . '</td>'
-                    . '<td class="num">' . $u($o->valor_unitario) . (!empty($o->sem_valor) ? '<br><small>sem cadastro</small>' : '') . '</td>'
-                    . '<td class="num">' . $m($o->comissao) . '</td><td>' . $e($o->responsavel_nome ?? '') . $outros . '</td></tr>';
+                    . ($valores ? '<td class="num">' . $u($o->valor_unitario) . (!empty($o->sem_valor) ? '<br><small>sem cadastro</small>' : '') . '</td>'
+                    . '<td class="num">' . $m($o->comissao) . '</td>' : '') . '<td>' . $e($o->responsavel_nome ?? '') . $outros . '</td></tr>';
             }
             $g = $grupos[$chave] ?? null;
             $rodape = '<tr><td colspan="4"><b>Subtotal' . ($g ? ': ' . (int) $g->registros . ' ' . ((int) $g->registros === 1 ? 'linha' : 'linhas') : '') . '</b></td>'
-                . '<td class="num"><b>' . $q($g->produzido ?? 0) . '</b></td><td></td><td></td><td class="num"><b>' . $m($g->comissao ?? 0) . '</b></td><td></td></tr>';
+                . '<td class="num"><b>' . $q($g->produzido ?? 0) . '</b></td><td></td>' . ($valores ? '<td></td><td class="num"><b>' . $m($g->comissao ?? 0) . '</b></td>' : '') . '<td></td></tr>';
             $corpo .= '<h3 class="grupo">' . $e($g->titulo ?? $chave) . '</h3>';
             $blocos = array_chunk($linhasHtml, 50);
             foreach ($blocos as $i => $bloco) {
@@ -169,18 +186,19 @@ class Assembly_commission extends BaseController
         $t = $dados->totais ?? null;
         if ($t) {
             $corpo .= '<p class="num"><b>Total geral: ' . (int) $t->registros . ' ' . ((int) $t->registros === 1 ? 'linha' : 'linhas')
-                . ' · quantidade ' . $q($t->produzido) . ' · comissão R$ ' . $m($t->comissao) . '</b></p>';
+                . ' · quantidade ' . $q($t->produzido) . ($valores ? ' · comissão R$ ' . $m($t->comissao) : '') . '</b></p>';
         }
         $regra = $dados->contexto->regra_lote_grande ?? null;
-        $corpo .= '<p><small>Uma linha por responsável × produto do lote. Valor unitário do cadastro de comissão sobre montagem do produto (empresa + setor).'
+        $corpo .= '<p><small>Uma linha por responsável × produto do lote.' . ($valores ? ' Valor unitário do cadastro de comissão sobre montagem do produto (empresa + setor).' : '')
             . ($regra ? ' (*) Lote grande: produto do grupo ' . (int) $regra->grupo . ', subgrupo ' . (int) $regra->subgrupo . ' com ' . (int) $regra->minimo
-                . ' ou mais produzidos: quantidade dividida entre os responsáveis e ' . $m($regra->valorDividido) . ' por unidade quando há mais de um.' : '')
+                . ' ou mais produzidos: quantidade dividida entre os responsáveis' . ($valores ? ' e ' . $m($regra->valorDividido) . ' por unidade quando há mais de um' : '') . '.' : '')
             . ($agrupar === 'lote' ? ' Subtotal da quantidade por lote: produzido de cada produto do lote.' : ' Subtotal da quantidade: soma da quantidade creditada de cada linha.')
             . '</small></p>';
         $estilos = '.grupo{font-size:11px;margin:10px 0 4px;color:#1e1d3f}.tabela{width:100%;border-collapse:collapse;font-size:8.5px}'
             . '.tabela th{background:#eef2f6;text-align:left;padding:3px}.tabela td{border-bottom:1px solid #e5e7eb;padding:3px;vertical-align:top}'
-            . '.num{text-align:right}.tabela th.num{text-align:right}.tabela small{color:#6b7280}.tabela tfoot td{border-top:1px solid #9ca3af}';
-        return $exportacao->pdf($arquivo, 'Comissão sobre montagem', [], [], $descricaoFiltros, 'landscape',
+            . '.num{text-align:right}.tabela th.num{text-align:right}.tabela small{color:#6b7280}.tabela tfoot td{border-top:1px solid #9ca3af}'
+            . '.grupo{page-break-after:avoid}.tabela tfoot tr{page-break-before:avoid}';
+        return $exportacao->pdf($arquivo, $valores ? 'Comissão sobre montagem' : 'Controle de montagem', [], [], $descricaoFiltros, 'landscape',
             ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($dados->data)]);
     }
 
@@ -198,6 +216,7 @@ class Assembly_commission extends BaseController
             'setor'        => $numero('setor'),
             'responsavel'  => $numero('responsavel'),
             'lote'         => $numero('lote'),
+            'insumos'      => $g('insumos') === '1' ? '1' : '',
             'agrupar'      => array_key_exists($g('agrupar'), self::AGRUPAMENTOS) ? $g('agrupar') : 'lote',
         ];
     }
@@ -223,6 +242,13 @@ class Assembly_commission extends BaseController
         }
         $partes[] = 'Agrupado por ' . mb_strtolower(self::AGRUPAMENTOS[$f['agrupar']]);
         return implode(' · ', $partes);
+    }
+
+    /** "15 - Disjuntor: 4 UN (montado 2)" */
+    private static function insumo($c): string
+    {
+        return $c->subproduto . ' - ' . $c->descricao . ': ' . self::quantidade($c->quantidade) . ' ' . $c->unidade
+            . ((float) $c->montada !== (float) $c->quantidade ? ' (montado ' . self::quantidade($c->montada) . ')' : '');
     }
 
     private static function data(string $iso): string

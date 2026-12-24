@@ -62,6 +62,20 @@
                             <option value="responsavel">Responsável</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="filtro_insumos" title="Componentes usados em cada produto do lote">Insumos</label>
+                        <select id="filtro_insumos" class="form-control" data-segmentos>
+                            <option value="" selected>Ocultar</option>
+                            <option value="1">Mostrar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_valores" title="Valor unitário e total da comissão, na tela e nos arquivos">Valores</label>
+                        <select id="filtro_valores" class="form-control" data-segmentos>
+                            <option value="1" selected>Mostrar</option>
+                            <option value="N">Ocultar</option>
+                        </select>
+                    </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <button type="button" id="btnMaisFiltros" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_mais_filtros"
@@ -132,6 +146,7 @@
     .cm-totais b { color: #1f2937; }
     tr.cm-grupo td { white-space: normal !important; max-width: 1px; background: #eef2f6 !important; font-weight: 600; color: #1e1d3f; border-top: 2px solid #cbd5e1; cursor: default; }
     tr.cm-grupo .cm-grupo-totais { display: inline-block; font-weight: 400; color: #475569; font-size: .8rem; margin-left: .5rem; }
+    .cm-insumos { margin: .25rem 0 0; padding-left: 1rem; font-size: .8rem; color: #64748b; white-space: normal; }
     .cm-marca { font-weight: 700; color: #b45309; margin-left: .25rem; }
     .cm-legenda { margin: .75rem 0 0; font-size: .8rem; color: #64748b; }
 </style>

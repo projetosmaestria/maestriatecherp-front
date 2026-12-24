@@ -2,6 +2,7 @@ import { itensMenu, base, janela, tabela as tabelaHtml, escapar, consultar, falh
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { informarLotesPendentes } from "../../../helpers/buscas/lote_serie.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { imprimirFicha } from "./relatorios.js";
 
 /*
  * Menu "Mais ações" de Compras e Estoque > Lotes de montagem (linha da grid, rodapé da prévia e visualização).
@@ -150,18 +151,12 @@ export async function excluir(codigos, aoConcluir) {
     if (aoConcluir) aoConcluir(lista);
 }
 
-/** Pergunta se a ficha sai com os custos (063.09) e abre o PDF. */
+/** Pergunta as opções da ficha (componentes, estoque e custos) e abre o PDF. */
 export async function imprimir(codigos) {
     const lista = (Array.isArray(codigos) ? codigos : [codigos]).map(String).filter(Boolean);
     if (!lista.length) return;
     if (lista.length > MAX_IMPRIMIR) { Swal.fire({ icon: "info", title: "Muitos lotes", text: `Imprima até ${MAX_IMPRIMIR} lotes por vez (${lista.length} selecionados).` }); return; }
-    const c = await Swal.fire({
-        icon: "question", title: lista.length === 1 ? `Ficha do lote ${escapar(lista[0])}` : `Ficha de ${lista.length} lotes`,
-        input: "radio", inputOptions: { "": "Sem custos", 1: "Com os custos dos componentes (063.09)" }, inputValue: "",
-        showCancelButton: true, confirmButtonText: "Gerar PDF", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
-    });
-    if (!c.isConfirmed) return;
-    window.open(`${base()}/purchase/assembly_batch/imprimir?${new URLSearchParams({ codigos: lista.join(","), custos: c.value || "" })}`, "_blank");
+    imprimirFicha(lista);
 }
 
 /** Janela com a composição de cada produto: quantidade, separado e montado. */
