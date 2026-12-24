@@ -222,6 +222,7 @@ class UserLog extends BaseController
         'contabil_historico' => ['nome' => 'Histórico contábil (Contábil)', 'tela' => 'accounting/histories/view/'],
         'resumo_contabil' => ['nome' => 'Blocos do resumo do balancete (Contábil)', 'tela' => 'accounting/trial_balance_blocks/'],
         'contabil_demonstrativo_linha' => ['nome' => 'Linhas do demonstrativo anual (Contábil)', 'tela' => 'accounting/annual_statement_lines/'],
+        'contabil_dre_linha' => ['nome' => 'Linhas do DRE contábil', 'tela' => 'accounting/income_statement_lines/'],
         'inventarios' => ['nome' => 'Inventários (Contábil e Escrita)', 'tela' => 'accounting/inventories/view/'],
         'correcao_inventario_sped' => ['nome' => 'Correções do inventário SPED (Contábil e Escrita)', 'tela' => 'accounting/inventory_corrections/view/'],
         'cad_nf_espelho' => ['nome' => 'Espelho fiscal (Contábil e Escrita)', 'tela' => ''],
