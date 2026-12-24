@@ -1,7 +1,8 @@
 import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { estado, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, semPermissao, editar } from "./util.js";
 import { definirSituacao, corpoSituacao, situacaoEscolhida } from "./situacao.js";
-import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, desenharItens, registrarAcoes, ganchos } from "./itens.js";
+import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, desenharItens, registrarAcoes, ganchos, digitarIbsCbs } from "./itens.js";
+import { abrirRastreabilidade } from "../utils/rastreabilidade_nfe.js";
 
 /*
  * Produtos da nota de saída manual, ações em vários itens (no desktop, NF.pas: "Selecionar itens" e as ações "para todos os
@@ -13,6 +14,8 @@ import { ORIGENS, CFOPS_DRAWBACK, digitos, campo, previaDoItem, precificar, dese
  *  - CFOP, ordem de compra e drawback (só nos CFOPs 7.127 e 7.211);
  *  - origem, ICMS, IPI e PIS/COFINS (033.19): cada grupo no lugar da regra fiscal, só nele (tributos.grupos da API); o
  *    resto do item continua pela regra. "Voltar à regra fiscal" desfaz;
+ *  - IBS/CBS (033.19) no lugar da regra dele, com o mesmo valor em todos;
+ *  - rastreabilidade da NF-e (parâmetro ligado): mesmo lote e datas, cada item com a própria quantidade (o desktop repetia a do primeiro);
  *  - crédito presumido do ICMS (código do benefício, percentual e valor), no item ou em lote: vai à NF-e e ao SPED;
  *  - cálculo do DIFAL do item (consulta, com a conta da prévia).
  */
@@ -36,6 +39,7 @@ function atualizarBarra() {
     $("#ns_lote").toggleClass("d-none", !total);
     $("#ns_lote_texto").text(n ? plural(n, "produto marcado", "produtos marcados") : "Marque produtos para aplicar só neles");
     $("#ns_lote_rotulo").text(n ? `Aplicar aos marcados (${n})` : `Aplicar a todos (${total})`);
+    $("#ns_lote_rastreabilidade").toggleClass("d-none", !(estado.opcoes && estado.opcoes.rastreabilidade));
     $("#ns_lote_drawback").toggleClass("d-none", !(estado.destinatario && estado.destinatario.uf === "EX"));
     $("#ns_marcar_todos").prop({ checked: total > 0 && n === total, indeterminate: n > 0 && n < total });
 }
@@ -87,6 +91,7 @@ function converter(i, nova) {
     i.valor_unitario = arred((i.valor_unitario / atual.fator_val) * nova.fator_val, 6);
     i.desconto = arred(quantidade * i.valor_unitario * perc);
     if (i.guardado) i.guardado.valor_unitario = arred((i.guardado.valor_unitario / atual.fator_val) * nova.fator_val, 6);
+    if (i.rastreabilidade && i.rastreabilidade.quantidade) i.rastreabilidade = { ...i.rastreabilidade, quantidade: arred((i.rastreabilidade.quantidade * atual.fator_qtde) / nova.fator_qtde, 3) };
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) i.custo_unitario = arred((i.custo_unitario * nova.fator_qtde) / atual.fator_qtde, 6);
     if (i.saldo !== undefined) i.saldo = arred((i.saldo * atual.fator_qtde) / nova.fator_qtde, 7);
     // A distribuição nos lotes é na unidade do item: refaz
@@ -370,11 +375,28 @@ function grupoEmLote(nome, lista) {
 
 function voltarARegra(lista) {
     if (semPermissao("tributos")) return;
-    const com = lista.filter((i) => i.tributos);
+    const com = lista.filter((i) => i.tributos || i.ibscbs);
     if (!com.length) return toastr.info("Nenhum destes produtos tem tributos digitados.");
-    com.forEach((i) => { i.tributos = null; });
+    com.forEach((i) => { i.tributos = null; i.ibscbs = null; });
     redesenhar();
     toastr.success(`Tributos pela regra fiscal em ${plural(com.length, "produto", "produtos")}.`);
+}
+
+function ibscbsEmLote(lista) {
+    if (!(estado.transacao && estado.transacao.impostos_digitados) && semPermissao("tributos")) return;
+    const x = previaDe(lista[0]).ibscbs;
+    digitarIbsCbs(lista, { titulo: "IBS/CBS dos produtos", descricao: `${marcados().length ? "Nos produtos marcados" : "Em todos os produtos da nota"} (${lista.length})`, calculo: x && x.calculo });
+}
+
+function rastreabilidadeEmLote(lista) {
+    const com = lista.find((i) => i.rastreabilidade);
+    abrirRastreabilidade({
+        subtitulo: descreverAlvos(lista), valor: com && com.rastreabilidade, remover: !!com,
+        aoAplicar: (v) => {
+            lista.forEach((i) => { i.rastreabilidade = v ? { lote: v.lote, fabricacao: v.fabricacao, validade: v.validade } : null; });
+            redesenhar();
+        },
+    });
 }
 
 /* ---------- cálculo do DIFAL ---------- */
@@ -439,6 +461,7 @@ function creditoPresumido(lista) {
 
 const ACOES_LOTE = {
     credito_presumido: creditoPresumido, situacao: situacaoEmLote, unidade: unidadeEmLote, cfop: cfopEmLote, ordem_compra: ordemEmLote, drawback: drawbackEmLote, regra: voltarARegra,
+    ibscbs: ibscbsEmLote, rastreabilidade: rastreabilidadeEmLote,
     origem: (l) => grupoEmLote("origem", l), icms: (l) => grupoEmLote("icms", l), ipi: (l) => grupoEmLote("ipi", l), pis_cofins: (l) => grupoEmLote("pis_cofins", l),
 };
 
