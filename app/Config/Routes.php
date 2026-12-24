@@ -1279,6 +1279,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('fiscal_term_text', 'Fiscal_term_text::index');
         $routes->get('payslip_text', 'Payslip_text::index');
         $routes->get('product_index', 'Product_index::index');
+        // Parâmetros > Tabela IBPT (percentuais aproximados dos tributos; 1072)
+        $routes->get('ibpt', 'Ibpt::index');
+        $routes->get('ibpt/exportar/(:alpha)', 'Ibpt::exportar/$1');
         $routes->get('task_notifications', 'Task_notifications::index');
         // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
         $routes->get('mailing_clients', 'Mailing_clients::index');

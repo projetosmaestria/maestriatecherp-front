@@ -1044,6 +1044,7 @@
 						['Parâmetros da API', 'fa-key', 'param/api_parameters', '470.01', 'Param\Api_parameters'],
 						['Grupos de produtos por empresa', 'fa-object-group', 'param/company_groups', '076.01', 'Param\Company_groups'],
 						['Índice dos produtos indexados', 'fa-percentage', 'param/product_index', '066.01', 'Param\Product_index'],
+						['Tabela IBPT', 'fa-percent', 'param/ibpt', '1072.01', 'Param\Ibpt'],
 						['Notificação de tarefas', 'fa-bell', 'param/task_notifications', '412.01', 'Param\Task_notifications'],
 					]],
 					['Usuários e eventos', 'fa-history', [

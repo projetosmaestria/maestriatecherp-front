@@ -73,7 +73,7 @@ abstract class Events_base extends Supervisor_base
         }
         if ($formato === 'pdf' && $dados->total > self::MAXIMO_PDF) {
             return $this->recusar(422, 'O relatório em PDF sai com até ' . number_format(self::MAXIMO_PDF, 0, ',', '.') . ' registros e o filtro atual tem '
-                . number_format($dados->total, 0, ',', '.') . '. Volte e reduza o período ou exporte em Excel.');
+                . number_format($dados->total, 0, ',', '.') . '. Volte e reduza o filtro ou exporte em Excel.');
         }
 
         $exportacao = new Exportacao($curl);

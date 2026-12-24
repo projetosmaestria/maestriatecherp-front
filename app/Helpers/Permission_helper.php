@@ -2166,6 +2166,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
             ],
+            // Parâmetros > Tabela IBPT (permissão criada pelo SAX Web; no desktop a importação não confere nenhuma)
+            '1072' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1072 - Tabela IBPT',
+                'objeto' => 'a Tabela IBPT',
+                'funcoes' => ['01' => ['consultar a Tabela IBPT', 'Consultar'], '02' => ['importar a Tabela IBPT', 'Importar'], '03' => ['emitir relatórios da Tabela IBPT', 'Relatórios']],
+            ],
             '076' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 076 - Parâmetros do sistema',
                 'funcoes' => ['01' => ['alterar os parâmetros do sistema', 'Acessar']],

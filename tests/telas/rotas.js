@@ -408,6 +408,7 @@ const ROTAS = [
   { rota: 'param/api_parameters', modulo: 11, nome: 'Parâmetros da API' },
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
+  { rota: 'param/ibpt', modulo: 11, nome: 'Tabela IBPT' },
   { rota: 'param/print_events', modulo: 11, nome: 'Eventos de impressão de usuário' },
   { rota: 'param/cost_events', modulo: 11, nome: 'Eventos de custos e preços' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },
