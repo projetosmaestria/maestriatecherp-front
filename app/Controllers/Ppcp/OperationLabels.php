@@ -5,11 +5,12 @@ namespace App\Controllers\Ppcp;
 use App\Controllers\BaseController;
 
 /**
- * PPCP > Etiquetas: impressão avulsa das etiquetas das operações de uma ordem de produção (mesma função do app).
- * Abre a OP pelo ID da produção (ou pelo código de barras da operação), mostra as operações para marcar e envia a
- * etiqueta de cada uma para a impressora de rede cadastrada na célula de trabalho do usuário logado
- * (POST /celula_trabalho/impressora/imprimir da API; o endereço nunca vem da tela).
- * Permissão: 400.08 (Imprimir etiquetas). Ler as operações da OP exige também 400.01, conferida pela API.
+ * PPCP > Etiquetas: impressão da etiqueta da ordem de produção (uma por OP, não por etapa; a mesma do aplicativo).
+ * Abre a OP pelo número, pela busca ou pelo código de barras de uma operação e envia a etiqueta para a impressora
+ * cadastrada na célula de trabalho do usuário logado (POST /celula_trabalho/impressora/imprimir da API; o endereço da
+ * impressora nunca vem da tela).
+ * Permissões: 400.08 (Imprimir etiquetas) para abrir a tela; a API pede 424.01 para ler a OP e 400.01 para achar a OP
+ * pelo código de barras da operação.
  */
 class OperationLabels extends BaseController
 {
@@ -18,15 +19,19 @@ class OperationLabels extends BaseController
         if ($negado = sem_permissao('400.08', 'ppcp/home')) {
             return $negado;
         }
-        helper(['url', 'Form']);
+        helper(['url']);
 
-        $js = 'dist/js/ppcp/operation_labels.js';
+        $versao = fn($arquivo) => $arquivo . '?v=' . (@filemtime(FCPATH . $arquivo) ?: time());
         $data = [
             'pagetitle' => 'Etiquetas',
             'controller' => '\App\Controllers\Ppcp\OperationLabels',
             'method' => 'index',
+            // O template passa os estilos por base_url(): caminho relativo
+            'styles' => [
+                $versao('dist/css/ppcp_apontamento.css'),
+            ],
             'scripts_m' => [
-                base_url($js . '?v=' . (file_exists(FCPATH . $js) ? filemtime(FCPATH . $js) : time())),
+                base_url($versao('dist/js/ppcp/operation_labels.js')),
             ],
         ];
 

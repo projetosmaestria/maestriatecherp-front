@@ -7,11 +7,14 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCust
 
 /*
  * Guia GNRE do faturamento ("Gerar guia GNRE" e "Alterar dados da GNRE" do menu de contexto da consulta de notas do
- * SAX desktop), numa janela só: as guias da nota, a proposta de geração (conta a pagar + guia) e a alteração dos dados
- * da guia que o portal ainda não autorizou. API: GET/POST /faturamentos/:id/gnre e PUT /faturamentos/:id/gnre/:guia.
+ * SAX desktop), numa janela só: as guias da nota, a proposta de geração (conta a pagar + guia), a alteração dos dados da
+ * guia que o portal ainda não autorizou e a transmissão, a consulta e o PDF pelo Portal GNRE. API: GET/POST
+ * /faturamentos/:id/gnre, PUT /faturamentos/:id/gnre/:guia, POST .../transmitir, POST .../consultar e GET .../pdf.
  */
 
-const COR = { NAO_TRANSMITIDA: "secondary", PROCESSANDO: "info", AUTORIZADA: "success", REJEITADA: "danger" };
+const COR = { NAO_TRANSMITIDA: "secondary", SEM_RESPOSTA: "warning", PROCESSANDO: "info", AUTORIZADA: "success", REJEITADA: "danger" };
+// O portal pede 30 segundos entre o envio e a primeira consulta
+const ESPERA_CONSULTA_MS = 30000;
 const url = (codigo, guia = "") => `/faturamentos/${encodeURIComponent(codigo)}/gnre${guia ? `/${guia}` : ""}`;
 const campo = (id, rotulo, html, classe = "col-12 col-md-6", obrigatorio = false) => `<div class="${classe}"><div class="form-group"><label for="${id}"${obrigatorio ? ' class="obrigatorio"' : ""}>${rotulo}</label>${html}</div></div>`;
 const opcoesDe = (lista, atual, vazio) => `<option value="">${vazio}</option>${lista.map((x) => `<option value="${x.id}"${Number(atual) === Number(x.id) ? " selected" : ""}>${escapar(x.codigo)} - ${escapar(x.descricao)}</option>`).join("")}`;
@@ -42,16 +45,41 @@ const lerGuia = ($m) => ({
     data_despacho: $m.find(".gn-despacho").hasClass("d-none") ? "" : $m.find("#gn_despacho").val(), transmitir_ie: $m.find("#gn_ie").is(":checked") ? "S" : "N",
 });
 
-function cartaoGuia(g, avisoAlterar) {
-    const motivo = g.motivo_sem_alterar;
-    const atributos = avisoAlterar ? `data-sem-permissao="${escapar(avisoAlterar)}"` : motivo ? `data-indisponivel="${escapar(motivo)}"` : `data-alterar-guia="${g.id}"`;
+const copiavel = (rotulo, valor) => (valor ? `<div class="small mt-2"><div class="text-muted">${rotulo}</div>
+    <div class="d-flex align-items-start" style="gap:.5rem"><span class="grid-numero" style="white-space:normal;word-break:break-all;min-width:0">${escapar(valor)}</span>
+        <button type="button" class="btn btn-sm btn-light border" data-copiar="${escapar(valor)}" title="Copiar" aria-label="Copiar: ${rotulo}"><i class="fas fa-copy"></i></button></div></div>` : "");
+
+/** Botão de uma ação da guia: sem permissão avisa o caminho; `motivo` explica por que não vale para esta guia. */
+function botaoGuia(g, acao, icone, texto, motivo, classe = "btn-outline-primary") {
+    const aviso = avisoPermissao(`gnre-${acao}`);
+    const atributos = aviso ? `data-sem-permissao="${escapar(aviso)}"` : motivo ? `data-indisponivel="${escapar(motivo)}"` : `data-guia-${acao}="${g.id}"`;
+    return `<button type="button" class="btn btn-sm ${classe}" ${atributos}><i class="fas ${icone} mr-1"></i>${texto}</button>`;
+}
+
+function cartaoGuia(g) {
+    const autorizada = g.situacao === "AUTORIZADA";
+    const botoes = [
+        (autorizada || g.situacao === "PROCESSANDO") && g.motivo_sem_transmitir ? "" : botaoGuia(g, "transmitir", "fa-paper-plane", g.situacao === "NAO_TRANSMITIDA" ? "Transmitir" : "Transmitir de novo", g.motivo_sem_transmitir, g.motivo_sem_transmitir ? "btn-outline-primary" : "btn-primary"),
+        g.recibo && !autorizada ? botaoGuia(g, "consultar", "fa-sync-alt", "Consultar situação", g.motivo_sem_consultar) : "",
+        autorizada ? botaoGuia(g, "imprimir", "fa-print", "Imprimir guia", g.motivo_sem_imprimir, "btn-primary") : "",
+        botaoGuia(g, "alterar", "fa-pen", "Alterar dados", g.motivo_sem_alterar),
+    ].join("");
+    const orientacao = {
+        SEM_RESPOSTA: "O portal não respondeu ao envio e pode ter recebido a guia. Confira no site do Portal GNRE antes de transmitir de novo.",
+        PROCESSANDO: "O resultado sai em cerca de 30 segundos. Com esta janela aberta, a consulta é feita sozinha uma vez.",
+    }[g.situacao];
     return `<div class="border rounded p-3 mb-2">
-        <div class="d-flex flex-wrap justify-content-between align-items-start" style="gap:.5rem">
-            <div><div class="grid-titulo">${escapar(g.imposto_nome || "Imposto não informado")} · ${g.valor === null ? "sem conta a pagar" : moeda(g.valor)} <span class="badge badge-${COR[g.situacao]}">${escapar(g.situacao_nome)}</span></div>
-                <div class="grid-subtitulo">${g.vencimento ? `Vencimento ${dataBr(g.vencimento)}` : ""}${g.mes_referencia ? ` · referência ${String(g.mes_referencia).padStart(2, "0")}/${g.ano_referencia}` : ""}${g.conta_pagar ? ` · <a href="${base()}/financial/payments/view/${g.conta_pagar}">conta a pagar ${escapar(g.documento_pagar || g.conta_pagar)}</a>${g.paga ? " (paga)" : ""}` : ""}</div>
-                ${g.descricao_retorno ? `<div class="small mt-1">${escapar(g.descricao_retorno)}</div>` : ""}</div>
-            <button type="button" class="btn btn-sm btn-outline-primary" ${atributos}><i class="fas fa-pen mr-1"></i>Alterar dados</button>
-        </div></div>`;
+        <div class="grid-titulo">${escapar(g.imposto_nome || "Imposto não informado")} · ${g.valor === null ? "sem conta a pagar" : moeda(g.valor)} <span class="badge badge-${COR[g.situacao]}">${escapar(g.situacao_nome)}</span>${g.testes ? ' <span class="badge badge-warning">Ambiente de testes</span>' : ""}</div>
+        <div class="grid-subtitulo">${g.vencimento ? `Vencimento ${dataBr(g.vencimento)}` : ""}${g.mes_referencia ? ` · referência ${String(g.mes_referencia).padStart(2, "0")}/${g.ano_referencia}` : ""}${g.conta_pagar ? ` · <a href="${base()}/financial/payments/view/${g.conta_pagar}">conta a pagar ${escapar(g.documento_pagar || g.conta_pagar)}</a>${g.paga ? " (paga)" : ""}` : ""}</div>
+        ${g.descricao_retorno ? `<div class="small mt-1">${escapar(g.descricao_retorno)}</div>` : ""}
+        ${orientacao ? `<div class="ajuda">${orientacao}</div>` : ""}
+        ${autorizada && g.testes ? '<div class="ajuda">Guia sem valor: não pague. Ela foi autorizada só no ambiente de testes do portal.</div>' : ""}
+        ${autorizada && !g.testes ? copiavel("Linha digitável", g.linha_digitavel) + copiavel("PIX copia e cola", g.pix) : ""}
+        <div class="d-flex flex-wrap mt-2" style="gap:.5rem">${botoes}</div></div>`;
+}
+
+async function copiar(valor) {
+    try { await navigator.clipboard.writeText(valor); toastr.success("Copiado."); } catch (e) { prompt("Copie o texto:", valor); }
 }
 
 export async function abrirGnre(codigo, titulo, aoMudar) {
@@ -59,6 +87,8 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
     let dados = null;
     let escolhidos = {};
     let salvando = false;
+    let espera = null;
+    $m.on("hidden.bs.modal", () => clearTimeout(espera));
 
     const despacho = () => {
         const doc = (dados.opcoes.documento || []).find((x) => String(x.id) === String($m.find("#gn_documento").val()));
@@ -72,9 +102,9 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
     function desenhar() {
         const { guias, motivo, proposta: p, opcoes: o, nota } = dados;
         const avisoGerar = avisoPermissao("gnre-gerar");
-        const avisoAlterar = avisoPermissao("gnre-alterar");
         escolhidos = { fornecedor: null, plano: null, centro_custo: p && p.centro_custo };
-        const lista = guias.length ? `<h6>Guias desta nota</h6>${guias.map((g) => cartaoGuia(g, avisoAlterar)).join("")}` : "";
+        const testes = guias.length && dados.ambiente !== "PRODUCAO" ? '<div class="alert alert-warning py-2">A empresa está no ambiente de testes do Portal GNRE: a guia autorizada não serve para pagamento. Para trocar, abra Empresas &gt; Parâmetros da empresa &gt; Guia GNRE.</div>' : "";
+        const lista = guias.length ? `<h6>Guias desta nota</h6>${testes}${guias.map(cartaoGuia).join("")}` : "";
         const novo = !p ? `<div class="alert alert-${guias.length ? "light border" : "warning"} mb-0">${escapar(motivo)}</div>` : `
             <h6 class="${guias.length ? "mt-3" : ""}">Nova guia: ${escapar(p.imposto_nome)} de ${moeda(p.valor)} para ${escapar(nota.uf)}</h6>
             <div class="row">
@@ -89,7 +119,7 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
             <h6>Dados para o portal</h6>
             ${p.padrao_uf ? "" : `<p class="ajuda mt-0">Não há padrão da GNRE para ${escapar(nota.uf)}. Cadastre em Empresas &gt; Parâmetros da empresa &gt; Guia GNRE para estes campos virem preenchidos.</p>`}
             <div class="row">${camposGuia(p, o)}</div>
-            <p class="ajuda mb-0">Gerar cria a conta a pagar e a guia. O envio ao Portal GNRE continua sendo feito pelo SAX desktop.</p>`;
+            <p class="ajuda mb-0">Gerar cria a conta a pagar e a guia. Depois, use Transmitir para enviar a guia ao Portal GNRE.</p>`;
         $m.find(".modal-body").html(lista + novo);
         rodape(p ? `<button type="button" class="btn btn-primary gn-acao" id="gn_gerar" ${avisoGerar ? `data-sem-permissao="${escapar(avisoGerar)}"` : ""}><i class="fas fa-check mr-1"></i>Gerar guia</button>` : "");
         if (p) despacho();
@@ -127,6 +157,81 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
         if (aoMudar) aoMudar();
     }
 
+    /** Depois de uma ação no portal: a janela mostra a situação gravada, e a grid acompanha. */
+    async function atualizar() {
+        if (!$m.closest("body").length) return;
+        await carregar();
+        if (aoMudar) aoMudar();
+    }
+
+    /** Uma ação no portal por vez, com o botão ocupado. */
+    async function noPortal(botao, texto, fn) {
+        if (salvando) return;
+        salvando = true;
+        clearTimeout(espera);
+        const $b = $(botao);
+        const original = $b.html();
+        $m.find("[data-guia-transmitir], [data-guia-consultar], [data-guia-alterar], [data-guia-imprimir], .gn-acao").prop("disabled", true);
+        $b.html(`<span class="spinner-border spinner-border-sm mr-1"></span>${texto}`);
+        try { await fn(); } finally {
+            salvando = false;
+            $b.html(original);
+            $m.find("[data-guia-transmitir], [data-guia-consultar], [data-guia-alterar], [data-guia-imprimir], .gn-acao").prop("disabled", false);
+        }
+    }
+
+    async function transmitir(botao, id) {
+        const g = dados.guias.find((x) => x.id === Number(id));
+        const reenvio = g.situacao === "SEM_RESPOSTA";
+        const producao = dados.ambiente === "PRODUCAO";
+        const ok = await Swal.fire({
+            icon: reenvio || !producao ? "warning" : "question", title: reenvio ? "Transmitir de novo?" : "Transmitir ao Portal GNRE?",
+            html: `${reenvio ? "O último envio ficou sem resposta. Se o portal tiver recebido, transmitir de novo cria uma segunda guia. Continue só depois de conferir no site do Portal GNRE.<br><br>" : ""}`
+                + `${escapar(g.imposto_nome)} de <b>${moeda(g.valor)}</b> para ${escapar(dados.nota.uf)}, vencimento ${dataBr(g.vencimento)}.<br><small class="text-muted">Ambiente: ${producao ? "<b>produção</b>" : "<b>testes</b> (a guia não serve para pagamento)"}.</small>`,
+            showCancelButton: true, confirmButtonText: "Transmitir", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
+        });
+        if (!ok.isConfirmed) return;
+        await noPortal(botao, "Transmitindo…", async () => {
+            const r = await api_requisicao("POST", `${url(codigo, id)}/transmitir`, { confirmar_reenvio: reenvio });
+            if (!r.ok) avisarErroApi(r, "Não foi possível transmitir a guia GNRE");
+            else if (!r.dados.aceita) Swal.fire({ icon: "warning", title: "Guia não aceita", text: r.dados.message, confirmButtonText: "Entendi" });
+            else toastr.success(r.dados.message);
+            await atualizar();
+            if (r.ok && r.dados.aceita && !avisoPermissao("gnre-consultar")) espera = setTimeout(() => $m.find(`[data-guia-consultar="${id}"]`).trigger("click"), ESPERA_CONSULTA_MS);
+        });
+    }
+
+    const consultar = (botao, id) => noPortal(botao, "Consultando…", async () => {
+        const r = await api_requisicao("POST", `${url(codigo, id)}/consultar`, {});
+        if (!r.ok) return avisarErroApi(r, "Não foi possível consultar a guia GNRE");
+        toastr[{ AUTORIZADA: "success", REJEITADA: "warning" }[r.dados.guia.situacao] || "info"](r.dados.message);
+        return atualizar();
+    });
+
+    /** O PDF vem do portal: a aba abre no clique (depois da espera o navegador a bloquearia). */
+    const imprimir = (botao, id) => {
+        const aba = window.open("", "_blank");
+        if (aba) aba.document.body.textContent = "Buscando a guia no Portal GNRE…";
+        return noPortal(botao, "Buscando…", async () => {
+            const fechar = () => { if (aba) aba.close(); };
+            try {
+                const resposta = await fetch(`${api_url}${url(codigo, id)}/pdf`, { headers: { "token-api-sax": headers["token-api-sax"], "x-access-token": headers["x-access-token"] } });
+                if (!resposta.ok) {
+                    const corpo = await resposta.json().catch(() => ({}));
+                    fechar();
+                    avisarErroApi({ ok: false, status: resposta.status, dados: corpo, mensagem: corpo.message || "" }, "Não foi possível imprimir a guia GNRE");
+                    return;
+                }
+                const endereco = URL.createObjectURL(await resposta.blob());
+                if (aba) aba.location.href = endereco; else window.open(endereco, "_blank");
+                setTimeout(() => URL.revokeObjectURL(endereco), 60000);
+            } catch (e) {
+                fechar();
+                toastr.error("Não foi possível buscar a guia agora. Tente novamente.");
+            }
+        });
+    };
+
     const escolher = (id, chave, valor, texto) => { escolhidos[chave] = valor; $m.find(`#${id}`).val(texto); };
     const buscas = {
         gn_fornecedor: () => abrirBusca({ ...configBuscaFornecedor({ titulo: "Fornecedor da guia" }), aoSelecionar: (f) => escolher("gn_fornecedor", "fornecedor", f.codigo, textoFornecedor(f)) }),
@@ -137,7 +242,11 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
     $m.on("click", "[data-busca]", function () { buscas[$(this).data("busca")](); });
     $m.on("click", "#gn_fornecedor, #gn_plano, #gn_centro", function () { buscas[this.id](); });
     $m.on("change", "#gn_documento", despacho);
-    $m.on("click", "[data-alterar-guia]", function () { editar($(this).data("alterar-guia")); });
+    $m.on("click", "[data-guia-alterar]", function () { clearTimeout(espera); editar($(this).data("guia-alterar")); });
+    $m.on("click", "[data-guia-transmitir]", function () { transmitir(this, $(this).data("guia-transmitir")); });
+    $m.on("click", "[data-guia-consultar]", function () { consultar(this, $(this).data("guia-consultar")); });
+    $m.on("click", "[data-guia-imprimir]", function () { imprimir(this, $(this).data("guia-imprimir")); });
+    $m.on("click", "[data-copiar]", function () { copiar($(this).attr("data-copiar")); });
     $m.on("click", "#gn_voltar", desenhar);
     $m.on("click", "#gn_gerar:not([data-sem-permissao])", function () {
         gravar(this, "POST", url(codigo), {

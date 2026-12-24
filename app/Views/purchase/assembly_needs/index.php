@@ -34,6 +34,8 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         <a class="dropdown-item" href="#" id="btnAcrescentarLote" <?= bloqueio_permissao('063.03') ?>><i class="fas fa-plus-square fa-fw mr-2 text-muted"></i>Acrescentar a um lote aberto</a>
+                        <a class="dropdown-item" href="#" id="btnCriarMontagem" <?= bloqueio_permissao('063.02') ?>><i class="fas fa-cubes fa-fw mr-2 text-muted"></i>Criar Montagem com os itens marcados</a>
+                        <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="<?= base_url('purchase/assembly_batch') ?>" <?= bloqueio_permissao('063.01') ?>><i class="fas fa-list fa-fw mr-2 text-muted"></i>Ver os lotes de montagem</a>
                     </div>
                 </div>

@@ -250,7 +250,7 @@
 
                                 <!-- ABA: GUIA GNRE. Grava na hora, com o próprio botão (public/dist/js/param/companies/gnre.js) -->
                                 <div class="tab-pane fade" id="tab-gnre" role="tabpanel" aria-labelledby="tab-gnre-tab">
-                                    <p class="ajuda mt-0">Usados ao gerar a guia GNRE no Gerenciador de faturamentos. São os mesmos parâmetros do SAX desktop: alterar aqui vale também lá. Esta aba <b>grava na hora</b>, pelo botão abaixo. As pastas, os schemas e o certificado do Windows valem só no desktop e continuam lá.</p>
+                                    <p class="ajuda mt-0">Usados ao gerar a guia GNRE no Gerenciador de faturamentos. São os mesmos parâmetros do SAX desktop: alterar aqui vale também lá. Esta aba <b>grava na hora</b>, pelo botão abaixo. As pastas, os schemas e o certificado do Windows valem só no desktop e continuam lá. O Maestria ERP transmite a guia com o certificado A1 enviado na configuração dos documentos fiscais recebidos.</p>
                                     <div id="gnre_carregando" class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>
                                     <div id="gnre_conteudo" class="d-none">
                                         <div class="form-row">
