@@ -3,12 +3,14 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { escapar, base, moeda, dataBr, qtd } from "../../helpers/acoes_registro.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
+import { buscarOrdemProducao, textoOrdemProducao } from "../../helpers/buscas/ordem_producao.js";
+import { buscarVenda, textoVenda } from "../../helpers/buscas/venda.js";
 
 /*
  * Compras e Estoque > Estoque > Relatório de transferências (desktop VENDAS/RelMvtoInterno.pas, permissão 052.01).
  * Transferências entre setores e requisições do período, na ordem do desktop (situação, data, efetivação, código), com
  * os filtros do desktop, os produtos de cada movimentação e o valor pelo custo médio (053.08) ou pelo preço de uma
- * tabela (053.09). Totais do filtro inteiro e grid paginada no servidor (API /relatorio_transferencias).
+ * tabela (053.09). Com uma ordem de produção (OP) ou um pedido escolhido, o período é opcional. Totais do filtro inteiro e grid paginada no servidor (API /relatorio_transferencias).
  */
 
 const CHAVE_FILTROS = "relatorio_transferencias_filtros";
@@ -18,7 +20,8 @@ const padrao = () => {
     const d = new Date();
     return {
         tipo: "T", data_inicial: iso(new Date(d.getFullYear(), d.getMonth(), 1)), data_final: iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)),
-        situacao: "", origem: "", destino: "", centro_custo: "", requerente: "", requerente_texto: "", produtos: false, valor: "nenhum", tabela: "",
+        situacao: "", origem: "", destino: "", centro_custo: "", requerente: "", requerente_texto: "",
+        producao: "", producao_texto: "", com_producao: false, pedido: "", pedido_texto: "", produtos: false, valor: "nenhum", tabela: "",
     };
 };
 // Rótulos dos setores: na requisição, a origem é o setor da baixa e o destino o setor requisitante (como o desktop)
@@ -50,6 +53,11 @@ function lerFiltrosTela() {
         centro_custo: $("#filtro_centro_custo").val() || "",
         requerente: $("#filtro_requerente").val() || "",
         requerente_texto: $("#filtro_requerente_texto").val() || "",
+        producao: $("#filtro_producao").val() || "",
+        producao_texto: $("#filtro_producao").data("texto") || "",
+        com_producao: $("#filtro_com_producao").is(":checked"),
+        pedido: $("#filtro_pedido").val() || "",
+        pedido_texto: $("#filtro_pedido").data("texto") || "",
         produtos: $("#filtro_produtos").is(":checked"),
         valor: $("#filtro_valor").val() || "nenhum",
         tabela: $("#filtro_tabela").val() || "",
@@ -61,14 +69,15 @@ function parametros(f = lerFiltrosTela()) {
     const valor = f.produtos ? f.valor : "nenhum";
     const p = {
         tipo: f.tipo, data_inicial: f.data_inicial, data_final: f.data_final, situacao: f.situacao, origem: f.origem, destino: f.destino,
-        centro_custo: f.centro_custo, requerente: f.requerente, produtos: f.produtos ? "1" : "", valor, tabela: valor === "preco" ? f.tabela : "",
+        centro_custo: f.centro_custo, requerente: f.requerente, producao: f.producao,
+        com_producao: f.com_producao && !f.producao ? "1" : "", pedido: f.pedido, produtos: f.produtos ? "1" : "", valor, tabela: valor === "preco" ? f.tabela : "",
     };
     return Object.fromEntries(Object.entries(p).filter(([, v]) => v !== ""));
 }
 
 function problemaFiltro(f) {
-    if (!f.data_inicial || !f.data_final) return "Informe a data inicial e a data final do movimento.";
-    if (f.data_inicial > f.data_final) return "A data inicial não pode ser depois da data final.";
+    if (!f.producao && !f.pedido && (!f.data_inicial || !f.data_final)) return "Informe a data inicial e a data final do movimento, ou escolha uma OP ou um pedido.";
+    if (f.data_inicial && f.data_final && f.data_inicial > f.data_final) return "A data inicial não pode ser depois da data final.";
     if (f.produtos && f.valor === "preco" && !f.tabela) return "Escolha a tabela de preços.";
     return "";
 }
@@ -77,6 +86,13 @@ function definirRequerente(codigo, texto) {
     $("#filtro_requerente").val(codigo || "");
     $("#filtro_requerente_texto").val(codigo ? texto : "").attr("title", codigo ? texto : "");
     $("#btnLimparRequerente").toggleClass("d-none", !codigo);
+}
+
+/** OP ou pedido: o campo aceita o número digitado ou o escolhido na busca (o texto da busca descreve o filtro). */
+function definirNumero(campo, codigo, texto = "") {
+    const numero = String(codigo || "").replace(/\D/g, "").replace(/^0+/, "");
+    $(`#filtro_${campo}`).val(numero).data("texto", numero ? texto : "").attr("title", numero ? texto : "");
+    $(campo === "producao" ? "#btnLimparProducao" : "#btnLimparPedido").toggleClass("d-none", !numero);
 }
 
 /** Valor do select só quando a opção existe (filtro salvo com um setor que saiu da lista volta para "Todos"). */
@@ -91,6 +107,9 @@ function aplicarFiltros(f) {
     $("#filtro_data_final").val(f.data_final || "");
     ["situacao", "origem", "destino", "centro_custo", "valor", "tabela"].forEach((c) => selecionar(`filtro_${c}`, f[c]));
     definirRequerente(f.requerente, f.requerente_texto);
+    definirNumero("producao", f.producao, f.producao_texto);
+    definirNumero("pedido", f.pedido, f.pedido_texto);
+    $("#filtro_com_producao").prop("checked", !!f.com_producao);
     $("#filtro_produtos").prop("checked", !!f.produtos);
     ajustarCampos();
 }
@@ -113,13 +132,22 @@ const lerSalvo = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_FI
 
 /* ---------------------------------------------------------------- resumo e totais */
 
+function textoPeriodo(f) {
+    if (f.data_inicial && f.data_final) return `movimento de ${dataBr(f.data_inicial)} a ${dataBr(f.data_final)}`;
+    if (f.data_inicial) return `movimento a partir de ${dataBr(f.data_inicial)}`;
+    return f.data_final ? `movimento até ${dataBr(f.data_final)}` : "todas as datas";
+}
+
 function descrever() {
     const f = lerFiltrosTela();
-    const partes = [$("#filtro_tipo option:selected").text().toLowerCase(), `movimento de ${dataBr(f.data_inicial)} a ${dataBr(f.data_final)}`];
+    const partes = [$("#filtro_tipo option:selected").text().toLowerCase(), textoPeriodo(f)];
     [["situacao", ""], ["origem", $("#rotulo_origem").text()], ["destino", $("#rotulo_destino").text()], ["centro_custo", "Centro de custo"]].forEach(([c, rotulo]) => {
         if (f[c]) partes.push(rotulo ? `${rotulo.toLowerCase()}: ${textoSelecionado(`filtro_${c}`)}` : textoSelecionado(`filtro_${c}`).toLowerCase());
     });
     if (f.requerente) partes.push(`requerente: ${f.requerente_texto}`);
+    if (f.producao) partes.push(f.producao_texto || `OP ${f.producao}`);
+    else if (f.com_producao) partes.push("só com OP");
+    if (f.pedido) partes.push((f.pedido_texto || `Pedido ${f.pedido}`));
     $("#resumo_filtros").text(erroFiltro || `${plural(resposta ? resposta.total : 0, "movimentação", "movimentações")} · ${partes.join(" · ")}`)
         .toggleClass("text-danger", !!erroFiltro);
 
@@ -137,6 +165,18 @@ function descrever() {
 /* ---------------------------------------------------------------- grid */
 
 const comCodigo = (codigo, nome) => (Number(codigo) ? `${escapar(codigo)} - ${escapar(nome)}` : "");
+
+/** OP com o produto fabricado (a excluída fica só com o número) e o pedido da movimentação. */
+function opEPedido(o) {
+    const op = Number(o.producao) ? `<div>OP ${escapar(o.producao)}</div>${o.producao_descricao ? `<div class="grid-subtitulo">${comCodigo(o.producao_produto, o.producao_descricao)}</div>` : ""}` : "";
+    return `${op}${Number(o.pedido) ? `<div${op ? ' class="grid-subtitulo"' : ""}>Pedido ${escapar(o.pedido)}</div>` : ""}` || "-";
+}
+
+/** Com os produtos na grid não sobra largura para a coluna: a OP e o pedido ficam abaixo da origem e do destino. */
+function linhaOpEPedido(o) {
+    const partes = [Number(o.producao) ? `OP ${escapar(o.producao)}` : "", Number(o.pedido) ? `Pedido ${escapar(o.pedido)}` : ""].filter(Boolean);
+    return partes.length ? `<div class="grid-subtitulo" title="${escapar(o.producao_descricao || "")}">${partes.join(" · ")}</div>` : "";
+}
 
 function listaProdutos(o) {
     if (!o.produtos) return "";
@@ -158,9 +198,10 @@ const COLUNAS = [
     { rotulo: "Código", classe: "text-nowrap", prioridade: 1, celula: (o) => `<span class="grid-numero">${escapar(o.codigo)}</span><div class="grid-subtitulo">${escapar(o.tipo_texto)}</div>` },
     { rotulo: "Movimento", classe: "text-nowrap", prioridade: 2, celula: (o) => `<span class="grid-numero">${dataBr(o.data_mov)}</span>`
         + (o.data_efetuacao ? `<div class="grid-subtitulo" title="Data da efetivação ou do cancelamento">Efet./canc. ${dataBr(o.data_efetuacao)}</div>` : "") },
-    { rotulo: "Origem → destino", classe: "grid-quebra", prioridade: 1, celula: (o) => `<div>${comCodigo(o.origem, o.origem_nome) || "-"}</div><div class="grid-subtitulo">→ ${comCodigo(o.destino, o.destino_nome) || "-"}</div>` },
+    { rotulo: "Origem → destino", classe: "grid-quebra", prioridade: 1, celula: (o) => `<div>${comCodigo(o.origem, o.origem_nome) || "-"}</div><div class="grid-subtitulo">→ ${comCodigo(o.destino, o.destino_nome) || "-"}</div>${o.produtos ? linhaOpEPedido(o) : ""}` },
     { rotulo: "Requerente", classe: "grid-quebra", celula: (o) => comCodigo(o.requerente, o.requerente_nome)
         + (o.responsavel ? `<div class="grid-subtitulo" title="Responsável">Resp.: ${comCodigo(o.responsavel, o.responsavel_nome)}</div>` : "") },
+    { rotulo: "OP / pedido", classe: "grid-quebra", prioridade: 2, celula: opEPedido },
     { rotulo: "Centro de custo", classe: "grid-quebra", celula: (o) => comCodigo(o.centro_custo, o.centro_custo_nome) },
     { rotulo: "Situação", classe: "text-nowrap", prioridade: 2, celula: (o) => `<span class="badge ${COR_SITUACAO[o.situacao] || "badge-light"}">${escapar(o.situacao_texto)}</span>` },
     { rotulo: "Produtos", classe: "rt-col-produtos", prioridade: 3, celula: listaProdutos },
@@ -176,7 +217,7 @@ function mensagemDaApi(r) {
 
 function montarGrid() {
     const comProdutos = $("#filtro_produtos").is(":checked");
-    const colunas = COLUNAS.filter((c) => comProdutos || c.rotulo !== "Produtos");
+    const colunas = COLUNAS.filter((c) => c.rotulo !== (comProdutos ? "OP / pedido" : "Produtos"));
     if (tabela) { tabela.destroy(); tabela = null; }
     $("#datatable-list-transferencias").html(`
         <table id="datatable-transferencias" class="table grid-padrao">
@@ -249,7 +290,7 @@ $(async function () {
     aplicarFiltros({ ...padrao(), ...(lerSalvo() || {}) });
     montarGrid();
 
-    $("#filtro_tipo, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_origem, #filtro_destino, #filtro_centro_custo, #filtro_valor, #filtro_tabela")
+    $("#filtro_tipo, #filtro_data_inicial, #filtro_data_final, #filtro_situacao, #filtro_origem, #filtro_destino, #filtro_centro_custo, #filtro_valor, #filtro_tabela, #filtro_com_producao")
         .on("change", () => recarregar());
     // Mostrar ou esconder os produtos muda as colunas da grid
     $("#filtro_produtos").on("change", () => recarregar({ refazerGrid: true }));
@@ -262,6 +303,22 @@ $(async function () {
         temValor: () => !!$("#filtro_requerente").val(),
     }));
     $("#btnLimparRequerente").on("click", () => { definirRequerente("", ""); recarregar(); });
+
+    ["producao", "pedido"].forEach((campo) => $(`#filtro_${campo}`).on("change", function () { definirNumero(campo, this.value); recarregar(); }));
+    $("#btnBuscarProducao").on("click", () => buscarOrdemProducao({
+        situacao: "",
+        aoSelecionar: (o) => { definirNumero("producao", o.codigo, textoOrdemProducao(o)); recarregar(); },
+        aoLimpar: () => { definirNumero("producao", ""); recarregar(); },
+        temValor: () => !!$("#filtro_producao").val(),
+    }));
+    $("#btnBuscarPedido").on("click", () => buscarVenda({
+        tela: "pedidos",
+        aoSelecionar: (r) => { definirNumero("pedido", r.codigo, textoVenda(r)); recarregar(); },
+        aoLimpar: () => { definirNumero("pedido", ""); recarregar(); },
+        temValor: () => !!$("#filtro_pedido").val(),
+    }));
+    $("#btnLimparProducao").on("click", () => { definirNumero("producao", ""); recarregar(); });
+    $("#btnLimparPedido").on("click", () => { definirNumero("pedido", ""); recarregar(); });
 
     $("#btnLimparFiltros").on("click", () => {
         aplicarFiltros(padrao());
@@ -281,6 +338,8 @@ $(async function () {
             origem_nome: textoSelecionado("filtro_origem"),
             destino_nome: textoSelecionado("filtro_destino"),
             centro_custo_nome: textoSelecionado("filtro_centro_custo"),
+            producao_nome: atual.producao_texto,
+            pedido_nome: atual.pedido_texto,
             requerente_nome: atual.requerente ? atual.requerente_texto : "",
             tabela_nome: atual.produtos && atual.valor === "preco" ? textoSelecionado("filtro_tabela") : "",
         };
