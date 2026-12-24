@@ -4,7 +4,7 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { escapar, base } from "../../helpers/acoes_registro.js";
 import { API, ROTA, ligarAcoes, itensMenu } from "./utils/acoes.js";
-import { htmlResultado, linhasDoArquivo } from "./utils/resultado.js";
+import { mostrarResultado, linhasDoArquivo } from "./utils/resultado.js";
 import { desenharPeriodo, lerPeriodo, periodoIncompleto } from "./utils/periodo.js";
 
 /*
@@ -100,8 +100,8 @@ $(async function () {
         resultado = x.ok ? x.dados : null;
         usado = x.ok ? saida : null;
         $("#btn_exportar").prop("disabled", !x.ok || !x.dados.geral.quantidade);
-        $("#resultado_relatorio").html(x.ok ? htmlResultado(x.dados)
-            : `<div class="alert alert-warning mb-0">${[403, 422, 503].includes(x.status) && x.mensagem ? x.mensagem : "Não foi possível gerar o relatório agora. Tente de novo em instantes."}</div>`);
+        if (x.ok) mostrarResultado($("#resultado_relatorio"), x.dados);
+        else $("#resultado_relatorio").html(`<div class="alert alert-warning mb-0">${[403, 422, 503].includes(x.status) && x.mensagem ? x.mensagem : "Não foi possível gerar o relatório agora. Tente de novo em instantes."}</div>`);
     }
     $("#form-perguntas").on("submit", (e) => { e.preventDefault(); gerar(); });
 
