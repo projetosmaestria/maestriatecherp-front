@@ -695,7 +695,7 @@
 						['Linhas do demonstrativo anual', 'fa-stream', 'accounting/annual_statement_lines', '169.03', 'Accounting\Annual_statement_lines'],
 						['Planejamento e realização em publicidade', 'fa-bullhorn', 'accounting/advertising_fund', '169.02', 'Accounting\Advertising_fund'],
 						['Taxa de inadimplência', 'fa-percent', 'accounting/delinquency_rate', '169.02', 'Accounting\Delinquency_rate'],
-						['Condomínio e publicidade a receber', 'fa-file-invoice-dollar', null, 'Contábil e Escrita > Contabilidade > Condomínio e publicidade a receber'],
+						['Condomínio e publicidade a receber', 'fa-file-invoice-dollar', 'accounting/condominium_receivable', '169.02', 'Accounting\Condominium_receivable'],
 					]],
 				],
 				'Escrita fiscal' => [

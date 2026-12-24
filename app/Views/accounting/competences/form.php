@@ -18,7 +18,7 @@ $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', '
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?>>
+<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?> <?= bloqueio_permissao('169.02', 'data-aviso-condominio') ?>>
     <div class="container-fluid">
         <form id="form-competencia" novalidate onsubmit="return false">
             <?php if ($method == 'view' || $method == 'edit'): ?>
