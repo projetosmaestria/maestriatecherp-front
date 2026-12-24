@@ -172,6 +172,10 @@ $select = fn(string $id, string $rotulo, string $ajuda = '') =>
                 </div>
             </div>
 
+            <?php if (!$leitura): ?>
+                <?= $this->include('includes/regra_imposto_vigencia') ?>
+            <?php endif ?>
+
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>
@@ -185,6 +189,7 @@ $select = fn(string $id, string $rotulo, string $ajuda = '') =>
                     <a <?= bloqueio_permissao('1020.03') ?> href="<?= base_url('general/iss_rules/edit/' . $id) ?>" class="btn btn-primary"><i class="fas fa-pen mr-1"></i> Editar</a>
                 <?php else: ?>
                     <a href="<?= base_url('general/iss_rules') ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_simular_regra" class="btn btn-outline-primary d-none"><i class="fas fa-calculator mr-1"></i> Simular</button>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>
