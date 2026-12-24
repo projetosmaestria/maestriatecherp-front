@@ -289,6 +289,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sale_block_exceptions/view/(:num)', 'Sale_block_exceptions::view/$1');
         $routes->get('sale_block_exceptions/exportar/(:alpha)', 'Sale_block_exceptions::exportar/$1');
         $routes->get('sale_block_parameters', 'Sale_block_parameters::index');
+        // Meus relatórios (gerador de relatórios montado pelo usuário; atalho em Venda, Compra e Financeiro)
+        $routes->get('custom_reports', 'Custom_reports::index');
+        $routes->get('custom_reports/create', 'Custom_reports::create');
+        $routes->get('custom_reports/edit/(:num)', 'Custom_reports::edit/$1');
+        $routes->get('custom_reports/view/(:num)', 'Custom_reports::view/$1');
+        $routes->get('custom_reports/exportar/(:alpha)', 'Custom_reports::exportar/$1');
         $routes->get('sales_goals', 'Sales_goals::index');
         $routes->get('sales_goals/create', 'Sales_goals::create');
         $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');
@@ -1280,6 +1286,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('fiscal_term_text', 'Fiscal_term_text::index');
         $routes->get('payslip_text', 'Payslip_text::index');
         $routes->get('product_index', 'Product_index::index');
+        // Parâmetros > Tabela IBPT (percentuais aproximados dos tributos; 1072)
+        $routes->get('ibpt', 'Ibpt::index');
+        $routes->get('ibpt/exportar/(:alpha)', 'Ibpt::exportar/$1');
         $routes->get('task_notifications', 'Task_notifications::index');
         // Parâmetros > Mala direta de clientes (etiquetas de clientes, 086)
         $routes->get('mailing_clients', 'Mailing_clients::index');
@@ -1804,6 +1813,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     // Contábil e Escrita (módulo 4)
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
+        // Contábil e Escrita > Tela inicial (área do contador: situação do mês, prazos e atalhos)
+        $routes->get('home', 'Home::index');
         // Contábil e Escrita > Cadastros > Plano contábil
         $routes->get('accounting_plan', 'Accounting_plan::index');
         $routes->get('accounting_plan/create', 'Accounting_plan::create');
