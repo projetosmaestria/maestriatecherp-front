@@ -80,6 +80,7 @@ const ROTAS = [
   { rota: 'general/products_bulk', modulo: 1, nome: 'Alteração dinâmica de produtos',
     semBaixarCsv: 'o menu Exportar desta tela exporta a prévia da alteração (de → para), que só existe depois de "Ver prévia"' },
   { rota: 'general/providers', modulo: 1, nome: 'Fornecedores' },
+  { rota: 'general/custom_reports', modulo: 3, nome: 'Meus relatórios' },
   { rota: 'general/quotes', modulo: 1, nome: 'Orçamentos' },
   { rota: 'general/regions', modulo: 1, nome: 'Regiões' },
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },

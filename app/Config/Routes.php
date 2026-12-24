@@ -289,6 +289,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sale_block_exceptions/view/(:num)', 'Sale_block_exceptions::view/$1');
         $routes->get('sale_block_exceptions/exportar/(:alpha)', 'Sale_block_exceptions::exportar/$1');
         $routes->get('sale_block_parameters', 'Sale_block_parameters::index');
+        // Meus relatórios (gerador de relatórios montado pelo usuário; atalho em Venda, Compra e Financeiro)
+        $routes->get('custom_reports', 'Custom_reports::index');
+        $routes->get('custom_reports/create', 'Custom_reports::create');
+        $routes->get('custom_reports/edit/(:num)', 'Custom_reports::edit/$1');
+        $routes->get('custom_reports/view/(:num)', 'Custom_reports::view/$1');
+        $routes->get('custom_reports/exportar/(:alpha)', 'Custom_reports::exportar/$1');
         $routes->get('sales_goals', 'Sales_goals::index');
         $routes->get('sales_goals/create', 'Sales_goals::create');
         $routes->get('sales_goals/edit/(:num)', 'Sales_goals::edit/$1');

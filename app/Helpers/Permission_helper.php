@@ -2234,6 +2234,19 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['configurar a cobrança automática pelo XKEYchat', 'Configurar a cobrança automática'],
                 ],
             ],
+            // Meus relatórios (gerador): os dados de cada relatório ainda seguem a permissão da tela de origem
+            '1071' => [
+                'caminho' => 'Aba Venda e Faturamento, Contábil e Escrita ou Financeiro &gt; Supervisor &gt; 1071 - Meus relatórios',
+                'objeto' => 'relatórios em Meus relatórios',
+                'funcoes' => [
+                    '01' => ['abrir Meus relatórios', 'Consultar'],
+                    '02' => ['criar relatórios', 'Novo'],
+                    '03' => ['alterar relatórios', 'Alterar'],
+                    '04' => ['excluir relatórios', 'Excluir'],
+                    '05' => ['exportar em Meus relatórios', 'Exportar'],
+                    '06' => ['compartilhar relatórios com todos', 'Compartilhar com todos'],
+                ],
+            ],
             // API Distribuidor: pedidos lidos do distribuidor e fila de produtos (a configuração segue a 1014; a API confere de novo)
             '1069' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1069 - API Distribuidor',

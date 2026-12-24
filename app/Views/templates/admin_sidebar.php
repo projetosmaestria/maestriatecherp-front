@@ -95,6 +95,7 @@
 						['Relatório de CT-e', 'fa-file-invoice', 'general/cte_report', '', 'General\Cte_report'],
 						['Movimentação de saldo/R.M.A.', 'fa-exchange-alt', 'purchase/mpt_adjustments?relatorio=1', '325.01', 'Purchase\Mpt_adjustments', '?relatorio=1'],
 						['Gerenciador de faturamento', 'fa-file-invoice-dollar', 'general/billing_report', '033.05', 'General\Billing_report'],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Relatórios MDF-e', 'fa-truck-loading', 'general/mdfe_report', '033.01', 'General\Mdfe_report'],
 						['Ocorrências da separação', 'fa-barcode', 'sales/separation_occurrences', '1017.01', 'Sales\Separation_occurrences'],
 						['Pedidos por produto', 'fa-boxes', 'sales/orders_by_product', '026.01', 'Sales\Orders_by_product'],
@@ -306,6 +307,7 @@
 					]],
 					['Extratos e relatórios', 'fa-chart-bar', [
 						['Extrato de produtos', 'fa-file-invoice', 'purchase/product_statement', '059.01', 'Purchase\Product_statement'],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Movimentação de produtos', 'fa-exchange-alt', 'purchase/product_movement', '059.01', 'Purchase\Product_movement'],
 						['Movimentação por intervalo', 'fa-calendar-week', 'purchase/interval_movement', '030.01', 'Purchase\Interval_movement'],
 						['Relatório de produtos', 'fa-clipboard-list', 'purchase/products_report', '009.05', 'Purchase\Products_report'],
@@ -429,6 +431,7 @@
 						['Previsto x realizado', 'fa-balance-scale-left', 'financial/planned_actual', '169.02|170.01', 'Financial\Planned_actual'],
 					]],
 					['Relatórios gerenciais', 'fa-chart-bar', [
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Relatório de recebimentos', 'fa-file-invoice-dollar', 'financial/receipts_report', '375.01', 'Financial\Receipts_report'],
 						['Relatório de pagamentos', 'fa-file-invoice', 'financial/payments_report', '386.01', 'Financial\Payments_report'],
 						['Relatório de rateios', 'fa-percentage', 'financial/apportionment_report', implode('|', \App\Controllers\Financial\Apportionment_report::PERMISSOES), 'Financial\Apportionment_report'],
