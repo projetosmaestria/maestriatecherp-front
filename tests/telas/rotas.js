@@ -312,6 +312,7 @@ const ROTAS = [
   { rota: 'accounting/sped_contributions', modulo: 4, nome: 'Gerar SPED PIS/COFINS' },
   { rota: 'accounting/sped_contributions_entries', modulo: 4, nome: 'Lançamentos do PIS/COFINS' },
   { rota: 'accounting/sped_opening_stock', modulo: 4, nome: 'Estoque de abertura da CBS' },
+  { rota: 'accounting/cordilheira', modulo: 4, nome: 'Cordilheira' },
   { rota: 'accounting/ciap', modulo: 4, nome: 'CIAP' },
   { rota: 'accounting/estoque_sped', modulo: 4, nome: 'Estoque do bloco K' },
   { rota: 'accounting/ressarcimento_st', modulo: 4, nome: 'Ressarcimento de ST' },
