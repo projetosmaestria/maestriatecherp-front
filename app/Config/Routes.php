@@ -1827,6 +1827,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('entries/edit/(:num)', 'Entries::edit/$1');
         $routes->get('entries/view/(:num)', 'Entries::view/$1');
         $routes->get('entries/exportar/(:alpha)', 'Entries::exportar/$1');
+        // Contábil e Escrita > Exportação > Cordilheira (lançamentos contábeis para o sistema do escritório de contabilidade)
+        $routes->get('cordilheira', 'Cordilheira::index');
+        $routes->get('cordilheira/view/(:num)', 'Cordilheira::view/$1');
+        $routes->get('cordilheira/exportar/(:alpha)', 'Cordilheira::exportar/$1');
         // Contábil > Histórico contábil (textos padrão dos lançamentos; permissão 172.01 para tudo, como no desktop)
         $routes->get('histories', 'Histories::index');
         $routes->get('histories/create', 'Histories::create');

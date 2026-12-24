@@ -216,6 +216,7 @@ class UserLog extends BaseController
         'contabil_publicidade' => ['nome' => 'Planejamento e realização em publicidade (por empresa)', 'tela' => 'accounting/advertising_fund?filial='],
         'contabil_lote' => ['nome' => 'Lotes de lançamentos (Contábil)', 'tela' => 'accounting/lots/view/'],
         'contabil_lote_mvto' => ['nome' => 'Lançamentos contábeis (Contábil)', 'tela' => 'accounting/entries/view/'],
+        'contabil_lote_exportacao' => ['nome' => 'Exportação para o Cordilheira (Contábil e Escrita)', 'tela' => 'accounting/cordilheira/view/'],
         'contabil_historico' => ['nome' => 'Histórico contábil (Contábil)', 'tela' => 'accounting/histories/view/'],
         'resumo_contabil' => ['nome' => 'Blocos do resumo do balancete (Contábil)', 'tela' => 'accounting/trial_balance_blocks/'],
         'contabil_demonstrativo_linha' => ['nome' => 'Linhas do demonstrativo anual (Contábil)', 'tela' => 'accounting/annual_statement_lines/'],
