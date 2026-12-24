@@ -37,7 +37,7 @@ $avisosAcoes = [
     'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
     'estrutura' => '009.08', 'onde_usado' => '009.08', 'troca_componente' => '009.43', 'relatorios' => '009.05',
     'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
-    'magento2' => '433.68', 'enderecos' => '1039.01', 'destacar' => '009.44',
+    'enderecos' => '1039.01', 'destacar' => '009.44',
 ];
 // Atalhos e consultas a partir do estoque (decisões de 28/11/2026): permissão da tela de destino ou da consulta
 $avisosAcoes += [
