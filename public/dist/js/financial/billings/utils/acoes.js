@@ -54,7 +54,7 @@ export function itensMenu(f) {
             ["envio", "fa-box", "Declaração de conteúdo (envio)"],
             ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
         ]],
-        ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
+        ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["alterar-tributos", "fa-edit", "Alterar tributos", { permissao: "tributos" }], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
         // Guia GNRE (./gnre.js): só na saída, como no desktop
         ...(entrada ? [] : [["Guia GNRE", [["gnre-gerar", "fa-file-invoice", "Gerar guia GNRE", { indisponivel: f.cancelada === "S" ? "O faturamento está cancelado." : "" }], ["gnre-alterar", "fa-pen-square", "Alterar dados da GNRE"],
             ["gnre-transmitir", "fa-paper-plane", "Transmitir GNRE"], ["gnre-consultar", "fa-sync-alt", "Consultar situação da GNRE"], ["gnre-imprimir", "fa-print", "Imprimir GNRE"]]]]),
@@ -170,6 +170,7 @@ export function ligarAcoesFaturamento() {
             case "envio": imprimirDeclaracaoEnvio(codigo); break;
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
+            case "alterar-tributos": window.location.href = `${window.base_url}/financial/billings/taxes/${encodeURIComponent(codigo)}`; break;
             case "tributos-espelho": abrirTributos(codigo, true); break;
             // A mesma janela: cada guia da nota tem os próprios botões
             case "gnre-gerar":
