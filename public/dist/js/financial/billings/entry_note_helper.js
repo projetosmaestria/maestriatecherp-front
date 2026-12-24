@@ -16,6 +16,7 @@ import { iniciarPedidoCompra, conferirContexto, linhaPedido, exigePedido, temPed
 import {
   iniciarImportarXml, conferirContextoXml, impedirRemocao, tributosDoXml, linhaXml, freteSeguroXml, previaSemCalculo, itemParaSalvar, notaParaSalvar, manterParcelas, temXml,
 } from "./utils/importar_xml_nota.js";
+import { temNfse, problemaDaNfse, desenharFaixa as conferirNfse } from "./utils/importar_nfse_nota.js";
 import {
   iniciarCliente, conferirParceiro, ehCliente, rotuloParceiro, notaDeOrigem, exigeOrigem, linhaOrigem, geraParcelas, avisoSemParcelas, clienteParaSalvar,
 } from "./utils/cliente_nota.js";
@@ -260,12 +261,12 @@ async function definirFornecedor(codigo) {
 }
 
 /** Nota do fornecedor: a primeira série de terceiros (modelo 55, se houver), quando a escolhida não é uma delas. */
-function escolherSerieDeTerceiros() {
+function escolherSerieDeTerceiros(modelo = "55") {
   const daTela = $("#serie option").map((_, o) => o.value).get().map((c) => numeracaoSeries.get(c)).filter(Boolean);
   const deTerceiros = (s) => String(s.origem || "").trim().toUpperCase() === "T";
   const atual = numeracaoSeries.get(String($("#serie").val() || ""));
   if (atual && deTerceiros(atual)) return;
-  const serie = daTela.find((s) => deTerceiros(s) && String(s.modelo) === "55") || daTela.find(deTerceiros);
+  const serie = daTela.find((s) => deTerceiros(s) && String(s.modelo) === modelo) || daTela.find(deTerceiros);
   if (serie) $("#serie").val(String(serie.codigo)).trigger("change");
   else toastr.warning("A transação não tem série de terceiros: confira a série da nota.");
 }
@@ -748,6 +749,7 @@ $(document).ready(function () {
   }
 
   function atualizarTabelaProdutos() {
+    conferirNfse();
     const tbody = $("#lista-produtos");
     tbody.empty();
 
@@ -1525,7 +1527,7 @@ async function SalvarEntryNote() {
   }
 
   const numeracao = numeracaoSeries.get(String($("#serie").val() || ""));
-  if (temXml() && numeracao && String(numeracao.origem || "").trim().toUpperCase() !== "T") {
+  if ((temXml() || temNfse()) && numeracao && String(numeracao.origem || "").trim().toUpperCase() !== "T") {
     toastr.error("A nota veio do XML do fornecedor: escolha uma série de terceiros");
     return;
   }
@@ -1581,8 +1583,8 @@ async function SalvarEntryNote() {
     toastr.error("Adicione pelo menos um serviço");
     return;
   }
-  if (problemaServicos()) {
-    toastr.error(problemaServicos());
+  if (problemaServicos() || problemaDaNfse()) {
+    toastr.error(problemaServicos() || problemaDaNfse());
     return;
   }
 
@@ -1626,9 +1628,9 @@ async function SalvarEntryNote() {
     return;
   }
 
-  // Transação com "Perguntar se atualiza o custo médio": a resposta vai com a nota
+  // Transação com "Perguntar se atualiza o custo médio": a resposta vai com a nota (só serviços não tem custo médio)
   let atualizarCusto;
-  if ($("#transacao option:selected").data("pergunta_custo") === "S") {
+  if (window.produtosSelecionados.length && $("#transacao option:selected").data("pergunta_custo") === "S") {
     const r = await Swal.fire({
       icon: "question", title: "Atualizar o custo médio?",
       text: "O custo médio dos produtos desta nota, e dos produtos que os usam na composição, será recalculado.",

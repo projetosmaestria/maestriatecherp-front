@@ -250,7 +250,7 @@ function desenharParadas() {
             <td>${escapar(dataBr(p.data_inicio))} ${escapar(String(p.hora_inicio || "").slice(0, 5))}</td>
             <td>${p.em_andamento ? "-" : escapar(String(p.hora_fim || "").slice(0, 5))}</td>
             <td>${p.em_andamento ? '<span class="badge badge-warning">Em andamento</span>' : '<span class="badge badge-secondary">Encerrada</span>'}</td>
-            <td class="text-right">${p.em_andamento && !bloqueada() ? `<button type="button" class="btn btn-sm btn-outline-info ap-retomar-item" data-id="${escapar(p.id)}" data-acao="apontar" title="Encerrar a pausa e retomar"><i class="fas fa-play"></i><span class="sr-only">Retomar</span></button>` : ""}</td>
+            <td class="text-right text-nowrap">${bloqueada() ? "" : `${p.em_andamento ? `<button type="button" class="btn btn-sm btn-outline-info ap-retomar-item" data-id="${escapar(p.id)}" data-acao="apontar" title="Encerrar a pausa e retomar"><i class="fas fa-play"></i><span class="sr-only">Retomar</span></button> ` : ""}${botaoExcluir("ap-excluir-parada", p.id, "Excluir pausa")}`}</td>
         </tr>`).join("") : vazio(5, "Nenhuma pausa registrada."));
     aplicarPermissoes($("#lista_entradas, #lista_apontamentos, #lista_paradas"));
 }
@@ -605,6 +605,22 @@ async function retomar(id = null) {
     await recarregar();
 }
 
+/** Exclui uma pausa lançada por engano (400.09); sem a pausa em andamento, a operação volta para em andamento. */
+async function excluirParada(id) {
+    const pausa = paradas.find((p) => String(p.id) === String(id));
+    if (!pausa) return;
+    const c = await Swal.fire({
+        icon: "warning", title: "Excluir a pausa?",
+        text: pausa.em_andamento ? "A pausa será removida e a operação volta para em andamento." : "A pausa será removida da operação.",
+        showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar", confirmButtonColor: "#c82333",
+    });
+    if (!c.isConfirmed) return;
+    const r = await api("DELETE", `/apontamento/paradas/${encodeURIComponent(id)}`);
+    if (!r.ok) return falhou(r, "Não foi possível excluir a pausa");
+    toastr["success"](r.mensagem || "Pausa excluída.");
+    await recarregar();
+}
+
 /* ------------------------------------------------------------------ finalizar a operação (F10) */
 
 async function finalizarOperacao() {
@@ -758,6 +774,7 @@ $(function () {
     $("#lista_apontamentos").on("click", ".ap-finalizar-item", function () { abrirFinalizar($(this).data("id"), { finalizarOperacao: false }); });
     $("#lista_apontamentos").on("click", ".ap-excluir-apontamento", async function () { if (await excluirApontamento($(this).data("id"))) await recarregar(); });
     $("#lista_paradas").on("click", ".ap-retomar-item", function () { retomar($(this).data("id")); });
+    $("#lista_paradas").on("click", ".ap-excluir-parada", function () { excluirParada($(this).data("id")); });
 
     $("#bloco_manual").on("show.bs.collapse", (e) => (bloqueada() ? e.preventDefault() : prepararManual()));
     $("#form_manual").on("submit", gravarManual);

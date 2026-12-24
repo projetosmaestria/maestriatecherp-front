@@ -36,6 +36,8 @@ export const servicosDePedido = () => servicos.filter((s) => s.pedido);
 const pedeNatureza = () => transacao().data("informar_natureza") === "S";
 const naturezaPadrao = () => { const n = String(transacao().attr("data-natureza") || ""); return NATUREZAS[n] ? n : "13"; };
 const bruto = (s) => r2(s.quantidade * s.valor_unitario);
+/** Os impostos ainda são os da NFS-e importada (importar_nfse_nota.js): a API usa os do XML e não pede a permissão de digitar. */
+const impostosDoXml = (s) => !!s.do_xml && JSON.stringify(s.tributos) === s.do_xml;
 const calculado = (s) => ((calculo && calculo.itens) || []).find((i) => i.sequencia === servicos.indexOf(s) + 1) || null;
 
 export function totaisServicos() {
@@ -75,7 +77,7 @@ export function servicosParaSalvar() {
     return {
         servicos: servicos.map((s) => ({
             servico: s.servico, quantidade: s.quantidade, valor_unitario: s.valor_unitario, desconto: s.desconto, complemento: s.complemento || undefined, cfop: s.cfop || undefined,
-            natureza_credito: pedeNatureza() ? s.natureza || naturezaPadrao() : undefined, tributos: s.tributos || undefined,
+            natureza_credito: pedeNatureza() ? s.natureza || naturezaPadrao() : undefined, ...(impostosDoXml(s) ? { tributos_xml: true } : { tributos: s.tributos || undefined }),
             pedido: s.pedido ? { codigo: s.pedido.codigo, item: s.pedido.item } : undefined,
         })),
         ...(servicos.length ? { retencoes: retencoes() } : {}),
@@ -127,7 +129,7 @@ function linha(s, i) {
             <div class="row flex-grow-1 mr-1" style="min-width:0">
                 <div class="col-12 col-md-6 mb-1 mb-md-0">
                     <div class="grid-titulo">${escapar(`${s.servico} - ${s.descricao}`)}</div>${subtitulos}
-                    <div>${linhaPedido(s)}${s.tributos && (s.tributos.iss || s.tributos.pis_cofins) ? '<span class="badge badge-light border mr-1">Impostos digitados</span>' : ""}${linhaIbsCbs(s.tributos && s.tributos.ibscbs)}</div>
+                    <div>${linhaPedido(s)}${impostosDoXml(s) ? '<span class="badge badge-light border mr-1">Impostos do XML</span>' : `${s.tributos && (s.tributos.iss || s.tributos.pis_cofins) ? '<span class="badge badge-light border mr-1">Impostos digitados</span>' : ""}${linhaIbsCbs(s.tributos && s.tributos.ibscbs)}`}</div>
                 </div>
                 ${valor("Qtd.", fmt(s.quantidade, 0, 2))}${valor("Unitário", `${fmt(s.valor_unitario)}${num(s.desconto) ? `<div class="grid-subtitulo">desc. ${fmt(s.desconto)}</div>` : ""}`)}${valor("Total", fmt(bruto(s) - num(s.desconto)), "font-weight-bold")}
             </div>
@@ -181,9 +183,35 @@ export function conferirServicos() {
     desenhar();
 }
 
-/** Serviços trazidos dos pedidos de compra. */
+/** Serviços trazidos dos pedidos de compra ou da NFS-e. */
 export function incluirServicos(lista) {
     servicos.push(...lista.map((s) => ({ uid: ++seq, complemento: "", cfop: "", natureza: "", tributos: null, ...s })));
+    calculo = null;
+    desenhar();
+}
+
+/** Caixas e valores de Retenções: { iss, inss, irrf, csll: { subtrair, valor? } }. */
+export function definirRetencoes(r) {
+    for (const k of RETENCOES) {
+        $(`#ret_${k}`).prop("checked", !!r[k] && r[k].subtrair === "S");
+        $(`#ret_${k}_valor`).val(r[k] && r[k].valor !== undefined ? fmt(r[k].valor) : "");
+    }
+}
+
+export function limparServicos() {
+    servicos = [];
+    calculo = null;
+    definirRetencoes({});
+    desenhar();
+}
+
+/** NFS-e removida: os serviços ficam, com os impostos da regra fiscal; os que a pessoa mudou continuam como estão. */
+export function soltarXmlDosServicos() {
+    servicos.forEach((s) => {
+        if (impostosDoXml(s)) s.tributos = null;
+        delete s.do_xml;
+    });
+    definirRetencoes({});
     calculo = null;
     desenhar();
 }

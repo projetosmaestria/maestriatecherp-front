@@ -25,7 +25,7 @@ function produtoHtml(p) {
     return `<div class="border-bottom py-1">
         <div class="d-flex justify-content-between" style="gap:.5rem"><span>${escapar(p.produto)} - ${escapar(p.descricao)}${p.ativo === "N" ? ' <span class="badge badge-light border">inativo</span>' : ""}</span>
             <b class="text-nowrap">${qtd(p.quantidade)} ${escapar(p.unidade)}</b></div>
-        <div class="small text-muted">Produzido ${qtd(p.produzido)} de ${qtd(p.quantidade)}${parcial ? ' <span class="badge badge-warning">parcial</span>' : ""}${p.pedido ? ` · pedido ${escapar(p.pedido)}` : ""}</div>
+        <div class="small text-muted">Produzido ${qtd(p.produzido)} de ${qtd(p.quantidade)}${parcial ? ' <span class="badge badge-warning">parcial</span>' : ""}${p.criar_montagem ? ' <span class="badge badge-info">Criar Montagem</span>' : ""}${p.pedido ? ` · pedido ${escapar(p.pedido)}` : ""}</div>
         ${p.composicao.length ? `<div class="small text-muted">${p.composicao.map((c) => `${escapar(c.descricao)} (${qtd(c.quantidade)} ${escapar(c.unidade)})`).join("; ")}</div>` : '<div class="small text-warning">Sem composição</div>'}
     </div>`;
 }
