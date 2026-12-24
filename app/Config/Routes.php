@@ -861,6 +861,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billings', 'Billings::index');
         $routes->get('billings/view/(:num)', 'Billings::view/$1');
         $routes->get('billings/exportar/(:alpha)', 'Billings::exportar/$1');
+        $routes->get('billings/gnre_divergencias', 'Billings::gnreDivergencias');
         // Gerenciador de faturamentos: PDFs, e-mail do faturamento não fiscal e informações fiscais (Billing_documents)
         $routes->get('billing_documents/faturamento/(:num)', 'Billing_documents::faturamento/$1');
         $routes->get('billing_documents/declaracao/(:num)', 'Billing_documents::declaracao/$1');

@@ -1401,6 +1401,15 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['emitir a relação de divergências', 'Relatórios'],
                 ],
             ],
+            // Transmissão de GNRe em Lote do desktop. No catálogo de permissões o item 710 está no menu do Contábil, com o nome "Lote de Lançamentos"
+            '710' => [
+                'caminho' => 'Aba Contábil &gt; Contábil &gt; 710 - Lote de Lançamentos',
+                'objeto' => 'a transmissão da GNRE em lote',
+                'funcoes' => [
+                    '01' => ['transmitir a guia GNRE em lote', 'Transmitir'],
+                    '02' => ['emitir a relação de divergências da GNRE', 'Relatórios'],
+                ],
+            ],
             // Documentos fiscais recebidos (MD-e e Distribuição DF-e de NF-e e CT-e; Maestria ERP, ao lado da 033 no desktop)
             '1043' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; 1043 - Documentos fiscais recebidos (MD-e)',

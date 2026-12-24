@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, base } from "../../../helpers/acoes_registro.js";
+import { oferecerGnre } from "../../../financial/billings/utils/gnre.js";
 
 /*
  * Faturar (330.04), Faturar os pendentes, Estornar (330.07), Cancelar (330.08) e Transmitir as notas (033.20) da ordem
@@ -217,6 +218,7 @@ async function mostrarResultado(r, u) {
         showCancelButton: fiscais.length > 0, cancelButtonText: "Depois",
     });
     if (res.isConfirmed && fiscais.length) await transmitirNotas(fiscais.map((n) => ({ codigo: n.nota, descricao: `${n.serie}-${n.numero}` })));
+    if (!porNota && notas.length) await oferecerGnre(notas.map((n) => n.nota));
 }
 
 /* ---------- Transmitir em lote ---------- */

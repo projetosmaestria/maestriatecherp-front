@@ -12,9 +12,9 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCust
  * /faturamentos/:id/gnre, PUT /faturamentos/:id/gnre/:guia, POST .../transmitir, POST .../consultar e GET .../pdf.
  */
 
-const COR = { NAO_TRANSMITIDA: "secondary", SEM_RESPOSTA: "warning", PROCESSANDO: "info", AUTORIZADA: "success", REJEITADA: "danger" };
+export const COR = { NAO_TRANSMITIDA: "secondary", SEM_RESPOSTA: "warning", PROCESSANDO: "info", AUTORIZADA: "success", REJEITADA: "danger" };
 // O portal pede 30 segundos entre o envio e a primeira consulta
-const ESPERA_CONSULTA_MS = 30000;
+export const ESPERA_CONSULTA_MS = 30000;
 const url = (codigo, guia = "") => `/faturamentos/${encodeURIComponent(codigo)}/gnre${guia ? `/${guia}` : ""}`;
 const campo = (id, rotulo, html, classe = "col-12 col-md-6", obrigatorio = false) => `<div class="${classe}"><div class="form-group"><label for="${id}"${obrigatorio ? ' class="obrigatorio"' : ""}>${rotulo}</label>${html}</div></div>`;
 const opcoesDe = (lista, atual, vazio) => `<option value="">${vazio}</option>${lista.map((x) => `<option value="${x.id}"${Number(atual) === Number(x.id) ? " selected" : ""}>${escapar(x.codigo)} - ${escapar(x.descricao)}</option>`).join("")}`;
@@ -82,13 +82,61 @@ async function copiar(valor) {
     try { await navigator.clipboard.writeText(valor); toastr.success("Copiado."); } catch (e) { prompt("Copie o texto:", valor); }
 }
 
-export async function abrirGnre(codigo, titulo, aoMudar) {
+/** PDF da guia, que vem do portal: a aba abre no clique (depois da espera o navegador a bloquearia). */
+export async function abrirPdfGnre(codigo, id) {
+    const aba = window.open("", "_blank");
+    if (aba) aba.document.body.textContent = "Buscando a guia no Portal GNRE…";
+    const fechar = () => { if (aba) aba.close(); };
+    try {
+        const resposta = await fetch(`${api_url}${url(codigo, id)}/pdf`, { headers: { "token-api-sax": headers["token-api-sax"], "x-access-token": headers["x-access-token"] } });
+        if (!resposta.ok) {
+            const corpo = await resposta.json().catch(() => ({}));
+            fechar();
+            avisarErroApi({ ok: false, status: resposta.status, dados: corpo, mensagem: corpo.message || "" }, "Não foi possível imprimir a guia GNRE");
+            return;
+        }
+        const endereco = URL.createObjectURL(await resposta.blob());
+        if (aba) aba.location.href = endereco; else window.open(endereco, "_blank");
+        setTimeout(() => URL.revokeObjectURL(endereco), 60000);
+    } catch (e) {
+        fechar();
+        toastr.error("Não foi possível buscar a guia agora. Tente novamente.");
+    }
+}
+
+/**
+ * Oferece a guia das notas recém-faturadas (só as que devem gerar GNRE e ainda não têm; sem a 033.34, nada aparece).
+ * Resolve quando o usuário termina: quem chama só depois recarrega ou sai da tela.
+ */
+export async function oferecerGnre(codigos) {
+    for (;;) {
+        const r = await api_requisicao("GET", `/gnre/oferta?notas=${codigos.map(encodeURIComponent).join(",")}`);
+        const notas = (r.ok && r.dados && r.dados.notas) || [];
+        if (!notas.length) return;
+        const uma = notas.length === 1;
+        const texto = (n) => `Nota <b>${escapar(n.descricao)}</b> · ${escapar(n.cliente)}<br><span class="text-muted">${escapar(n.imposto_nome)} de ${moeda(n.valor)} para ${escapar(n.uf)}</span>`;
+        let escolhida = null;
+        const resposta = await Swal.fire({
+            icon: uma ? "question" : undefined, title: uma ? "Gerar a guia GNRE?" : `${notas.length} notas sem a guia GNRE`, width: uma ? undefined : "40rem",
+            html: `${uma ? `<p class="mb-2">${texto(notas[0])}</p>` : `<div style="max-height:18rem;overflow:auto">${notas.map((n) => `<div class="d-flex flex-wrap align-items-center justify-content-between text-left small border-bottom py-2" style="gap:.5rem"><div style="min-width:0">${texto(n)}</div><button type="button" class="btn btn-sm btn-outline-primary" data-gerar-gnre="${n.nota}">Gerar guia</button></div>`).join("")}</div>`}
+                <p class="small text-muted mt-2 mb-0">Se preferir depois, use Faturamentos &gt; Mais ações &gt; Gerar guia GNRE.</p>`,
+            showConfirmButton: uma, confirmButtonText: "Gerar guia", confirmButtonColor: "#1e1d3f", showCancelButton: true, cancelButtonText: "Depois",
+            didOpen: () => $(Swal.getHtmlContainer()).on("click", "[data-gerar-gnre]", function () { escolhida = $(this).data("gerar-gnre"); Swal.close(); }),
+        });
+        const nota = notas.find((n) => n.nota === Number(resposta.isConfirmed ? notas[0].nota : escolhida));
+        if (!nota) return;
+        await new Promise((fim) => { abrirGnre(nota.nota, `Nota ${escapar(nota.descricao)}`, null, fim); });
+        if (uma) return;
+    }
+}
+
+export async function abrirGnre(codigo, titulo, aoMudar, aoFechar) {
     const $m = janela("Guia GNRE", titulo, "modal-lg");
     let dados = null;
     let escolhidos = {};
     let salvando = false;
     let espera = null;
-    $m.on("hidden.bs.modal", () => clearTimeout(espera));
+    $m.on("hidden.bs.modal", () => { clearTimeout(espera); if (aoFechar) aoFechar(); });
 
     const despacho = () => {
         const doc = (dados.opcoes.documento || []).find((x) => String(x.id) === String($m.find("#gn_documento").val()));
@@ -208,29 +256,7 @@ export async function abrirGnre(codigo, titulo, aoMudar) {
         return atualizar();
     });
 
-    /** O PDF vem do portal: a aba abre no clique (depois da espera o navegador a bloquearia). */
-    const imprimir = (botao, id) => {
-        const aba = window.open("", "_blank");
-        if (aba) aba.document.body.textContent = "Buscando a guia no Portal GNRE…";
-        return noPortal(botao, "Buscando…", async () => {
-            const fechar = () => { if (aba) aba.close(); };
-            try {
-                const resposta = await fetch(`${api_url}${url(codigo, id)}/pdf`, { headers: { "token-api-sax": headers["token-api-sax"], "x-access-token": headers["x-access-token"] } });
-                if (!resposta.ok) {
-                    const corpo = await resposta.json().catch(() => ({}));
-                    fechar();
-                    avisarErroApi({ ok: false, status: resposta.status, dados: corpo, mensagem: corpo.message || "" }, "Não foi possível imprimir a guia GNRE");
-                    return;
-                }
-                const endereco = URL.createObjectURL(await resposta.blob());
-                if (aba) aba.location.href = endereco; else window.open(endereco, "_blank");
-                setTimeout(() => URL.revokeObjectURL(endereco), 60000);
-            } catch (e) {
-                fechar();
-                toastr.error("Não foi possível buscar a guia agora. Tente novamente.");
-            }
-        });
-    };
+    const imprimir = (botao, id) => noPortal(botao, "Buscando…", () => abrirPdfGnre(codigo, id));
 
     const escolher = (id, chave, valor, texto) => { escolhidos[chave] = valor; $m.find(`#${id}`).val(texto); };
     const buscas = {

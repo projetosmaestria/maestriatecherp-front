@@ -10,6 +10,7 @@ import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesFaturamento } from "./utils/acoes.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
+import { abrirGnreLote } from "./utils/gnre_lote.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
 import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
@@ -152,6 +153,7 @@ $(async function () {
             `<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionados"}`
         );
         $("#btnEtiquetas").html(`<i class="fas fa-tags mr-1"></i> Etiquetas${qtd ? ` (${qtd})` : ""}`);
+        $("#btnGnreLote").html(`<i class="fas fa-file-invoice text-secondary mr-2"></i>${qtd ? `Guias GNRE das notas marcadas (${qtd})` : "Guias GNRE das notas filtradas"}`);
         $("#btnTransmitirLote").html(`<i class="fas fa-paper-plane mr-1"></i> Transmitir${qtd ? ` (${qtd})` : ""}`);
     };
 
@@ -239,6 +241,12 @@ $(async function () {
     $("#btnTransmitirLote").on("click", function () {
         if ($(this).is("[data-sem-permissao]")) return;
         transmitirLote(tabela.column(0).checkboxes.selected().toArray(), () => tabela.ajax.reload(null, false));
+    });
+    // Guias GNRE em lote (710.01): as notas marcadas ou, sem marcar, as dos filtros da grid
+    $("#btnGnreLote").on("click", function (e) {
+        e.preventDefault();
+        if ($(this).is("[data-sem-permissao]")) return;
+        abrirGnreLote({ notas: tabela.column(0).checkboxes.selected().toArray(), filtros: lerFiltros(), aoMudar: () => tabela.ajax.reload(null, false) });
     });
     $("#btnSituacaoSefaz").on("click", function () {
         if (!$(this).is("[data-sem-permissao]")) abrirSituacaoSefaz();
