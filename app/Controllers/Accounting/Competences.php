@@ -7,11 +7,11 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Contábil > Competências (SAX desktop: CONTABIL/forms_consulta/u_ConsultaCompetencia.pas e
- * forms_cadastro/u_cadastroCompetencia.pas). Monta as páginas e a exportação; a listagem, a gravação e o estorno do
+ * forms_cadastro/u_cadastroCompetencia.pas). Monta as páginas e a exportação; a listagem, a gravação, o encerramento e o estorno do
  * encerramento são feitos pelo JS na API (/competencia), que confere as permissões de novo.
  *
  * Permissões como no desktop: a 163.01 (Competências > Consultar) abre a tela e libera incluir, alterar e excluir;
- * o estorno do encerramento usa a 176.01 (Apuração de Resultados). A apuração e o encerramento continuam no desktop.
+ * o encerramento e o estorno dele usam a 176.01 (Apuração de Resultados).
  */
 class Competences extends BaseController
 {
