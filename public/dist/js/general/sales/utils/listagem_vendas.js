@@ -8,7 +8,7 @@ import { abrirFaturamento } from "./faturar_pedido.js";
 import { abrirExportacao } from "../../../helpers/exportacao.js";
 import { botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../../helpers/painel_detalhe.js";
-import { menuVenda, ligarAcoesVenda } from "./mais_acoes_vendas.js";
+import { menuVenda, ligarAcoesVenda, definirRegrasMenu } from "./mais_acoes_vendas.js";
 import { assinaturaAtiva } from "../../../helpers/assinatura_eletronica.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { carregarResumo, desenharResumo, definirTela } from "./detalhe_vendas.js";
@@ -263,7 +263,7 @@ export function iniciarListagemVendas() {
         definirTela(c.tela);
         // Parâmetros do sistema que a tela usa (motivo obrigatório na exclusão/reprovação, duplicar desativado)
         let regras = { motivo_exclusao_reprovacao: false, motivo_minimo: 1, duplicar_desabilitado: false };
-        api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) regras = r.dados; });
+        api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
 
         const guardarFiltros = () => {
             try {
