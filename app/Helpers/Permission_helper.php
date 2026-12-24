@@ -380,14 +380,6 @@ if (!function_exists('permissoes_grupos')) {
                 '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
                 '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
             ]],
-            // Contábil > Previsão e realização: a .02 (Relatórios) abre a tela de previsão e realização (com a exportação) e também
-            // emite o demonstrativo anual; a .03 configura as linhas do demonstrativo (função criada pelo SAX Web, também no
-            // PERMISSOES.xml do desktop); a .01 (Lançamentos) não é usada pelo SAX Web
-            '169' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 169 - Previsão e Realização de receitas e despesas', 'objeto' => 'a previsão e realização de receitas e despesas', 'funcoes' => [
-                '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
-                '02' => ['emitir os relatórios de previsão e realização e o demonstrativo anual', 'Relatórios'],
-                '03' => ['configurar as linhas do demonstrativo anual', 'Configurar o demonstrativo anual'],
-            ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [
@@ -2116,12 +2108,16 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
                 ],
             ],
+            // Previsão e realização, também usada pelas telas de Contábil: a .02 (Relatórios) abre a previsão e realização, o
+            // demonstrativo anual, a publicidade, a taxa de inadimplência e o condomínio a receber; a .01 grava as contas e o
+            // saldo da publicidade; a .03 as linhas do demonstrativo (criada pelo SAX Web, também no PERMISSOES.xml do desktop)
             '169' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 169 - Previsão e Realização de Receitas e Despesas',
-                'objeto' => 'previsto x realizado',
+                'objeto' => 'a previsão e realização de receitas e despesas',
                 'funcoes' => [
                     '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
-                    '02' => ['emitir e exportar o previsto x realizado por cenário e por centro de custo', 'Relatório'],
+                    '02' => ['emitir os relatórios de previsão e realização, do demonstrativo anual e dos valores a receber', 'Relatórios'],
+                    '03' => ['configurar as linhas do demonstrativo anual', 'Configurar o demonstrativo anual'],
                 ],
             ],
             '170' => [

@@ -6,6 +6,7 @@ import { separarEstoque } from "./separar_estoque.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 import { encerrarParcial, estornarParcial } from "./encerramento_parcial.js";
+import { calcularCustoPrevisto, htmlCustoPrevisto } from "./custo_previsto.js";
 
 /*
  * Menu "Mais ações" da ordem de produção (linha da listagem, prévia e visualização), com as ações da consulta de
@@ -202,6 +203,7 @@ const TEXTO_CUSTO_MEDIO = "Atenção: o custo médio do produto será alterado. 
  * Lotes/séries: o produto acabado que controla lote pede os lotes (distribuição compartilhada, como o desktop no
  * encerramento); o componente que controla lote mostra os lotes que vão sair (os do ajuste de empenho do desktop ou a
  * escolha automática FIFO do desktop) e o botão "Lotes" troca a escolha. Se a API pedir lotes (422), a tela pergunta.
+ * Custo previsto: o custo dos componentes e o custo unitário do produto acabado, refeitos ao digitar (custo_previsto.js).
  */
 async function encerrar(op) {
     const r = await api_requisicao("GET", `/ordens_producao/${encodeURIComponent(op.codigo)}/encerramento`);
@@ -255,6 +257,7 @@ async function encerrar(op) {
         <div class="pd-linha"><span>Entrada do produto acabado</span><span>${entrada}</span></div>
         <div class="pd-linha"><span>Setor do produto acabado</span><span>${setorAcabado}</span></div>
         ${d.produto.lote_serie ? `<div class="pd-linha"><span>Lotes/séries do produto acabado <span class="text-danger">*</span></span><span><span id="enc_lotes_acabado" class="text-muted small mr-2">não informados</span><button type="button" class="btn btn-outline-secondary btn-sm" id="enc_lotes_acabado_btn"><i class="fas fa-layer-group mr-1"></i>Informar lotes</button></span></div>` : ""}
+        <div id="enc_custo" aria-live="polite"></div>
         <div class="pd-linha"><span>Custo médio do produto</span><span>${{ ALTERAR_AUTOMATICAMENTE: "será recalculado", NAO_ALTERAR: "não será alterado", PERGUNTAR: "a tela pergunta ao encerrar" }[d.custo_medio] || ""}</span></div>
         ${entradaPerdas}
         <p class="small text-muted mt-2 mb-0">As operações em aberto são finalizadas e a ordem passa para Encerrada. O estorno (Mais ações &gt; Estornar encerramento) desfaz o movimento de estoque.</p>`);
@@ -263,6 +266,12 @@ async function encerrar(op) {
         const $l = $m.find(`tr[data-i=${i}]`);
         return Math.round((Number($l.find(".enc-util").val() || 0) + Number($l.find(".enc-perd").val() || 0)) * 1e7) / 1e7;
     };
+    const desenharCusto = () => {
+        const valores = d.componentes.map((c, i) => ({ custo: c.custo, quantidade: quantidadeComp(i) }));
+        $m.find("#enc_custo").html(htmlCustoPrevisto(calcularCustoPrevisto(valores, d.custo_previsto), d.produto.unidade));
+    };
+    desenharCusto();
+    $m.on("input change", ".enc-util, .enc-perd", desenharCusto);
     const desenharLotes = () => {
         d.componentes.forEach((c, i) => {
             if (!c.lote_serie) return;
