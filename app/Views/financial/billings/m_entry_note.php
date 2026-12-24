@@ -131,6 +131,12 @@
                                     <input type="date" class="form-control" id="data_emissao" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_emissao ? 'readonly ' . $bloqueio_emissao : '' ?>>
                                 </div>
                             </div>
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="data_entrada">Data de entrada <span class="text-danger font-weight-bold">*</span></label>
+                                    <input type="date" class="form-control" id="data_entrada" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_entrada ? 'readonly ' . $bloqueio_entrada : '' ?>>
+                                </div>
+                            </div>
                             <div class="col-sm-4 d-none" id="campo_chave_nfe">
                                 <div class="form-group">
                                     <label for="chave_nfe">Chave da NF-e</label>
