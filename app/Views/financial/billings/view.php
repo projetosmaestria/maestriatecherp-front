@@ -174,6 +174,7 @@ if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .=
                     <div class="d-flex flex-wrap" style="gap:.5rem" id="sysnf_acoes">
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="previa" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-clipboard-check mr-1"></i> Conferir o cadastro</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="consultar" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-sync-alt mr-1"></i> Consultar na SEFAZ</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="sefaz" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-satellite-dish mr-1"></i> Situação da SEFAZ</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="pdf" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-print mr-1"></i> <span id="sysnf_rotulo_pdf">Imprimir</span></button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="xml" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-file-code mr-1"></i> Baixar XML</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-sysnf="email" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-envelope mr-1"></i> Enviar por e-mail</button>
