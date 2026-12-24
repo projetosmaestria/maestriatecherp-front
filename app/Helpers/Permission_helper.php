@@ -379,6 +379,9 @@ if (!function_exists('permissoes_grupos')) {
                 '01' => ['emitir o balancete', 'Visualizar'],
                 '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
                 '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
+                '04' => ['emitir o balanço patrimonial', 'Balanço patrimonial'],
+                '05' => ['emitir o DRE contábil', 'DRE contábil'],
+                '06' => ['configurar as linhas do DRE contábil', 'Configurar o DRE contábil'],
             ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03

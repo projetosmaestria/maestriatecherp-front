@@ -1856,6 +1856,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil > Balancete (mensal e anual, com a árvore de contas; permissão 167.01; só leitura)
         $routes->get('trial_balance', 'Trial_balance::index');
         $routes->get('trial_balance/exportar/(:alpha)', 'Trial_balance::exportar/$1');
+        // Contábil > Balanço patrimonial (posição no fim do mês e no fim do exercício anterior; permissão 167.04; só leitura)
+        $routes->get('balance_sheet', 'Balance_sheet::index');
+        $routes->get('balance_sheet/exportar/(:alpha)', 'Balance_sheet::exportar/$1');
+        // Contábil > DRE contábil (pelos lançamentos; 167.05, só leitura) e as linhas dele (167.06)
+        $routes->get('income_statement', 'Income_statement::index');
+        $routes->get('income_statement/exportar/(:alpha)', 'Income_statement::exportar/$1');
+        $routes->get('income_statement_lines', 'Income_statement_lines::index');
+        $routes->get('income_statement_lines/(:num)', 'Income_statement_lines::index/$1');
         // Contábil > Resumo do balancete (blocos com o saldo de cada empresa ou mês; 167.02) e os blocos (167.03)
         $routes->get('trial_balance_summary', 'Trial_balance_summary::index');
         $routes->get('trial_balance_summary/exportar/(:alpha)', 'Trial_balance_summary::exportar/$1');
