@@ -63,6 +63,10 @@ const DESENHOS = {
         ? `<span class="grid-numero">${dataHora(r.previsao) || "—"}</span><div class="grid-subtitulo">Término ${dataHora(r.termino) || "—"}</div>`
         : `<span class="grid-numero${r.atrasada === "S" ? " text-danger font-weight-bold" : ""}">${dataHora(r.previsao) || "—"}</span>`),
     termino: (r) => `<span class="grid-numero">${dataHora(r.termino) || "—"}</span>`,
+    // Uma por linha e com largura limitada: o texto corrido empurrava as outras colunas para o "+" da grid responsiva
+    caracteristicas: (r) => (r.col_caracteristicas
+        ? `<div class="small" style="max-width:14rem">${r.col_caracteristicas.split("; ").map((c) => `<div>${escapar(c)}</div>`).join("")}</div>`
+        : '<span class="grid-subtitulo">—</span>'),
 };
 // Prioridade no celular (menor aparece primeiro)
 const PRIORIDADE = { ordem: 1, produto: 1, situacao: 4, previsao: 5, quantidade: 6, progresso: 7, inicio: 8 };
