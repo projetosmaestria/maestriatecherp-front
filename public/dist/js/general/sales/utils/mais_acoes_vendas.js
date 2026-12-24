@@ -150,7 +150,8 @@ function grupos(r, tela) {
         ]],
         // Etiquetas (Parâmetros > Configurações de etiquetas): do pedido e das caixas da separação
         ["Etiquetas", [
-            ["etiquetas", "fa-tags", "Imprimir etiquetas"],
+            ...(tela === "os" ? [["etiquetas-os", "fa-tools", "Etiqueta da ordem de serviço"]] : []),
+            ["etiquetas", "fa-tags", tela === "os" ? "Etiquetas com modelo de pedido" : "Imprimir etiquetas"],
             ["etiquetas-despacho", "fa-truck-loading", "Etiquetas de despacho"],
             ...(pedido ? [["etiquetas-caixas", "fa-box", "Etiquetas das caixas da separação"]] : []),
         ]],
@@ -529,6 +530,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "link-pagamento": abrirGerarLink({ origem: "ORCAMENTO", codigo, subtitulo: `${nomeDo(tela, r) === "pedido" ? "Pedido" : "Orçamento"} ${escapar(codigo)}`, aoAlterar: aoConcluir }); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
+            case "etiquetas-os": abrirGeracaoEtiquetas({ origem: "ORDEM_SERVICO", ids: [codigo] }); break;
             case "etiquetas-despacho": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo], titulo: "Etiquetas de despacho", chaveSistema: "DESPACHO_ITEM_100X50" }); break;
             case "etiquetas-caixas": abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [codigo], titulo: "Etiquetas das caixas da separação" }); break;
             default: break;

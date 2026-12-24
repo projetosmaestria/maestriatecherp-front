@@ -7,6 +7,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
 import { ligarAcoesOrdem, excluirOrdens } from "./utils/acoes.js";
 import { abrirPlanilhaDiaria } from "./utils/planilha_diaria.js";
+import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 
 /*
  * PPCP > Ordens de produção: listagem com filtros rápidos (busca, situação, empresa, período de início), filtro
@@ -118,6 +119,14 @@ $(async function () {
         const qtd = tabela.column(0).checkboxes.selected().count();
         $("#btnAbrirRemover").prop("disabled", qtd === 0).html(`<i class="fas fa-trash-alt mr-1"></i> Excluir${qtd ? ` (${qtd})` : " selecionadas"}`);
     };
+
+    // Etiquetas das ordens marcadas, com um modelo de Configurações de etiquetas (a API confere a 400.08)
+    $("#btnEtiquetas").on("click", function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        const ids = tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
+        if (!ids.length) return toastr["info"]("Marque na primeira coluna as ordens para imprimir as etiquetas.");
+        abrirGeracaoEtiquetas({ origem: "ORDEM_PRODUCAO", ids });
+    });
 
     const montarGrid = () => {
         if (tabela) tabela.destroy();

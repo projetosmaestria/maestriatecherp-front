@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
@@ -59,6 +60,7 @@ const GRUPOS = [
         ["anexos", "fa-paperclip", "Anexos"],
         ITEM_TAREFA,
         ["duplicar", "fa-clone", "Duplicar título"],
+        ["etiquetas", "fa-tags", "Imprimir etiqueta"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
         ["projuris", "fa-balance-scale", "Vínculo ProJuris"],
@@ -345,6 +347,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "recibo": window.open(`${base()}/financial/receipts/recibo/${encodeURIComponent(t.codigo)}`, "_blank"); break;
             case "whatsapp": whatsapp(t); break;
             case "link-pagamento": abrirGerarLink({ origem: "RECEBER", codigo: t.codigo, subtitulo: titulo(t), aoAlterar }); break;
+            case "etiquetas": abrirGeracaoEtiquetas({ origem: "RECEBIMENTO", ids: [t.codigo] }); break;
             case "linha": copiar(String(t.linha_digitavel || ""), "Linha digitável"); break;
             case "baixa":
                 if (!recebido(t)) return toastr["info"]("Este título ainda não foi recebido.");

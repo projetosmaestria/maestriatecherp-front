@@ -36,7 +36,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
                         <i class="fas fa-sync-alt mr-1"></i> Atualizar valores
                     </button>
                 <?php endif ?>
-                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas dos registros selecionados (Parâmetros &gt; Configurações de etiquetas)">
+                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $tela === 'os' ? bloqueio_permissao('017.27') : $avisoEtiquetas ?> title="Imprimir etiquetas dos registros selecionados (Parâmetros &gt; Configurações de etiquetas)">
                     <i class="fas fa-tags mr-1"></i> Etiquetas
                 </button>
                 <div class="btn-group">
@@ -113,6 +113,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?= bloqueio_permissao('063.02', 'data-aviso-montagem') ?>
     <?= bloqueio_permissao('696.01', 'data-aviso-comissao-marketplace') ?>
     <?= bloqueio_permissao('696.06', 'data-aviso-comissao-marketplace-pdf') ?>
+    <?= bloqueio_permissao('017.27', 'data-aviso-etiquetas-os') ?>
     <?= $avisoEtiquetas !== '' ? bloqueio_permissao('017.27', 'data-aviso-etiquetas') . ' ' . bloqueio_permissao('017.27', 'data-aviso-etiquetas-caixas') : '' ?>>
     <div class="container-fluid">
         <div class="card">

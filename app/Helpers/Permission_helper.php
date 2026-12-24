@@ -2272,6 +2272,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'os parâmetros das integrações',
                 'funcoes' => ['03' => ['alterar os parâmetros das integrações', 'Alterar'], '06' => ['testar a conexão das integrações', 'Testar conexão']],
             ],
+            // Etiquetas dos títulos a receber (TForm_EtiqReceb do desktop; contas a receber > Cobrança > Etiquetas)
+            '151' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; Etiquetas &gt; 151 - Recebimentos',
+                'funcoes' => ['01' => ['imprimir etiquetas de recebimentos', 'Acessar']],
+            ],
             // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
