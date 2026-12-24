@@ -33,17 +33,21 @@ export function dataHora(texto) {
     return d ? `${d}/${m}/${a} ${hora.slice(0, 5)}` : texto;
 }
 
-function valor(texto) {
-    return texto === "" || texto === null || texto === undefined ? '<span class="text-muted">(vazio)</span>' : escapar(texto);
+// Data gravada como AAAA-MM-DD aparece como DD/MM/AAAA; em campo de mês ("Mês do arquivo"), como MM/AAAA
+function valor(texto, rotulo = "") {
+    if (texto === "" || texto === null || texto === undefined) return '<span class="text-muted">(vazio)</span>';
+    const [, a, m, d] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto) || [];
+    if (!a) return escapar(texto);
+    return /^mês\b/i.test(rotulo) && d === "01" ? `${m}/${a}` : `${d}/${m}/${a}`;
 }
 
 // Uma entrada do histórico (cabeçalho com ação, data, usuário e IP + tabela Campo / Antes / Depois)
 export function renderizar(item) {
     const acao = ACOES[item.acao] || { texto: item.acao, cor: "secondary" };
     const linhas = (item.alteracoes || []).map((c) => {
-        if (item.acao === "I") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.para)}</td></tr>`;
-        if (item.acao === "E") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.de)}</td></tr>`;
-        return `<tr><th>${escapar(c.rotulo)}</th><td class="historico-antes">${valor(c.de)}</td><td class="historico-depois">${valor(c.para)}</td></tr>`;
+        if (item.acao === "I") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.para, c.rotulo)}</td></tr>`;
+        if (item.acao === "E") return `<tr><th>${escapar(c.rotulo)}</th><td colspan="2">${valor(c.de, c.rotulo)}</td></tr>`;
+        return `<tr><th>${escapar(c.rotulo)}</th><td class="historico-antes">${valor(c.de, c.rotulo)}</td><td class="historico-depois">${valor(c.para, c.rotulo)}</td></tr>`;
     }).join("");
     const cabecalhoTabela = item.acao === "A"
         ? '<thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead>'

@@ -168,22 +168,6 @@ $(async function () {
     // Clique na linha abre a prévia; duplo clique ou Enter abre o MDF-e
     const abrirMdfe = (codigo) => { location.href = `${window.base_url || ""}/sales/mdfe/view/${encodeURIComponent(codigo)}`; };
     ligarPreviaGrid({ painel: previa, container: "#datatable-list-mdfe", grid: "#datatable-mdfe-lista", tabela: () => tabela, abrir: abrirMdfe });
-    // Ao abrir, a prévia estreita a tela e a lista desce: o segundo clique pode cair fora da linha. Vale a linha do primeiro
-    let primeiroClique = null;
-    document.addEventListener("click", (e) => {
-        if (e.detail !== 1) return;
-        primeiroClique = null;
-        const linha = e.target.closest("#datatable-mdfe-lista tbody tr");
-        const td = e.target.closest("td");
-        if (!linha || !td || td.querySelector("input[type=checkbox]") || e.target.closest("a, button, input, .dropdown-menu")) return;
-        const dados = tabela.row(linha).data();
-        if (dados) primeiroClique = dados[0];
-    }, true);
-    document.addEventListener("dblclick", (e) => {
-        if (primeiroClique === null) return;
-        e.stopPropagation();
-        abrirMdfe(primeiroClique);
-    }, true);
 
     $("#datatable-list-mdfe").on("change", "#datatable-mdfe-lista input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
 
