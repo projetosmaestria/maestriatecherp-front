@@ -184,6 +184,13 @@ $campoBusca = function (string $nome, string $rotulo, $codigo = '', $texto = '',
                                         <div class="ajuda" id="ajuda_data_emissao">A data da nota do fornecedor.</div>
                                     </div>
                                 </div>
+                                <div class="col-12 col-md-4 col-xl-3">
+                                    <div class="form-group">
+                                        <label for="data_entrada" class="obrigatorio">Data de entrada</label>
+                                        <input type="date" class="form-control" id="data_entrada" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" <?= $bloqueio_entrada ? 'readonly ' . $bloqueio_entrada : '' ?>>
+                                        <div class="ajuda">O dia em que a mercadoria chegou.</div>
+                                    </div>
+                                </div>
                                 <div class="col-12 col-md-8 col-xl-6 d-none" id="campo_chave_nfe">
                                     <div class="form-group">
                                         <label for="chave_nfe">Chave da NF-e</label>

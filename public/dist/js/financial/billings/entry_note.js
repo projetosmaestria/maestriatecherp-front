@@ -7,6 +7,7 @@ import { datatable as dtFilial } from "../../param/companies/utils/datatable.js"
 import { datatable as dtCentroCusto } from "../costs_center/utils/datatable.js";
 import { datatable as dtVendedor } from "../../general/collaborators/utils/datatable.js";
 import { datatable as dtFornecedor } from "../../general/providers/utils/datatable.js";
+import { empresaDoSetor } from "./utils/parametros_nota.js";
 import { datatable_sector as dt_setEstoque } from "../../purchase/sectors/utils/datatable.js";
 import { datatable_html as datatable_html_finan, datatable as datatable_finan } from "../financial_plan/utils/datatable.js";
 import { datatable_html as datatable_html_formapagamento } from "../payment_form/utils/datatable.js";
@@ -230,7 +231,7 @@ function GetSetorEstoqueId() {
 function getEstoque() {
   $("#modal-setEstoque").modal("show");
   $("#datatable-sector").DataTable().destroy();
-  dt_setEstoque(true, "#datatable-sector");
+  dt_setEstoque(true, "#datatable-sector", { filial: empresaDoSetor });
 
   $("#datatable-sector tbody").on("click", "tr", function () {
     let setorCodigo = this.childNodes[0].innerText.trim();
