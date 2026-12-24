@@ -119,9 +119,8 @@ $ufs = $opcoes($estados, 'Selecione');
                 <div class="card-header"><h2 class="card-title">Vínculos</h2></div>
                 <div class="card-body pb-1">
                     <div class="row">
-                        <div class="col-12 col-md-4"><?= $busca('cliente_id', 'Cliente', 'Dono do veículo (opcional)') ?></div>
-                        <div class="col-12 col-md-4"><?= $busca('transportadora_id', 'Transportadora', 'Opcional') ?></div>
-                        <div class="col-12 col-md-4"><?= $busca('device_id', 'Dispositivo de rastreamento', 'Opcional') ?></div>
+                        <div class="col-12 col-md-6"><?= $busca('cliente_id', 'Cliente', 'Dono do veículo (opcional)') ?></div>
+                        <div class="col-12 col-md-6"><?= $busca('transportadora_id', 'Transportadora', 'Opcional') ?></div>
                     </div>
                 </div>
             </div>

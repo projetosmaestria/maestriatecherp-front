@@ -6,6 +6,7 @@ import { distribuirLotes, resumoLotes, lotesConferem } from "../../../helpers/bu
 import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, semPermissao, editar } from "./util.js";
 import { abrirIbsCbs, digitadoDoCalculo, linhaIbsCbs } from "../utils/ibscbs_nota.js";
 import { abrirRastreabilidade, textoRastro } from "../utils/rastreabilidade_nfe.js";
+import { abrirDadosVeiculo, textoVeiculo } from "../utils/dados_veiculo_nfe.js";
 import { corpoComposicao } from "../utils/composicao_produto.js";
 import { cobra, tiraEstoque, definirSituacao, seloSituacao, corpoSituacao, situacaoEscolhida } from "./situacao.js";
 
@@ -112,6 +113,7 @@ function seloProduto(i, indice) {
             : '<span class="badge badge-warning">Distribua os lotes</span>');
     }
     if (i.rastreabilidade) selos.push(`<span class="badge badge-light border text-wrap text-left" title="Rastreabilidade da NF-e">${escapar(textoRastro(i.rastreabilidade))}</span>`);
+    if (i.dados_veiculo) selos.push(`<span class="badge badge-light border text-wrap text-left" title="Dados do veículo">${escapar(textoVeiculo(i.dados_veiculo))}</span>`);
     if (i.origem && i.saldo !== undefined) selos.push(`<span class="badge badge-light border">Pode devolver ${fmtQtd(i.saldo)}</span>`);
     if (i.complemento) selos.push(`<span class="badge badge-light border" title="${escapar(i.complemento)}">Complemento</span>`);
     return `<div class="grid-subtitulo">${partes.join(" · ")}</div>${selos.length ? `<div class="d-flex flex-wrap mt-1" style="gap:.25rem">${selos.join("")}</div>` : ""}`;
@@ -136,6 +138,7 @@ function menuProduto(i) {
         item("setor", "fa-warehouse", "Setor de estoque"),
         item("lotes", "fa-barcode", "Lote e série"),
         estado.opcoes && estado.opcoes.rastreabilidade ? item("rastreabilidade", "fa-route", "Rastreabilidade da NF-e") : "",
+        item("dados_veiculo", "fa-car", "Dados do veículo"),
         item("composicao", "fa-sitemap", "Composição do produto"),
         '<div class="dropdown-divider"></div>',
         item("complemento", "fa-comment-alt", "Complemento / observação"),
@@ -655,6 +658,12 @@ const ACOES = {
             aoAplicar: (v) => { i.rastreabilidade = v; },
         });
     },
+    dados_veiculo(i) {
+        abrirDadosVeiculo({
+            subtitulo: escapar(i.descricao), valor: i.dados_veiculo, quantidade: i.quantidade, remover: !!i.dados_veiculo,
+            aoAplicar: (v) => { i.dados_veiculo = v; },
+        });
+    },
     async composicao(i) {
         if (estado.transacao && estado.transacao.tipo === "L") return toastr.info("A nota complementar leva só valores: não grava a composição dos produtos.");
         if (!(i.quantidade > 0)) return toastr.warning("Informe a quantidade do item para ver a composição.");
@@ -754,7 +763,7 @@ export function corpoItens() {
         produtos: estado.produtos.map((i) => ({
             produto: i.produto, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0,
             unidade: i.unidade || undefined, unidade_id: i.unidade_id || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
-            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, credito_presumido: i.credito_presumido || undefined, ibscbs: i.ibscbs || undefined, rastreabilidade: i.rastreabilidade || undefined, situacao: i.situacao || undefined,
+            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, credito_presumido: i.credito_presumido || undefined, ibscbs: i.ibscbs || undefined, rastreabilidade: i.rastreabilidade || undefined, dados_veiculo: i.dados_veiculo || undefined, situacao: i.situacao || undefined,
             ordem_compra: i.ordem_compra || undefined, cod_prod_clie: i.cod_prod_clie || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
             lotes: i.controla && tiraEstoque(i) && Array.isArray(i.lotes) && i.lotes.length ? i.lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade })) : undefined,
