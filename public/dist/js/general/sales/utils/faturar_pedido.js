@@ -4,6 +4,7 @@ import { escapar, moeda, dataBr, base, janela } from "../../../helpers/acoes_reg
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpers/buscas/financeiro.js";
 import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
+import { oferecerGnre } from "../../../financial/billings/utils/gnre.js";
 
 /*
  * Faturar o pedido de venda (etapa 1 do faturamento de saída, 05/12/2026; API GET/POST /pedidos_venda/:id/faturar,
@@ -512,7 +513,7 @@ async function bloqueioCredito($m, estado, aoConcluir, dados) {
     if (resposta.isConfirmed && dados.pode_liberar) return enviar($m, estado, aoConcluir, true);
 }
 
-/** Nota gravada: resumo, avisos e "Transmitir agora" (automático quando a transação manda). Também em financial/receipts/utils/faturar.js. */
+/** Nota gravada: resumo, avisos, "Transmitir agora" (automático quando a transação manda) e a oferta da guia GNRE. Também em financial/receipts/utils/faturar.js. */
 export async function concluido(d, variante) {
     const nota = d.nota;
     const titulos = Array.isArray(d.titulos) ? d.titulos : [];
@@ -546,6 +547,7 @@ export async function concluido(d, variante) {
         denyButtonColor: "#6c757d",
     });
     if (r.isConfirmed && fiscal) return await transmitir(nota);
+    await oferecerGnre([nota]);
     if ((r.isConfirmed && !fiscal) || (r.isDenied && fiscal)) return abrirNota(nota);
 }
 
@@ -566,4 +568,5 @@ async function transmitir(nota) {
     }
     Swal.close();
     toastr["success"](`Nota ${nota} transmitida.`, "Sucesso");
+    await oferecerGnre([nota]);
 }
