@@ -45,7 +45,7 @@ function acesso(c) {
         ${linha("Permissões", a.permissoes ? `${a.permissoes.toLocaleString("pt-BR")} função(ões)` : (String(c.supervisor) === "S" ? "todas (supervisor)" : '<span class="text-danger">nenhuma</span>'))}
         ${linha("Empresas liberadas", a.empresas && a.empresas.length ? escapar(a.empresas.map((e) => e.nome).join(", ")) : '<span class="text-danger">nenhuma</span>')}
         ${linha("Último acesso", a.ultimo_acesso ? dataBr(a.ultimo_acesso) : "—")}
-        ${linha("Senha", senha)}
+        ${a.contador ? linha("Contador até", a.contador.vencido ? `<span class="text-danger">${dataBr(a.contador.valido_ate)} · vencido</span>` : (a.contador.valido_ate ? dataBr(a.contador.valido_ate) : "sem prazo")) : linha("Senha", senha)}
         ${a.bloqueado_tentativas ? `<div class="pd-linha"><span>Tentativas erradas</span><span class="text-danger">${a.tentativas} · bloqueado por 60 min</span></div>` : linha("Tentativas erradas", a.tentativas ? String(a.tentativas) : "")}`;
 }
 

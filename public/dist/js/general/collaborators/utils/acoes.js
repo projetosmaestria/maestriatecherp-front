@@ -27,6 +27,7 @@ const GRUPOS = [
         ["bloquear", "fa-ban", "Bloquear / desbloquear", "supervisor"],
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
         ["usuario-xkey", "fa-envelope", "Usuário Xkey (login com e-mail)", "supervisor"],
+        ["acesso-contador", "fa-calculator", "Acesso do contador", "supervisor"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
@@ -190,6 +191,75 @@ async function usuarioXkey(c, aoAlterar) {
     if (!res.isConfirmed || res.value === atual) return;
     const ok = await gravar("PUT", `/colaborador/${encodeURIComponent(c.codigo)}/xkey_usuario`, { xkey_usuario_id: res.value || null }, "Não foi possível gravar o vínculo");
     if (ok) { toastr["success"](ok.message); if (aoAlterar) aoAlterar(c.codigo); }
+}
+
+/*
+ * Acesso do contador (GET/PUT /colaborador/:id/acesso_contador): marca o colaborador como contador, alguém de fora da
+ * empresa que entra só pela conta Xkey e usa só as telas fiscais e contábeis, até a data informada. A API confere as
+ * condições (usuário Xkey vinculado, não supervisor) e responde 422 com a lista do que falta.
+ */
+async function acessoContador(c, aoAlterar) {
+    const url = `/colaborador/${encodeURIComponent(c.codigo)}/acesso_contador`;
+    const r = await api_requisicao("GET", url);
+    if (!r.ok) { avisarErroApi(r, "Não foi possível consultar o acesso do contador"); return; }
+    const d = r.dados || {};
+    if (!d.disponivel) { Swal.fire({ icon: "info", title: "Acesso do contador", text: d.message || "O acesso do contador ainda não está disponível nesta base." }); return; }
+    if (!d.contador && d.supervisor) {
+        Swal.fire({ icon: "info", title: "Acesso do contador", text: "Este colaborador é supervisor e o contador não pode ser. Desmarque \"Supervisor\" no cadastro antes de continuar." });
+        return;
+    }
+    if (!d.contador && !d.xkey_vinculado) {
+        const v = await Swal.fire({
+            icon: "info", title: "Vincule o usuário Xkey antes",
+            html: `${nome(c)}<p class="mt-2 mb-0">O contador entra no SAX Web com o e-mail e a senha da conta Xkey dele. Vincule essa conta ao colaborador e depois volte em "Acesso do contador".</p>`,
+            showCancelButton: true, confirmButtonText: "Vincular usuário Xkey", cancelButtonText: "Cancelar",
+        });
+        if (v.isConfirmed) usuarioXkey(c, aoAlterar);
+        return;
+    }
+    const res = await Swal.fire({
+        title: "Acesso do contador",
+        html: `<div class="text-left">${nome(c)}
+            <div class="custom-control custom-switch mt-3">
+                <input type="checkbox" class="custom-control-input" id="ac_contador"${d.contador ? " checked" : ""}>
+                <label class="custom-control-label" for="ac_contador">Este colaborador é o contador da empresa</label>
+            </div>
+            <div class="form-group mt-3 mb-2" id="ac_contador_prazo">
+                <label for="ac_valido_ate">Acesso até</label>
+                <input type="date" id="ac_valido_ate" class="form-control" value="${escapar(d.valido_ate || "")}">
+                <small class="ajuda">Último dia em que ele entra. Em branco, o acesso não vence. Os supervisores são avisados 15 dias antes.</small>
+                ${d.vencido ? '<p class="small text-danger mb-0 mt-1">O prazo venceu: informe uma nova data para liberar a entrada.</p>' : ""}
+            </div>
+            <ul class="small text-muted pl-3 mb-0">
+                <li>Entra só com a conta Xkey: a senha do SAX é desativada, inclusive no SAX desktop.</li>
+                <li>Usa só as telas fiscais e contábeis que as permissões dele liberarem.</li>
+                <li>Vê só as empresas marcadas em Liberação de filial.</li>
+            </ul></div>`,
+        showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar", focusConfirm: false,
+        didOpen: () => {
+            const mostrar = () => $("#ac_contador_prazo").toggle($("#ac_contador").is(":checked"));
+            $("#ac_contador").on("change", mostrar);
+            mostrar();
+        },
+        preConfirm: () => {
+            const data = document.getElementById("ac_valido_ate");
+            const contador = $("#ac_contador").is(":checked");
+            if (contador && data.validity.badInput) { Swal.showValidationMessage("Informe uma data válida em Acesso até."); return false; }
+            return { contador: contador ? "S" : "N", valido_ate: contador ? data.value || null : null };
+        },
+    });
+    if (!res.isConfirmed) return;
+    if ((res.value.contador === "S") === !!d.contador && (res.value.valido_ate || null) === (d.valido_ate || null)) return;
+    const ok = await gravar("PUT", url, res.value, "Não foi possível gravar o acesso do contador");
+    if (!ok) return;
+    if (aoAlterar) aoAlterar(c.codigo);
+    if (!ok.contador || d.contador) { toastr["success"](ok.message); return; }
+    const proximo = await Swal.fire({
+        icon: "success", title: "Acesso do contador gravado",
+        html: 'Agora libere as <b>permissões</b> dele, em "Aplicar permissões de um grupo": <b>Contador (consulta)</b> ou <b>Contador (fiscal)</b>, que também altera regras de tributação e gera o SPED.<br>Confira também as empresas em <b>Liberação de filial</b>.',
+        showCancelButton: true, confirmButtonText: "Abrir permissões", cancelButtonText: "Depois",
+    });
+    if (proximo.isConfirmed) location.href = `${base()}/general/collaborators/permissions/${encodeURIComponent(c.codigo)}`;
 }
 
 // ---------- Listas com marcar e padrão ----------
@@ -415,6 +485,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "bloquear": bloquear(c, aoAlterar); break;
             case "desbloquear-senha": desbloquearSenha(c, aoAlterar); break;
             case "usuario-xkey": usuarioXkey(c, aoAlterar); break;
+            case "acesso-contador": acessoContador(c, aoAlterar); break;
             case "transacoes": transacoes(c); break;
             case "fornecedores": fornecedores(c); break;
             case "copiar": copiarFornecedor(c); break;
