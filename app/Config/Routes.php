@@ -1372,6 +1372,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/tray/pedidos', 'Tray::pedidos');
         $routes->get('integracoes/tray/pedidos/exportar/(:alpha)', 'Tray::exportar/$1');
         $routes->get('integracoes/tray/(:num)', 'Tray::index/$1');
+        // Integrações > Wapstore (configuração por empresa, fila de envio e pedidos da loja)
+        $routes->get('integracoes/wapstore', 'Wapstore::index');
+        $routes->get('integracoes/wapstore/pedidos', 'Wapstore::pedidos');
+        $routes->get('integracoes/wapstore/pedidos/exportar/(:alpha)', 'Wapstore::exportar/$1');
+        $routes->get('integracoes/wapstore/(:num)', 'Wapstore::index/$1');
         // Integrações > Mercos (parâmetros por empresa; vínculos no Mais ações dos cadastros)
         $routes->get('integracoes/mercos', 'Mercos::index');
         $routes->get('integracoes/mercos/pedidos', 'Mercos::pedidos');
@@ -1885,6 +1890,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sped_contributions_entries/edit/(:num)', 'Sped_contributions_entries::edit/$1');
         $routes->get('sped_contributions_entries/view/(:num)', 'Sped_contributions_entries::view/$1');
         $routes->get('sped_contributions_entries/exportar/(:alpha)', 'Sped_contributions_entries::exportar/$1');
+        $routes->get('sped_opening_stock', 'Sped_opening_stock::index');
+        $routes->get('sped_opening_stock/exportar/(:alpha)', 'Sped_opening_stock::exportar/$1');
         // Contábil e Escrita > SPED > CIAP (crédito do ICMS do ativo imobilizado)
         $routes->get('ciap', 'Ciap::index');
         $routes->get('ciap/create', 'Ciap::create');

@@ -229,6 +229,7 @@ class UserLog extends BaseController
         'sped_contrib_conta' => ['nome' => 'Contas do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
         'sped_contrib_natureza_receita' => ['nome' => 'Naturezas da receita do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
         'sped_contrib_credito' => ['nome' => 'Saldo inicial do SPED PIS/COFINS (Contábil e Escrita)', 'tela' => ''],
+        'sped_contrib_estoque' => ['nome' => 'Estoque de abertura da CBS (Contábil e Escrita)', 'tela' => ''],
         'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
         'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],
@@ -401,6 +402,8 @@ class UserLog extends BaseController
         'integracao_tray' => ['nome' => 'Integração Tray', 'tela' => 'param/integracoes/tray/'],
         'integracao_tray_pagamento' => ['nome' => 'Tray: formas de pagamento', 'tela' => 'param/integracoes/tray#'],
         'pedido_tray' => ['nome' => 'Tray: pedidos da loja', 'tela' => 'param/integracoes/tray/pedidos#'],
+        'integracao_wapstore' => ['nome' => 'Integração Wapstore', 'tela' => 'param/integracoes/wapstore/'],
+        'pedido_wapstore' => ['nome' => 'Wapstore: pedidos da loja', 'tela' => 'param/integracoes/wapstore/pedidos#'],
         'integracao_mercos' => ['nome' => 'Integração Mercos', 'tela' => 'param/integracoes/mercos/'],
         'pedido_mercos_importacao' => ['nome' => 'Mercos: pedidos da Mercos', 'tela' => 'param/integracoes/mercos/pedidos#'],
         // Xkey Marketplace (Plug4Market): configuração por empresa (registro = empresa) e canais de venda (489)
