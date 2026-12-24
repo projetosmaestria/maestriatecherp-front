@@ -37,3 +37,14 @@
 .fa-condicao.fa-fixa { display: block; padding: 0; background: none; border: 0; }
 .fa-condicao.fa-fixa.fa-pendente { padding: .4rem; background: #fff7ed; }
 #pergunta_filtro.filtro-avancado { border: 0; background: none; padding: 0; margin: 0; }
+.cr-grafico { margin: 0 0 1rem; }
+.cr-grafico figcaption { margin-bottom: .35rem; font-weight: 600; font-size: .9rem; }
+.cr-grafico > div { position: relative; }
+.cr-modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.cr-modelos-modulo { margin: 0 0 .4rem; font-size: .8rem; font-weight: 600; color: #5b6775; }
+.cr-modelo { display: flex; gap: .65rem; align-items: flex-start; padding: .65rem .75rem; text-align: left; background: #fff; border: 1px solid #d8dee5; border-radius: 8px; }
+.cr-modelo:hover { border-color: #375265; background: #f7f9fb; }
+.cr-modelo:focus-visible { outline: 2px solid #375265; outline-offset: 2px; }
+.cr-modelo > i { width: 1.1rem; margin-top: .2rem; text-align: center; color: #375265; }
+.cr-modelo b { display: block; font-weight: 600; font-size: .9rem; }
+.cr-modelo small { display: block; color: #5b6775; }
