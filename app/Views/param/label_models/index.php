@@ -14,7 +14,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Configurações de etiquetas</h1>
-                <p>Modelos de etiqueta de pedidos, faturamentos e caixas da separação</p>
+                <p>Modelos de etiqueta de vendas, cadastros, recebimentos e produção</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-configuracoes-de-etiquetas', 'as configurações de etiquetas') ?>

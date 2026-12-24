@@ -17,7 +17,7 @@ const qtd = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigit
 
 function textoRegistro(origem, r) {
     if (origem === "ENTRADA") {
-        return { titulo: `${quando(r.data, r.hora) || "Sem data"} · ${qtd(r.quantidade)}`, detalhes: [r.fornecedor, r.usuario, r.cod_barras_entrada ? `Cód. ${r.cod_barras_entrada}` : ""] };
+        return { titulo: `${quando(r.data, r.hora) || "Sem data"} · quantidade ${qtd(r.quantidade)}`, detalhes: [r.fornecedor, r.usuario, r.cod_barras_entrada ? `Cód. ${r.cod_barras_entrada}` : ""] };
     }
     const fim = r.em_andamento ? "em andamento" : quando(r.data_fim, r.hora_fim) || "—";
     return {

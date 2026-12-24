@@ -124,7 +124,7 @@ $(async function () {
     $("#btnEtiquetas").on("click", function () {
         if ($(this).is("[data-sem-permissao]")) return;
         const ids = tabela ? tabela.column(0).checkboxes.selected().toArray() : [];
-        if (!ids.length) return toastr["info"]("Marque na primeira coluna as ordens para imprimir as etiquetas.");
+        if (!ids.length) return toastr["info"]("Marque na primeira coluna as ordens para imprimir as etiquetas, ou use Mais ações > Etiquetas com modelo.");
         abrirGeracaoEtiquetas({ origem: "ORDEM_PRODUCAO", ids });
     });
 
