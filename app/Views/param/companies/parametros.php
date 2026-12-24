@@ -59,6 +59,11 @@
                                     <i class="fas fa-file-invoice mr-1"></i> Documentos fiscais (SysNF)
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="tab-gnre-tab" data-toggle="pill" href="#tab-gnre" role="tab" aria-controls="tab-gnre" aria-selected="false">
+                                    <i class="fas fa-file-invoice-dollar mr-1"></i> Guia GNRE
+                                </a>
+                            </li>
                             <?php // Abas dos módulos contratados à parte (saxweb-modulos), só com a licença da empresa
                             foreach (modulos_recurso('parametros_empresa') as $nomeModulo => $abaModulo): ?>
                                 <li class="nav-item">
@@ -239,6 +244,33 @@
                                             <div class="text-right">
                                                 <button type="button" class="btn btn-primary" id="btn_sysnf_emitente"><i class="fas fa-upload mr-1"></i> Cadastrar emitente no SysNF</button>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ABA: GUIA GNRE. Grava na hora, com o próprio botão (public/dist/js/param/companies/gnre.js) -->
+                                <div class="tab-pane fade" id="tab-gnre" role="tabpanel" aria-labelledby="tab-gnre-tab">
+                                    <p class="ajuda mt-0">Usados ao gerar a guia GNRE no Gerenciador de faturamentos. São os mesmos parâmetros do SAX desktop: alterar aqui vale também lá. Esta aba <b>grava na hora</b>, pelo botão abaixo. As pastas, os schemas e o certificado do Windows valem só no desktop e continuam lá.</p>
+                                    <div id="gnre_carregando" class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Carregando…</div>
+                                    <div id="gnre_conteudo" class="d-none">
+                                        <div class="form-row">
+                                            <div class="form-group col-12 col-md-4">
+                                                <label for="gnre_ambiente" class="obrigatorio">Ambiente do Portal GNRE</label>
+                                                <select class="form-control" id="gnre_ambiente"><option value="HOMOLOGACAO">Homologação (testes)</option><option value="PRODUCAO">Produção</option></select>
+                                            </div>
+                                            <div class="form-group col-12 col-md-4">
+                                                <label for="gnre_ultimo_lote">Último lote transmitido</label>
+                                                <input type="text" class="form-control" id="gnre_ultimo_lote" inputmode="numeric" maxlength="9" autocomplete="off">
+                                                <div class="ajuda">A próxima transmissão usa o número seguinte.</div>
+                                            </div>
+                                        </div>
+                                        <h6>Padrões por UF de destino</h6>
+                                        <p class="ajuda mt-0">Já vêm preenchidos ao gerar a guia de uma nota para a UF.</p>
+                                        <div id="gnre_vazio" class="alert alert-light border d-none">Nenhum padrão cadastrado.</div>
+                                        <div id="gnre_padroes"></div>
+                                        <div class="d-flex flex-wrap justify-content-between" style="gap:.5rem">
+                                            <button type="button" class="btn btn-outline-secondary" id="btn_gnre_adicionar"><i class="fas fa-plus mr-1"></i> Adicionar UF</button>
+                                            <button type="button" class="btn btn-primary" id="btn_gnre_salvar" <?= bloqueio_permissao('315.03') ?>><i class="fas fa-save mr-1"></i> Salvar parâmetros da GNRE</button>
                                         </div>
                                     </div>
                                 </div>
