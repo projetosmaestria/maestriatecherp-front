@@ -11,8 +11,8 @@ use App\Controllers\BaseController;
  * apontamento, pausas, apontamento manual, observações e finalização da operação, com os cronômetros do desktop.
  *
  * Permissões (Aba PPCP > Cadastro > 400 - Lista de Operações): .01 consultar (abre a tela), .10 iniciar/finalizar
- * (também entradas, pausas, observação e finalizar a operação), .11 apontamento manual, .09 excluir entradas e
- * apontamentos, .06 alterar o recurso e .07 alterar a célula da operação. Sem a permissão o botão aparece e o clique
+ * (também entradas, pausas, observação e finalizar a operação), .11 apontamento manual, .09 excluir entradas,
+ * apontamentos e pausas, .06 alterar o recurso e .07 alterar a célula da operação. Sem a permissão o botão aparece e o clique
  * mostra o aviso (data-aviso-* na .tela); a API confere de novo ao gravar.
  */
 class OperationAppointment extends BaseController
