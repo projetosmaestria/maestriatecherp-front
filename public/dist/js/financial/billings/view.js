@@ -9,6 +9,9 @@ import { itensMenu, lembrar, ligarAcoesFaturamento } from "./utils/acoes.js";
 import { alterarCfopItem, alterarCustoItem, abrirDestino } from "./utils/alteracoes.js";
 import { carregarComposicao, botaoComposicao, abrirComposicao } from "./utils/composicao.js";
 import { atualizarSysnf, ligarSysnf } from "./utils/sysnf.js";
+import { textoRastro } from "./utils/rastreabilidade_nfe.js";
+import { corpoComposicao } from "./utils/composicao_produto.js";
+import { janela } from "../../helpers/acoes_registro.js";
 
 /*
  * Financeiro > Gerenciador de faturamentos > visualização: cabeçalho, itens, resumo, parcelas com a
@@ -134,6 +137,7 @@ function menuItem(tipo, i) {
         <div class="dropdown-menu dropdown-menu-right">
             <a class="dropdown-item rf-item" href="#" data-acao="cfop" data-tipo="${tipo}" data-item="${escapar(i.item)}"><i class="fas fa-exchange-alt fa-fw mr-2 text-muted"></i>Alterar o CFOP</a>
             <a class="dropdown-item rf-item" href="#" data-acao="custo" data-tipo="${tipo}" data-item="${escapar(i.item)}"><i class="fas fa-coins fa-fw mr-2 text-muted"></i>Alterar o custo</a>
+            ${i.composicao && i.composicao.length ? `<a class="dropdown-item rf-item" href="#" data-acao="composicao" data-tipo="${tipo}" data-item="${escapar(i.item)}"><i class="fas fa-sitemap fa-fw mr-2 text-muted"></i>Composição do produto</a>` : ""}
         </div></div>`;
 }
 
@@ -143,7 +147,7 @@ function preencherItens(itens) {
     $("#tabela_itens tbody").html(lista.length ? lista.map((i) => `
         <tr>
             <td class="grid-numero">${escapar(i.item)}</td>
-            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}${i.setor ? ` · <span title="Setor de estoque"><i class="fas fa-warehouse" aria-hidden="true"></i> setor ${escapar(i.setor)}${i.setor_nome ? " · " + escapar(i.setor_nome) : ""}</span>` : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div>${lotesItem(i)}</td>
+            <td><div class="grid-titulo">${escapar(i.descricao || "Produto " + i.produto_id)}</div><div class="grid-subtitulo">cód. ${escapar(i.produto_id)}${i.unidade ? " · " + escapar(i.unidade) : ""}${i.setor ? ` · <span title="Setor de estoque"><i class="fas fa-warehouse" aria-hidden="true"></i> setor ${escapar(i.setor)}${i.setor_nome ? " · " + escapar(i.setor_nome) : ""}</span>` : ""}<span class="d-sm-none"> · ${numero(i.quantidade)} × ${moeda(i.valor_unitario)}</span></div>${lotesItem(i)}${i.rastreabilidade ? `<div class="grid-subtitulo"><i class="fas fa-route" aria-hidden="true"></i> Rastreabilidade da NF-e: ${escapar(textoRastro(i.rastreabilidade))}</div>` : ""}</td>
             <td class="grid-numero d-none d-md-table-cell">${escapar(i.cfop || "")}</td>
             <td class="text-right grid-numero">${quantidadeItem(i)}</td>
             <td class="text-right grid-numero d-none d-sm-table-cell">${moeda(i.valor_unitario)}</td>
@@ -505,6 +509,10 @@ $(function () {
     $("#conteudo_nota").on("click", ".rf-item", function (e) {
         e.preventDefault();
         const item = itemDa($(this).data("tipo"), $(this).data("item"));
+        if ($(this).data("acao") === "composicao") {
+            janela("Composição do produto", `${escapar(item.descricao)} · ${numero(item.quantidade, 4)} ${escapar(item.unidade || "")}`, "").find(".modal-body").html(corpoComposicao(item.composicao));
+            return;
+        }
         const aoMudar = () => document.dispatchEvent(new CustomEvent("faturamento-alterado", { detail: { codigo: nota.codigo } }));
         if ($(this).data("acao") === "cfop") alterarCfopItem(nota.codigo, item, cfopsDaNota(), aoMudar);
         else alterarCustoItem(nota.codigo, item, aoMudar);

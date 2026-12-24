@@ -5,6 +5,7 @@ import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpers/buscas/financeiro.js";
 import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { oferecerGnre } from "../../../financial/billings/utils/gnre.js";
+import { abrirRastreabilidade, textoRastro } from "../../../financial/billings/utils/rastreabilidade_nfe.js";
 
 /*
  * Faturar o pedido de venda (etapa 1 do faturamento de saída, 05/12/2026; API GET/POST /pedidos_venda/:id/faturar,
@@ -26,12 +27,20 @@ import { oferecerGnre } from "../../../financial/billings/utils/gnre.js";
  * do frete" mostra o título que a nota vai gerar (fornecedor, valor da viagem do tipo e vencimento) ou por que não gera;
  * com a 1054.01 dá para trocar esses dados ou não gerar (vai em `frete_pagar` no POST); sem ela, o quadro fica só leitura
  * e o clique mostra "Acesso Negado".
+ * Rastreabilidade da NF-e (24/12/2026), com o parâmetro "Informar rastreabilidade nas vendas": lote, quantidade, fabricação
+ * e validade em cada produto ou em todos (vai em itens[].rastreabilidade); sem nada digitado, vale a dos lotes separados.
  * Contratos da Editora (editora/contracts): a mesma janela fatura o contrato por outra rota da API, com o mesmo
  * formato de prévia e gravação (opção `variante`).
  */
 
 const num = (v) => Number(v) || 0;
 const qtdBr = (v) => num(v).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+/** Produto que vai com rastreabilidade (chave: pedido e sequência; continua ao trocar a transação). */
+const chaveItem = (i) => `${num(i.pedido)}:${num(i.sequencia)}`;
+const linhaRastro = (estado, i) => {
+    const r = estado.rastros.get(chaveItem(i));
+    return `${r ? `<span class="grid-subtitulo d-block">${escapar(textoRastro(r))}</span>` : ""}<button type="button" class="btn btn-link btn-sm p-0 text-left d-inline-block fp-rastro"><i class="fas fa-route mr-1"></i>${r ? "Alterar a rastreabilidade" : "Informar rastreabilidade"}</button>`;
+};
 const lerQtd = (v) => {
     const t = String(v ?? "").trim();
     if (!t) return 0;
@@ -58,7 +67,7 @@ export async function abrirFaturamento(codigo, aoConcluir = () => {}, variante =
     const varios = lista.length > 1;
     const $m = variante ? janela(escapar(variante.titulo), escapar(variante.subtitulo || ""), "modal-xl") : janela(varios ? `Faturar ${lista.length} pedidos numa nota` : `Faturar pedido ${escapar(lista[0])}`,
         varios ? `Pedidos ${lista.map(escapar).join(", ")}: uma nota de saída com os itens que faltam faturar de todos` : "Gera a nota de saída com os itens que faltam faturar", "modal-xl");
-    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false, variante, rota: variante ? variante.rota : `/pedidos_venda/${lista[0]}/faturar` };
+    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false, rastros: new Map(), variante, rota: variante ? variante.rota : `/pedidos_venda/${lista[0]}/faturar` };
     await carregar($m, estado, 0, aoConcluir);
 }
 
@@ -237,7 +246,7 @@ function desenhar($m, estado, listaSetores) {
     const linhas = d.itens.map((i, n) => `${estado.varios && i.pedido !== pedidoAtual ? linhaPedido((d.pedidos || []).find((x) => x.codigo === (pedidoAtual = i.pedido)) || { codigo: i.pedido }) : ""}
         <tr data-indice="${n}">
             <td><div class="grid-titulo">${escapar(i.descricao || `${i.tipo === "S" ? "Serviço" : "Produto"} ${i.codigo}`)}</div>
-                <div class="grid-subtitulo">${i.tipo === "S" ? "Serviço" : "Produto"} ${escapar(i.codigo)} · item ${escapar(i.sequencia)}${i.unidade ? ` · ${escapar(i.unidade)}` : ""}</div></td>
+                <div class="grid-subtitulo">${i.tipo === "S" ? "Serviço" : "Produto"} ${escapar(i.codigo)} · item ${escapar(i.sequencia)}${i.unidade ? ` · ${escapar(i.unidade)}` : ""}</div>${d.rastreabilidade && i.tipo !== "S" ? `<div class="fp-rastro-item">${linhaRastro(estado, i)}</div>` : ""}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${qtdBr(i.quantidade)}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${qtdBr(i.faturada)}</td>
             <td class="text-right grid-numero">${qtdBr(i.saldo)}</td>
@@ -291,7 +300,8 @@ function desenhar($m, estado, listaSetores) {
             </div>` : ""}
             ${quadroPrevisao(d, estado)}
             ${quadroFretePagar(d, estado)}
-            <h6 class="mt-2">Itens a faturar</h6>
+            <div class="d-flex flex-wrap align-items-center justify-content-between mt-2 mb-2" style="gap:.5rem"><h6 class="mb-0">Itens a faturar</h6>
+                ${d.rastreabilidade && d.itens.filter((i) => i.tipo !== "S").length > 1 ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="fp_rastro_todos"><i class="fas fa-route mr-1"></i>Rastreabilidade em todos os produtos</button>' : ""}</div>
             ${linhas ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-1">
                 <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">${estado.variante ? "Contrato" : "Pedido"}</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
                 <tbody>${linhas}</tbody></table></div>
@@ -347,6 +357,29 @@ function ligar($m, estado, aoConcluir) {
         ...configBuscaPlanoFinanceiro({ titulo: "Plano financeiro dos títulos" }),
         aoSelecionar: (r) => { estado.plano = { codigo: r.codigo, nome: r.nome ?? r.titulo }; $m.find("#fp_plano").val(textoPlanoFinanceiro(estado.plano)); },
     }));
+    const redesenharRastros = () => $m.find("tr[data-indice]").each(function () {
+        $(this).find(".fp-rastro-item").html(linhaRastro(estado, estado.dados.itens[Number($(this).data("indice"))]));
+    });
+    $m.on("click.faturar", ".fp-rastro", function () {
+        const $tr = $(this).closest("tr");
+        const i = estado.dados.itens[Number($tr.data("indice"))];
+        const atual = estado.rastros.get(chaveItem(i));
+        abrirRastreabilidade({
+            subtitulo: escapar(i.descricao || `Produto ${i.codigo}`), valor: atual, quantidade: lerQtd($tr.find(".fp-qtd").val()), unidade: i.unidade, remover: !!atual,
+            aoAplicar: (v) => { if (v) estado.rastros.set(chaveItem(i), v); else estado.rastros.delete(chaveItem(i)); redesenharRastros(); },
+        });
+    });
+    $m.on("click.faturar", "#fp_rastro_todos", () => {
+        const produtos = estado.dados.itens.filter((i) => i.tipo !== "S");
+        const com = produtos.map((i) => estado.rastros.get(chaveItem(i))).find(Boolean);
+        abrirRastreabilidade({
+            subtitulo: `Em todos os ${produtos.length} produtos`, valor: com, remover: !!com,
+            aoAplicar: (v) => {
+                produtos.forEach((i) => { if (v) estado.rastros.set(chaveItem(i), { lote: v.lote, fabricacao: v.fabricacao, validade: v.validade }); else estado.rastros.delete(chaveItem(i)); });
+                redesenharRastros();
+            },
+        });
+    });
     $m.on("click.faturar", "#fp_faturar", () => enviar($m, estado, aoConcluir, false));
     // Conta a pagar do frete: sem a 1054.01, qualquer clique no quadro mostra "Acesso Negado"
     $m.on("click.faturar", "[data-sem-permissao-frete]", (ev) => {
@@ -387,7 +420,8 @@ function montarCorpo($m, estado) {
         const q = lerQtd($(this).find(".fp-qtd").val());
         const rotulo = estado.varios ? `Pedido ${i.pedido}, item ${i.sequencia}` : `Item ${i.sequencia}`;
         if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `${rotulo}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
-        itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q });
+        const rastro = d.rastreabilidade && i.tipo !== "S" && q > 0 ? estado.rastros.get(chaveItem(i)) : null;
+        itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q, ...(rastro ? { rastreabilidade: rastro } : {}) });
     });
     const $forma = $m.find("#fp_forma");
     if (estado.varios && $forma.length) {
