@@ -14,6 +14,23 @@ $registros = fn($n) => number_format($n, 0, ',', '.') . ($n == 1 ? ' registro' :
 $niveis = count($r->grupos);
 $classe = fn($tipo) => $numerico($tipo) ? ' class="direita num"' : '';
 
+// O gráfico sai sempre em barras no PDF (o Dompdf não desenha linha nem pizza), com os mesmos valores da tela
+if (!empty($r->grafico) && $r->grafico->pontos):
+    $g = $r->grafico;
+    $maior = max(array_map(fn($p) => abs($p->valor), $g->pontos)) ?: 1; ?>
+    <p class="grafico-titulo"><?= esc($g->rotulo) ?> por <?= esc(mb_strtolower($g->grupo)) ?></p>
+    <table class="grafico"><tbody>
+        <?php foreach ($g->pontos as $p): ?>
+            <tr>
+                <td class="nome"><?= esc(mb_strimwidth($p->texto, 0, 45, '…')) ?></td>
+                <td><div class="barra<?= !empty($p->outros) ? ' outros' : ($p->valor < 0 ? ' negativa' : '') ?>" style="width: <?= number_format(max(abs($p->valor) / $maior * 100, 0.3), 2, '.', '') ?>%"></div></td>
+                <td class="valor"><?= esc($formatar($p->valor, $g->tipo_valor, true)) ?></td>
+            </tr>
+        <?php endforeach ?>
+    </tbody></table>
+    <?php if ($g->nota): ?><p class="grafico-nota"><?= esc($g->nota) ?>.</p><?php endif;
+endif;
+
 if ($r->detalhe):
     $largura = count($r->colunas);
     $cabecalho = '<table class="lista"><thead><tr>' . implode('', array_map(fn($c) => '<th' . ($numerico($c->tipo) ? ' class="direita"' : '') . '>' . esc($c->rotulo) . '</th>', $r->colunas)) . '</tr></thead><tbody>';

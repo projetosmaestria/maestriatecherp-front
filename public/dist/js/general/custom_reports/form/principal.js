@@ -4,9 +4,10 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { API, ROTA, caminho } from "../utils/acoes.js";
-import { htmlResultado } from "../utils/resultado.js";
+import { mostrarResultado } from "../utils/resultado.js";
 import { desenharPeriodo, lerPeriodo, periodoIncompleto } from "../utils/periodo.js";
 import { criarListas } from "./listas.js";
+import { carregarModelos } from "./modelos.js";
 
 /*
  * Montagem de um relatório (novo, cópia ou alteração): assunto, período, colunas, grupos, totais e filtros, com a prévia
@@ -14,7 +15,7 @@ import { criarListas } from "./listas.js";
  */
 
 const ESPERA_PREVIA = 700;
-const DEF_VAZIA = () => ({ fonte: "", periodo: null, filtro: null, colunas: [], grupos: [], totais: [], ordem: [], detalhe: "N", opcoes: {} });
+const DEF_VAZIA = () => ({ fonte: "", periodo: null, filtro: null, colunas: [], grupos: [], totais: [], ordem: [], detalhe: "N", opcoes: {}, grafico: null });
 
 const estado = { cat: null, def: DEF_VAZIA() };
 let assuntos = [];
@@ -57,7 +58,7 @@ async function gerarPrevia() {
     const r = await api_requisicao("POST", `${API}/executar`, { modo: "previa", definicao: montagem() }, { silencioso: true });
     if (meu !== pedido) return; // já há uma mudança mais nova
     $("#previa_estado").text("");
-    if (r.ok) { $("#previa_relatorio").html(htmlResultado(r.dados, { previa: true })); return; }
+    if (r.ok) { mostrarResultado($("#previa_relatorio"), r.dados, { previa: true }); return; }
     // 403 e 422 já vêm escritos para o usuário, com HTML montado pela API
     $("#previa_relatorio").html(`<div class="alert alert-warning mb-0">${[403, 422, 503].includes(r.status) && r.mensagem ? r.mensagem : "Não foi possível gerar a prévia agora. Tente de novo em instantes."}</div>`);
 }
@@ -112,6 +113,7 @@ async function abrirAssunto(fonte, def = null) {
     filtro = criarFiltroAvancado({ painel: "#filtro_relatorio", embutido: true, nomePlural: "os registros", carregar: async () => ({ campos: r.dados.filtros }), aoMudar: mudou });
     await filtro.usar(estado.def.filtro);
     $("#montagem").removeClass("d-none");
+    mostrarModelos(false);
     pronto = true;
     agendarPrevia();
     return true;
@@ -133,6 +135,29 @@ async function trocarAssunto() {
         if (!d.isConfirmed) { voltar(); return; }
     }
     if (await abrirAssunto(novo)) alterado = true; else voltar();
+}
+
+/* ---------------- modelos prontos */
+
+let temModelos = false;
+/** Os modelos ocupam o lugar da prévia enquanto não há assunto, ou quando o usuário os abre de novo. */
+function mostrarModelos(mostrar) {
+    if (!temModelos) return;
+    $("#card_modelos").toggleClass("d-none", !mostrar);
+    $("#card_previa").toggleClass("d-none", mostrar);
+}
+
+async function usarModelo(m) {
+    if (alterado && estado.def.fonte) {
+        const d = await Swal.fire({ icon: "question", title: "Usar este modelo?", text: "A montagem atual será substituída.", showCancelButton: true, confirmButtonText: "Usar modelo", cancelButtonText: "Voltar", confirmButtonColor: "#375265" });
+        if (!d.isConfirmed) return;
+    }
+    if (!(await abrirAssunto(m.fonte, m.definicao))) return;
+    $("#nome").val(m.nome).removeClass("is-invalid");
+    $("#descricao").val(m.descricao);
+    alterado = true;
+    window.scrollTo({ top: 0 });
+    $("#nome").trigger("focus");
 }
 
 /* ---------------- salvar */
@@ -219,6 +244,11 @@ export function iniciarFormulario(modo) {
             e.preventDefault();
             return "";
         });
+        if (modo === "create") {
+            temModelos = !!(await carregarModelos(API, usarModelo));
+            $("#btn_modelos").toggleClass("d-none", !temModelos).on("click", () => mostrarModelos(true));
+            if (!salvo && !estado.def.fonte) mostrarModelos(true);
+        }
         if (!salvo) $("#nome").trigger("focus");
     });
 }
