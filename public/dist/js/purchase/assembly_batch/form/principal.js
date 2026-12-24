@@ -99,10 +99,12 @@ function linhaHtml(it, n) {
     return `
         <div class="item-lote" data-uid="${it.uid}">
             <div class="d-flex flex-wrap align-items-center justify-content-between mb-1" style="gap:.5rem">
-                <strong>Produto ${n + 1}${it.item ? ` <small class="text-muted">(item ${escapar(it.item)})</small>` : ""}${it.travado ? ` <span class="badge badge-warning">produzido ${qtd(it.produzido)}</span>` : ""}</strong>
+                <strong>Produto ${n + 1}${it.item ? ` <small class="text-muted">(item ${escapar(it.item)})</small>` : ""}${it.criar_montagem ? ' <span class="badge badge-info">Criar Montagem</span>' : ""}${it.travado && !(it.criar_montagem && !(Number(it.produzido) > 0)) ? ` <span class="badge badge-warning">produzido ${qtd(it.produzido)}</span>` : ""}</strong>
                 ${it.travado ? "" : '<button type="button" class="btn btn-sm btn-light border item-remover" title="Remover este produto"><i class="fas fa-trash-alt text-danger mr-1"></i>Remover</button>'}
             </div>
-            ${it.travado ? '<div class="ajuda mb-2">Este item já tem produção, componente montado ou lote/série separado: só a observação pode mudar.</div>' : ""}
+            ${!it.travado ? "" : it.criar_montagem && !it.produzindo
+                ? '<div class="ajuda mb-2">Item de Criar Montagem: os componentes são os itens do pedido, e só a observação pode mudar. Para mudar o resto, exclua o lote e crie a montagem de novo.</div>'
+                : '<div class="ajuda mb-2">Este item já tem produção, componente montado ou lote/série separado: só a observação pode mudar.</div>'}
             <div class="row">
                 <div class="col-12 col-lg-6">
                     <div class="form-group">
@@ -270,13 +272,13 @@ async function iniciarEdicao() {
         }
         if (d.origem && !$("#setor").find(`option[value="${d.origem}"]`).length) $("#setor").append(new Option(`${d.origem} - ${d.setor_nome || ""} (inativo)`, d.origem));
         $("#setor").val(d.origem || "");
-        if (d.produtos.some((p) => p.travado)) $("#setor").prop("disabled", true).after('<div class="ajuda">O setor não muda: o lote já tem produção.</div>');
+        if (d.produtos.some((p) => p.produzindo)) $("#setor").prop("disabled", true).after('<div class="ajuda">O setor não muda: o lote já tem produção.</div>');
         $("#data_abertura").val(d.data_abertura || dia);
         $("#hora_abertura").val(d.hora_abertura || hora);
         await dadosProdutos(d.produtos.map((p) => p.produto), d.produtos.filter((p) => p.pedido && p.sequencia).map((p) => `${p.pedido}:${p.sequencia}`));
         itens = d.produtos.map((p) => itemVazio({
             item: p.item, produto: { codigo: p.produto, descricao: p.descricao, unidade: p.unidade, ativo: p.ativo, controla_lote: p.controla_lote, fracionavel: p.fracionavel },
-            quantidade: String(p.quantidade).replace(".", ","), pedido: p.pedido ? String(p.pedido) : "", sequencia: Number(p.sequencia) || 0, observacao: p.observacao, travado: p.travado, produzido: p.produzido,
+            quantidade: String(p.quantidade).replace(".", ","), pedido: p.pedido ? String(p.pedido) : "", sequencia: Number(p.sequencia) || 0, observacao: p.observacao, travado: p.travado, criar_montagem: p.criar_montagem, produzindo: p.produzindo, produzido: p.produzido,
             composicao: p.composicao.map((c) => ({ ...c, quantidade: c.quantidade })),
         }));
         responsaveis = d.responsaveis.slice();
@@ -480,7 +482,7 @@ async function iniciarVisualizacao() {
         <div class="mb-3">
             <div class="d-flex flex-wrap justify-content-between" style="gap:.5rem">
                 <div><b>${escapar(p.item)}. <a ${linkPermitido(`${base()}/general/products/view/${p.produto}`, "produto")}>${escapar(p.produto)} - ${escapar(p.descricao)}</a></b>${p.ativo === "N" ? ' <span class="badge badge-light border">inativo</span>' : ""}
-                    <div class="grid-subtitulo">${[p.pedido ? `Pedido ${escapar(p.pedido)}` : "", p.observacao ? escapar(p.observacao) : ""].filter(Boolean).join(" · ")}</div></div>
+                    <div class="grid-subtitulo">${[p.criar_montagem ? '<span class="badge badge-info">Criar Montagem</span>' : "", p.pedido ? `Pedido ${escapar(p.pedido)}` : "", p.observacao ? escapar(p.observacao) : ""].filter(Boolean).join(" · ")}</div></div>
                 <div class="text-right"><b>${qtd(p.quantidade)} ${escapar(p.unidade)}</b><div class="grid-subtitulo">produzido ${qtd(p.produzido)}</div></div>
             </div>
             ${p.composicao.length ? `<div class="table-responsive"><table class="table table-sm mb-0 mt-1"><thead><tr><th>Componente</th><th class="text-right">Quantidade</th><th class="text-right">Separado</th><th class="text-right">Montado</th>${d.ver_custo ? '<th class="text-right">Custo</th>' : ""}</tr></thead><tbody>
