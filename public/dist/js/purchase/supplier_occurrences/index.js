@@ -1,14 +1,18 @@
-import { criarListagem, urlOcorrencia } from "./utils/listagem.js";
+import { criarListagem, urlOcorrencia, nomeFornecedor } from "./utils/listagem.js";
+import { carregarResumo, desenharResumo } from "./utils/detalhe.js";
+import { ligarAcoesOcorrencia } from "./utils/acoes.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 
 /*
  * Compras > Ocorrências de fornecedor (API /fornecedor_ocorrencia, contrato em api/docs/avaliacao_fornecedores.md).
  * Filtros na tela (busca, situação, tipo e período), filtro avançado, colunas escolhidas, seleção múltipla com
- * "Remover" (tudo ou nada: com alguma encerrada a API responde 409 e nada é excluído) e exportação.
+ * "Remover" (tudo ou nada: com alguma encerrada a API responde 409 e nada é excluído), prévia da
+ * ocorrência no painel lateral, menu "Mais ações" e exportação.
  */
 
 const TELA = "fornecedor_ocorrencia";
@@ -130,11 +134,24 @@ $(async function () {
         $("#filtro_texto").trigger("focus");
     });
 
-    // Clique na linha abre a ocorrência; caixa de seleção e botões mantêm o próprio comportamento
-    $("#datatable-list-ocorrencias").on("click", "tbody tr", function (e) {
-        if ($(e.target).closest("td:first-child, a, button, input, .dtr-control, .dropdown-menu").length) return;
-        const dados = tabela.row(this).data();
-        if (dados) location.href = urlOcorrencia(dados[0]);
+    // Prévia: o clique na linha abre o painel lateral; duplo clique ou Enter abre a ocorrência
+    const painel = criarPainelDetalhe({ chave: TELA, carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel, container: "#datatable-list-ocorrencias", grid: "#datatable-ocorrencias-lista", tabela: () => tabela,
+        abrir: (id) => { location.href = urlOcorrencia(id); },
+    });
+    ligarAcoesOcorrencia({
+        aoMudar: (id) => {
+            tabela.ajax.reload(null, false);
+            if (painel.atual() === String(id)) painel.abrir(id);
+        },
+        // "Ocorrências do fornecedor" filtra a própria tela, com todas as situações, tipos e datas
+        aoFiltrar: async (r) => {
+            filtrosPadrao();
+            await filtroAvancado.restaurar({ aplicado: { op: "E", itens: [{ campo: "fornecedor_codigo", operador: "igual", valor: Number(r.fornecedor) }] }, carregado: null });
+            recarregar();
+            toastr["info"](`Mostrando todas as ocorrências de ${$("<span>").text(nomeFornecedor(r)).html()}.`);
+        },
     });
 
     // Remover selecionadas: tudo ou nada (409 com as encerradas, que precisam ser reabertas antes)
@@ -152,6 +169,7 @@ $(async function () {
         const resultado = await api_requisicao("DELETE", "/fornecedor_ocorrencia/" + ids.join(","));
         if (!resultado.ok) return avisarErroApi(resultado, "Nenhuma ocorrência foi removida");
         toastr["success"](resultado.mensagem || "Ocorrências removidas.", "Sucesso");
+        if (painel.aberto() && ids.map(String).includes(painel.atual())) painel.fechar();
         tabela.column(0).checkboxes.deselectAll();
         tabela.ajax.reload(null, false);
     });
