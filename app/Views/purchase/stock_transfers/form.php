@@ -5,7 +5,7 @@
 $leitura = $method == 'view';
 $avisos = [
     'alterar' => '053.03', 'copiar' => '053.02', 'imprimir' => '053.04', 'cancelar' => '053.05', 'estornar' => '053.05',
-    'produto' => '009.01', 'movimentacao' => '051.01',
+    'produto' => '009.01', 'movimentacao' => '051.01', 'relatorio-op' => '052.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisos), $avisos)));
 $atributosAvisos .= ' ' . bloqueio_permissao(['053.06', '053.11'], 'data-aviso-efetuar');
