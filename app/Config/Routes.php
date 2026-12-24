@@ -551,6 +551,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('expeditions/edit/(:num)', 'Expeditions::edit/$1');
         $routes->get('expeditions/view/(:num)', 'Expeditions::view/$1');
         $routes->get('expeditions/imprimir/(:num)', 'Expeditions::imprimir/$1');
+        $routes->get('expeditions/canhotos/(:num)', 'Expeditions::canhotos/$1');
         $routes->get('expeditions/roteirizacao/(:num)', 'Expeditions::roteirizacao/$1');
         $routes->get('expeditions/relatorio/(:alpha)', 'Expeditions::relatorio/$1');
         $routes->get('expeditions/exportar/(:alpha)', 'Expeditions::exportar/$1');
