@@ -394,6 +394,15 @@ if (!function_exists('permissoes_grupos')) {
                 '05' => ['exportar e emitir o relatório de conferência de lotes e lançamentos contábeis', 'Relatório'],
                 '06' => ['alterar ou recalcular lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
             ]],
+            // Contábil e Escrita > Exportação > Cordilheira (permissão criada pelo SAX Web; no desktop a tela segue a 164)
+            '1070' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 1070 - Exportação contábil (Cordilheira)', 'objeto' => 'a exportação para o Cordilheira', 'funcoes' => [
+                '01' => ['consultar a exportação para o Cordilheira', 'Consultar'],
+                '02' => ['gerar arquivos para o Cordilheira', 'Gerar'],
+                '03' => ['excluir lotes da exportação para o Cordilheira', 'Excluir'],
+                '04' => ['encerrar lotes da exportação para o Cordilheira', 'Encerrar'],
+                '05' => ['reabrir lotes da exportação para o Cordilheira', 'Reabrir'],
+                '06' => ['emitir relatórios da exportação para o Cordilheira', 'Relatórios'],
+            ]],
             // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
             // encerra e também gera as diferenças do bloco K280
             '096' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; 096 - Inventários', 'objeto' => 'inventários', 'funcoes' => [
