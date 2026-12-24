@@ -327,6 +327,7 @@ const ROTAS = [
     semSelecao: 'relatório calculado (notas de cada produto desde o último inventário), sem registro gravado nem ação em lote',
     semColunas: 'relatório com as colunas fixas do desktop (produto, inventário, entradas, saídas, saldo e notas)',
     semFiltroAvancado: 'relatório calculado na hora, sem catálogo de campos: os filtros são os do desktop (empresa, data, produto ou tipos, unidade e saldo)' },
+  { rota: 'accounting/detailed_billing', modulo: 4, nome: 'Faturamento detalhado' },
   { rota: 'accounting/icms_assessment', modulo: 4, nome: 'Apuração do ICMS',
     semSelecao: 'relatório calculado (valores por CFOP no mês), sem registro gravado nem ação em lote; o clique na linha abre as notas do CFOP',
     semColunas: 'relatório com as colunas fixas do livro de apuração do ICMS (CFOP, natureza, valor contábil, base, imposto, isentas e outras)',

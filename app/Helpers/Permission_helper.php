@@ -418,6 +418,8 @@ if (!function_exists('permissoes_grupos')) {
             ]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (no desktop: Escrita Fiscal > Relatórios > 313)
             '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
+            // Contábil e Escrita > Escrita fiscal > Apurações > Faturamento detalhado (código do desktop, que não o conferia)
+            '021' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 021 - Relatório Detalhado de Faturamentos', 'objeto' => 'o faturamento detalhado', 'funcoes' => ['01' => ['emitir o faturamento detalhado', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do SAX Web, ao lado da 313)
             '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do SAX Web, ao lado da 1050)
