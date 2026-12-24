@@ -527,6 +527,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/frotas', 'Sales_management::frotas');
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
+        $routes->get('sales_management/modelos/exportar/(:alpha)', 'Sales_management::exportar_modelos/$1');
         $routes->get('sales_management/email', 'Sales_management::email');
         // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop)
         $routes->get('sales_management/dashboard', 'Sales_management::dashboard');

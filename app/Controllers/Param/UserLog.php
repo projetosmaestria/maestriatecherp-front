@@ -85,6 +85,7 @@ class UserLog extends BaseController
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],
         'cotacao_sucata' => ['nome' => 'Cotações de sucata', 'tela' => 'financial/scrap_quotes/view/'],
         'ct_cartao_bandeira' => ['nome' => 'Bandeiras de cartão', 'tela' => 'financial/card_brands/view/'],
+        'configuracao_modelo_email' => ['nome' => 'Modelos de e-mail', 'tela' => 'general/sales_management/modelos?abrir='],
         'configuracao_carta_cobranca' => ['nome' => 'Modelos de carta de cobrança', 'tela' => 'financial/collection_letters/view/'],
         'ct_cartao_rede' => ['nome' => 'Redes de cartão', 'tela' => 'financial/card_brands?redes='],
         'alcada_nivel' => ['nome' => 'Alçadas: níveis', 'tela' => 'financial/approval_levels?aba=niveis&abrir='],

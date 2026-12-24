@@ -1244,6 +1244,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar a data da última compra', 'Consultar Data da Última Compra'],
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
+                    '03' => ['enviar e-mail personalizado', 'Enviar Email Personalizado'],
                 ],
             ],
             '479' => [
@@ -1275,6 +1276,11 @@ if (!function_exists('permissoes_grupos')) {
                     '09' => ['ver os contatos efetuados dos clientes de outros vendedores', 'Visualizar Outros Vendedores'],
                     '10' => ['registrar contatos e retornos dos clientes de outros vendedores', 'Alterar Outros Vendedores'],
                 ],
+            ],
+            // Vendas > Gestão de Vendas > Configuração de Email (TFRM_ConsultaConfiguracaoModelosEmail)
+            '484' => [
+                'caminho' => 'Gestão Vendas &gt; 484 - Configuração Modelo Email',
+                'objeto' => 'modelos de e-mail',
             ],
             // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor
             '483' => [
