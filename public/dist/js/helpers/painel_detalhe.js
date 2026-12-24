@@ -137,6 +137,23 @@ export function ligarPreviaGrid({ painel, container, grid, tabela, abrir, chaveL
         return tabela().row(el).data();
     };
 
+    // O primeiro clique abre a prévia e a grid muda de lugar: o segundo clique do duplo clique pode cair em outra linha,
+    // fora da grid ou na própria prévia. Vale a linha do primeiro
+    let clicada = null;
+    const clicar = (codigo) => {
+        clicada = codigo;
+        mostrar(codigo);
+        painel.elemento[0].focus({ preventScroll: true });
+    };
+    const segundoClique = (e) => {
+        if (clicada === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "dblclick") { const codigo = clicada; clicada = null; abrir(codigo); }
+    };
+    document.addEventListener("click", (e) => { if (e.detail === 2) segundoClique(e); else clicada = null; }, true);
+    document.addEventListener("dblclick", segundoClique, true);
+
     // No celular o "+" do responsivo fica na primeira coluna visível, que em várias telas é a do nome: só o ícone
     // mostra as colunas escondidas; tocar no resto da célula abre a prévia (sem deixar o responsivo expandir a linha)
     $(container)[0]?.addEventListener("click", (e) => {
@@ -145,19 +162,13 @@ export function ligarPreviaGrid({ painel, container, grid, tabela, abrir, chaveL
         const dados = linhaDoEvento(e, td.parentNode);
         if (!dados || !temChave(chaveDe(dados))) return;
         e.stopPropagation();
-        mostrar(chaveDe(dados));
-        painel.elemento[0].focus({ preventScroll: true });
+        clicar(chaveDe(dados));
     }, true);
 
     $(container).on("click", `${grid} tbody tr`, function (e) {
         const dados = linhaDoEvento(e, this);
         if (!dados || !temChave(chaveDe(dados))) return;
-        mostrar(chaveDe(dados));
-        painel.elemento[0].focus({ preventScroll: true });
-    });
-    $(container).on("dblclick", `${grid} tbody tr`, function (e) {
-        const dados = linhaDoEvento(e, this);
-        if (dados && temChave(chaveDe(dados))) abrir(chaveDe(dados));
+        clicar(chaveDe(dados));
     });
 
     let irPara = null;
