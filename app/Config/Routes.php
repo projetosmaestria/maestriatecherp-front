@@ -1935,6 +1935,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
         $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Contábil e Escrita > Escrita fiscal > Apurações > Faturamento detalhado (021; desktop CONTABIL/RelFaturDetalhados.pas)
+        $routes->get('detailed_billing', 'Detailed_billing::index');
+        $routes->get('detailed_billing/exportar/(:alpha)', 'Detailed_billing::exportar/$1');
         // Créditos de CBS/IBS (1052)
         $routes->get('ibs_cbs_credits', 'Ibs_cbs_credits::index');
         $routes->get('ibs_cbs_credits/configuracao', 'Ibs_cbs_credits::configuracao');
