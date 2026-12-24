@@ -1378,8 +1378,11 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['alterar os tributos do faturamento (digitar CST e alíquotas)', 'Alterar tributos do Faturamento'],
                     '22' => ['ver o total de registros', 'Totalizar Registros'],
                     '23' => ['ver a soma dos valores', 'Totalizar Valores'],
+                    '34' => ['gerar a guia GNRE do faturamento', 'Gerar GNRE'],
                     '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
+                    // No catálogo a função se chama "Cancelar NFCom", mas é a que o desktop confere em "Alterar dados" da GNRE
+                    '40' => ['alterar os dados da guia GNRE', 'Cancelar NFCom'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
                 ],
