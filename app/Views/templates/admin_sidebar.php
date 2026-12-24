@@ -693,6 +693,7 @@
 						['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', 'Accounting\Ledger'],
 						['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', 'Accounting\Journal'],
 						['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', 'Accounting\Trial_balance'],
+						['Balanço patrimonial', 'fa-landmark', 'accounting/balance_sheet', '167.04', 'Accounting\Balance_sheet'],
 						['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', 'Accounting\Trial_balance_summary'],
 						['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', 'Accounting\Trial_balance_blocks'],
 					]],
