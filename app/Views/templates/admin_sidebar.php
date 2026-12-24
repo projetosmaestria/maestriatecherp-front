@@ -744,7 +744,7 @@
 						['ISS Fácil', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ISS Fácil'],
 						['Gerar Sintegra', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Gerar Sintegra'],
 						['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export', null, 'Contábil e Escrita > Exportação > NF-S 21/22 (Comunicação e Telecomunicação)'],
-						['Cordilheira', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Cordilheira'],
+						['Cordilheira', 'fa-file-export', 'accounting/cordilheira', '1070.01', 'Accounting\Cordilheira'],
 						['Notas de produtor rural', 'fa-tractor', null, 'Contábil e Escrita > Exportação > Notas de produtor rural'],
 						['Declaração simples', 'fa-file-alt', null, 'Contábil e Escrita > Documentos > Declaração simples'],
 					]],
