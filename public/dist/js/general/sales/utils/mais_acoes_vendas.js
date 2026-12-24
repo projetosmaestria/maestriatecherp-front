@@ -8,7 +8,7 @@ import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
-import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
+import { abrirLinkOnline, podeTerLink, podeCobrarPorLink, enviarEmailVenda } from "./link_online_venda.js";
 import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
 import { abrirCotacaoVolumes } from "./cotacao_volumes.js";
 import { informarEntrega, reabrirPedido, lotesSeries, gerarLoteMontagem } from "./entrega_venda.js";
@@ -131,13 +131,15 @@ function grupos(r, tela) {
             ["relatorio-sem-valores", "fa-eye-slash", "Relatório sem valores (PDF)", { permissao: "imprimir" }],
             ["relatorio-80-colunas", "fa-receipt", "Bobina 80 colunas (PDF)", { permissao: "imprimir" }],
             ["relatorio-ambiente", "fa-couch", "Por ambiente / contato (PDF)", { permissao: "imprimir" }],
+            // "Relatório Ordem Serviço" do desktop: a lista das ordens do período, com agrupamento e totais (017.08)
+            ...(tela === "os" ? [["relatorio-os", "fa-list-alt", "Relatório de ordens de serviço…"]] : []),
         ]],
         ["Enviar ao cliente", [
             ["email","fa-envelope", "Enviar por e-mail"],
             // Orçamento online para o cliente (orcamento/<código>, sem login): orçamento e pedido, não OS/contrato
             ...(tela !== "os" && podeTerLink(r) ? [["link-online", "fa-link", tela === "pedidos" ? "Link do pedido (ver online)" : "Link do orçamento (ver online)"]] : []),
-            // Link de pagamento (ORC.pas, XKEY Pagamentos / PIX Sicredi): orçamento e pedido
-            ...(linkLigado && tela !== "os" && podeTerLink(r) ? [["link-pagamento", "fa-hand-holding-usd", "Link de pagamento"]] : []),
+            // Link de pagamento (ORC.pas, XKEY Pagamentos / PIX Sicredi): orçamento, OS e pedido
+            ...(linkLigado && podeCobrarPorLink(r) ? [["link-pagamento", "fa-hand-holding-usd", "Link de pagamento"]] : []),
             ["whatsapp", "fab fa-whatsapp", "Enviar por WhatsApp"],
             // Assinatura eletrônica (ORCAMENTOS.pas popAssinaturaEletronica): orçamento e pedido, só com a XKEY Assinatura
             // ou a D4Sign ligada em alguma empresa liberada (017.86; a API confere a empresa do registro)
@@ -524,9 +526,10 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "relatorio-sem-valores": imprimirRelatorio(codigo, { modelo: "completo", valores: false }); break;
             case "relatorio-80-colunas": imprimirRelatorio(codigo, { modelo: "simplificado" }); break;
             case "relatorio-ambiente": relatorioAmbiente(codigo); break;
+            case "relatorio-os": location.href = `${base()}/general/work_orders/relatorio`; break;
             case "email": email(codigo, r); break;
             case "link-online": abrirLinkOnline(codigo, tela, aoConcluir); break;
-            case "link-pagamento": abrirGerarLink({ origem: "ORCAMENTO", codigo, subtitulo: `${nomeDo(tela, r) === "pedido" ? "Pedido" : "Orçamento"} ${escapar(codigo)}`, aoAlterar: aoConcluir }); break;
+            case "link-pagamento": abrirGerarLink({ origem: "ORCAMENTO", codigo, subtitulo: `${String(r && r.tipo) === "3" ? "OS" : tela === "pedidos" ? "Pedido" : "Orçamento"} ${escapar(codigo)}`, aoAlterar: aoConcluir }); break;
             case "whatsapp": whatsapp(codigo, tela); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo] }); break;
             case "etiquetas-despacho": abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [codigo], titulo: "Etiquetas de despacho", chaveSistema: "DESPACHO_ITEM_100X50" }); break;

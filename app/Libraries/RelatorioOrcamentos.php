@@ -27,7 +27,9 @@ class RelatorioOrcamentos
         'os' => [
             'titulo' => 'Relatório de ordens de serviço', 'rota' => 'general/work_orders', 'plural' => 'ordens de serviço', 'singular' => 'ordem de serviço',
             'relatorio' => '017.08', 'outros' => '017.47', 'margem' => '017.42', 'arquivo' => 'relatorio-ordens-servico',
-            'situacoes' => ['EA' => 'Em aberto', 'RE' => 'Reprovadas', 'CA' => 'Canceladas', 'todas' => 'Todas'], 'padrao' => 'EA',
+            // Como o relatório do desktop, entram também as OS que já viraram pedido (com as permissões de Pedidos)
+            'situacoes' => ['todas' => 'Todas', 'EA' => 'Em aberto', 'AI,AP' => 'Aprovadas', 'FP' => 'Faturadas parcialmente', 'FI' => 'Faturadas', 'BM' => 'Baixadas', 'RE' => 'Reprovadas', 'CA' => 'Canceladas'], 'padrao' => 'todas',
+            'pedido' => ['consultar' => '019.04', 'outros' => '019.26', 'margem' => '019.23'],
         ],
         'pedidos' => [
             'titulo' => 'Relatório de pedidos de venda', 'rota' => 'general/sales', 'plural' => 'pedidos', 'singular' => 'pedido',
@@ -36,6 +38,24 @@ class RelatorioOrcamentos
             'padrao' => 'AI,AP,FP',
         ],
     ];
+
+    public const ROTULOS_AGRUPAR = [
+        'cliente' => 'Cliente', 'status' => 'Status', 'empresa' => 'Empresa', 'vendedor' => 'Vendedor', 'tipo_pedido' => 'Tipo de pedido',
+        'estado' => 'Estado', 'tipo_os' => 'Tipo de OS',
+    ];
+
+    /**
+     * Permissão que falta para ver algo ('outros' ou 'margem') no relatório; '' quando tem todas. Na OS, quem consulta as que
+     * viraram pedido precisa também da permissão de Pedidos (a mesma regra da API).
+     */
+    public static function permissaoQueFalta(array $t, string $qual): string
+    {
+        if (!has_permission($t[$qual])) {
+            return $t[$qual];
+        }
+        $pedido = $t['pedido'] ?? null;
+        return $pedido && has_permission($pedido['consultar']) && !has_permission($pedido[$qual]) ? $pedido[$qual] : '';
+    }
 
     // Parâmetros aceitos (repassados à API depois de limpos): os da listagem e os do relatório
     private const PARAMETROS = [
@@ -276,7 +296,9 @@ class RelatorioOrcamentos
     {
         $o = $dados->opcoes;
         $margem = !empty($dados->margem);
-        $rotuloGrupo = ['cliente' => 'Cliente', 'status' => 'Status', 'empresa' => 'Empresa', 'vendedor' => 'Vendedor', 'tipo_pedido' => 'Tipo de pedido'][$o->agrupar] ?? '';
+        $rotuloGrupo = self::ROTULOS_AGRUPAR[$o->agrupar] ?? '';
+        // Ordens de serviço: técnico e tipo de OS (a API só os devolve nessa tela)
+        $os = isset($dados->data[0]) && property_exists($dados->data[0], 'tecnico_nome');
 
         if ($o->tipo === 'sintetico') {
             $linhas = [array_merge([$rotuloGrupo, 'Registros', 'Total dos produtos', 'Total dos serviços', 'Descontos', 'Total geral'], $margem ? ['Custo', 'Margem', 'Margem (%)'] : [])];
@@ -290,6 +312,9 @@ class RelatorioOrcamentos
         $comItens = !empty($o->exibir_produtos) || !empty($o->exibir_servicos);
         $cab = ['Número', 'Tipo', 'Data', self::rotuloData($o->data_exibir), 'Empresa', 'Cliente', 'CPF/CNPJ', 'Cidade/UF', 'Vendedor', 'Situação', 'Status', 'Tipo de pedido',
             'Total dos produtos', 'Total dos serviços', 'Descontos', 'Total geral'];
+        if ($os) {
+            array_splice($cab, 9, 0, ['Técnico', 'Tipo de OS']);
+        }
         if ($margem) {
             array_push($cab, 'Custo', 'Margem', 'Margem (%)');
         }
@@ -313,6 +338,9 @@ class RelatorioOrcamentos
                 self::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao, (string) ($r->status_nome ?? ''), (string) ($r->tipo_pedido_nome ?? ''),
                 (float) $r->total_produtos, (float) $r->total_servicos, round((float) $r->desc_prod + (float) $r->desc_serv, 2), (float) $r->total_geral,
             ];
+            if ($os) {
+                array_splice($base, 9, 0, [(string) ($r->tecnico_nome ?? ''), (string) ($r->tipo_os_nome ?? '')]);
+            }
             if ($margem) {
                 array_push($base, (float) $r->custo, (float) $r->margem, (float) $r->margem_perc);
             }
@@ -351,6 +379,8 @@ class RelatorioOrcamentos
             case 'empresa': return $r->filial ? trim($r->filial . ' - ' . ($r->empresa ?? '')) : '(sem empresa)';
             case 'vendedor': return (string) ($r->vendedor_nome ?: '(sem vendedor)');
             case 'tipo_pedido': return (string) ($r->tipo_pedido_nome ?: '(sem tipo de pedido)');
+            case 'estado': return (string) (($r->cliente_uf ?? '') ?: '(sem estado)');
+            case 'tipo_os': return (string) (($r->tipo_os_nome ?? '') ?: '(sem tipo de OS)');
             default: return '';
         }
     }

@@ -541,7 +541,7 @@ export function iniciarListagemVendas() {
             const params = new URLSearchParams(Object.fromEntries(Object.entries({
                 ...filtros, avancado_texto: filtros.avancado ? filtroAvancado.descricao() : "", codigos: ids.join(","),
             }).filter(([, v]) => v)));
-            location.href = `${base()}/general/quotes/relatorio?${params}`;
+            location.href = `${base()}/${c.rota}/relatorio?${params}`;
         });
 
         $("#filtro_texto").trigger("focus");

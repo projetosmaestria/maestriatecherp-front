@@ -663,6 +663,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales/exportar/itens/(:alpha)', 'Sales::exportarItens/$1');
         $routes->get('quotes/exportar/itens/(:alpha)', 'Quotes::exportarItens/$1');
         $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
+        $routes->get('work_orders/relatorio', 'Work_orders::relatorio');
+        $routes->get('work_orders/relatorio/gerar/(:alpha)', 'Work_orders::relatorioGerar/$1');
+        $routes->post('work_orders/relatorio/agendar', 'Work_orders::relatorioAgendar');
+        $routes->post('work_orders/relatorio/processar/(:num)', 'Work_orders::relatorioProcessar/$1');
         // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
         $routes->post('quotes/link/(:num)', 'Quotes::link/$1');

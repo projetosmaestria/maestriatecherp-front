@@ -52,7 +52,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
                         <h6 class="dropdown-header">Produtos e serviços (uma linha por item)</h6>
                         <a class="dropdown-item btn-exportar-itens" href="#" data-formato="xlsx" <?= bloqueio_permissao($permPlanilha) ?>><i class="fas fa-file-excel text-success mr-2"></i>Dos selecionados ou filtrados (XLSX)</a>
                         <a class="dropdown-item btn-exportar-itens" href="#" data-formato="csv" <?= bloqueio_permissao($permPlanilha) ?>><i class="fas fa-file-csv text-secondary mr-2"></i>Dos selecionados ou filtrados (CSV)</a>
-                        <?php if ($tela === 'orcamentos'): ?>
+                        <?php if (in_array($tela, ['orcamentos', 'os'], true)): ?>
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="#" id="btnRelatorioPersonalizado" <?= bloqueio_permissao($permPdf) ?>><i class="fas fa-print text-primary mr-2"></i>Relatório personalizado…</a>
                         <?php endif ?>
@@ -98,6 +98,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?= bloqueio_permissao('1027.07', 'data-aviso-link-pagamento') ?>
     <?= bloqueio_permissao('1027.06', 'data-aviso-cartao-link') ?>
     <?= bloqueio_permissao('019.37', 'data-aviso-vendedor') ?>
+    <?= bloqueio_permissao($permPdf, 'data-aviso-relatorio-os') ?>
     <?= bloqueio_permissao('017.70', 'data-aviso-atualizar-valores') ?>
     <?= bloqueio_permissao($permPlanilha, 'data-aviso-exportar-itens') ?>
     <?php /* Mais ações do menu da consulta do desktop: permissão da fase (orçamento/OS em aberto ou pedido) */ ?>
