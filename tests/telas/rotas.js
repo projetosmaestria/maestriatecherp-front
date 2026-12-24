@@ -80,6 +80,7 @@ const ROTAS = [
   { rota: 'general/products_bulk', modulo: 1, nome: 'Alteração dinâmica de produtos',
     semBaixarCsv: 'o menu Exportar desta tela exporta a prévia da alteração (de → para), que só existe depois de "Ver prévia"' },
   { rota: 'general/providers', modulo: 1, nome: 'Fornecedores' },
+  { rota: 'general/custom_reports', modulo: 3, nome: 'Meus relatórios' },
   { rota: 'general/quotes', modulo: 1, nome: 'Orçamentos' },
   { rota: 'general/regions', modulo: 1, nome: 'Regiões' },
   { rota: 'general/sale_block_exceptions', modulo: 1, nome: 'Exceções de bloqueio de vendas' },
@@ -261,6 +262,7 @@ const ROTAS = [
   { rota: 'realty/box_history', modulo: 13, nome: 'Histórico de boxes' },
 
   // ---- Módulo 4 · Contábil e Escrita ----
+  { rota: 'accounting/home', modulo: 4, nome: 'Tela inicial do Contábil', telaInicial: 'tela inicial do módulo: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'accounting/accounting_plan', modulo: 4, nome: 'Plano contábil' },
   { rota: 'accounting/referential_plan', modulo: 4, nome: 'Plano contábil Receita Federal' },
   { rota: 'accounting/competences', modulo: 4, nome: 'Competências' },
@@ -408,6 +410,7 @@ const ROTAS = [
   { rota: 'param/api_parameters', modulo: 11, nome: 'Parâmetros da API' },
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
+  { rota: 'param/ibpt', modulo: 11, nome: 'Tabela IBPT' },
   { rota: 'param/print_events', modulo: 11, nome: 'Eventos de impressão de usuário' },
   { rota: 'param/cost_events', modulo: 11, nome: 'Eventos de custos e preços' },
   { rota: 'param/integracoes/pendencias', modulo: 11, nome: 'Pendências de integração' },

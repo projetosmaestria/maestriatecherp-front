@@ -95,6 +95,7 @@
 						['Relatório de CT-e', 'fa-file-invoice', 'general/cte_report', '', 'General\Cte_report'],
 						['Movimentação de saldo/R.M.A.', 'fa-exchange-alt', 'purchase/mpt_adjustments?relatorio=1', '325.01', 'Purchase\Mpt_adjustments', '?relatorio=1'],
 						['Gerenciador de faturamento', 'fa-file-invoice-dollar', 'general/billing_report', '033.05', 'General\Billing_report'],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Relatórios MDF-e', 'fa-truck-loading', 'general/mdfe_report', '033.01', 'General\Mdfe_report'],
 						['Ocorrências da separação', 'fa-barcode', 'sales/separation_occurrences', '1017.01', 'Sales\Separation_occurrences'],
 						['Pedidos por produto', 'fa-boxes', 'sales/orders_by_product', '026.01', 'Sales\Orders_by_product'],
@@ -306,6 +307,7 @@
 					]],
 					['Extratos e relatórios', 'fa-chart-bar', [
 						['Extrato de produtos', 'fa-file-invoice', 'purchase/product_statement', '059.01', 'Purchase\Product_statement'],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Movimentação de produtos', 'fa-exchange-alt', 'purchase/product_movement', '059.01', 'Purchase\Product_movement'],
 						['Movimentação por intervalo', 'fa-calendar-week', 'purchase/interval_movement', '030.01', 'Purchase\Interval_movement'],
 						['Relatório de produtos', 'fa-clipboard-list', 'purchase/products_report', '009.05', 'Purchase\Products_report'],
@@ -429,6 +431,7 @@
 						['Previsto x realizado', 'fa-balance-scale-left', 'financial/planned_actual', '169.02|170.01', 'Financial\Planned_actual'],
 					]],
 					['Relatórios gerenciais', 'fa-chart-bar', [
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Relatório de recebimentos', 'fa-file-invoice-dollar', 'financial/receipts_report', '375.01', 'Financial\Receipts_report'],
 						['Relatório de pagamentos', 'fa-file-invoice', 'financial/payments_report', '386.01', 'Financial\Payments_report'],
 						['Relatório de rateios', 'fa-percentage', 'financial/apportionment_report', implode('|', \App\Controllers\Financial\Apportionment_report::PERMISSOES), 'Financial\Apportionment_report'],
@@ -665,10 +668,17 @@
 
 		<?php elseif (session()->get('modulo') == 4): // CONTÁBIL E ESCRITA
 		?>
+			<!-- Tela Inicial (sem "menu-open", como em Vendas) -->
+			<li class="nav-item">
+				<a href="<?= base_url('accounting/home') ?>" class="nav-link <?= $controller === '\App\Controllers\Accounting\Home' ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-home"></i>
+					<p>Tela Inicial</p>
+				</a>
+			</li>
+
 			<?php
 			// Menu Contábil e Escrita: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
-			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível. A primeira tela permitida
-			// é a que abre ao entrar no módulo (tela_inicial_modulo). Tela que só existe no desktop: sem rota, com o caminho de lá
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível. Tela que só existe no desktop: sem rota, com o caminho de lá
 			// (u_menucontabil); ao migrar, troque o caminho pela rota. Itens ocultos no desktop (Dashboard gerencial, Parâmetros para
 			// integração, Recalcular saldos, EBS, Ledger, Multifiltros, Domínio) ficam de fora.
 			$menu_contabil = [
@@ -1045,6 +1055,7 @@
 						['Parâmetros da API', 'fa-key', 'param/api_parameters', '470.01', 'Param\Api_parameters'],
 						['Grupos de produtos por empresa', 'fa-object-group', 'param/company_groups', '076.01', 'Param\Company_groups'],
 						['Índice dos produtos indexados', 'fa-percentage', 'param/product_index', '066.01', 'Param\Product_index'],
+						['Tabela IBPT', 'fa-percent', 'param/ibpt', '1072.01', 'Param\Ibpt'],
 						['Notificação de tarefas', 'fa-bell', 'param/task_notifications', '412.01', 'Param\Task_notifications'],
 					]],
 					['Usuários e eventos', 'fa-history', [
