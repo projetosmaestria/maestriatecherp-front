@@ -1387,7 +1387,11 @@ if (!function_exists('permissoes_grupos')) {
                     '34' => ['gerar a guia GNRE do faturamento', 'Gerar GNRE'],
                     '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
-                    // No catálogo a função se chama "Cancelar NFCom", mas é a que o desktop confere em "Alterar dados" da GNRE
+                    '37' => ['transmitir a guia GNRE', 'Transmitir GNRE'],
+                    '38' => ['imprimir a guia GNRE', 'Imprimir GNRE'],
+                    // No catálogo as funções 39 e 40 se chamam "Transmitir NFCom" e "Cancelar NFCom", mas são as que o desktop
+                    // confere em "Consultar situação" e "Alterar dados" da GNRE
+                    '39' => ['consultar a situação da guia GNRE', 'Transmitir NFCom'],
                     '40' => ['alterar os dados da guia GNRE', 'Cancelar NFCom'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],

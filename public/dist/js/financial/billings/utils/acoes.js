@@ -54,7 +54,8 @@ export function itensMenu(f) {
         ]],
         ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
         // Guia GNRE (./gnre.js): só na saída, como no desktop
-        ...(entrada ? [] : [["Guia GNRE", [["gnre-gerar", "fa-file-invoice", "Gerar guia GNRE", { indisponivel: f.cancelada === "S" ? "O faturamento está cancelado." : "" }], ["gnre-alterar", "fa-pen-square", "Alterar dados da GNRE"]]]]),
+        ...(entrada ? [] : [["Guia GNRE", [["gnre-gerar", "fa-file-invoice", "Gerar guia GNRE", { indisponivel: f.cancelada === "S" ? "O faturamento está cancelado." : "" }], ["gnre-alterar", "fa-pen-square", "Alterar dados da GNRE"],
+            ["gnre-transmitir", "fa-paper-plane", "Transmitir GNRE"], ["gnre-consultar", "fa-sync-alt", "Consultar situação da GNRE"], ["gnre-imprimir", "fa-print", "Imprimir GNRE"]]]]),
         ["Alterar", [
             ["dados", "fa-edit", "Alterar outros dados"],
             ["vendedores", "fa-user-tie", "Vendedores / compradores"],
@@ -167,7 +168,11 @@ export function ligarAcoesFaturamento() {
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
             case "tributos-espelho": abrirTributos(codigo, true); break;
+            // A mesma janela: cada guia da nota tem os próprios botões
             case "gnre-gerar":
+            case "gnre-transmitir":
+            case "gnre-consultar":
+            case "gnre-imprimir":
             case "gnre-alterar": abrirGnre(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "dados": abrirDados(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "vendedores": abrirVendedores(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
