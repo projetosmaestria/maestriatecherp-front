@@ -13,7 +13,7 @@ const CAMPOS = [
     "tipo_rodado", "tipo_carroceria", "proprietario_rntrc", "reboque_placa", "reboque_uf", "reboque_renavam", "reboque_tipo_carroceria",
     "reboque_capacidade", "reboque_tara", "reboque_tipo_proprietario", "reboque_proprietario_rntrc",
 ];
-const BUSCAS = ["marca_id", "modelo_id", "tipo_veiculo", "cliente_id", "transportadora_id", "device_id", "proprietario_id", "reboque_proprietario_id"];
+const BUSCAS = ["marca_id", "modelo_id", "tipo_veiculo", "cliente_id", "transportadora_id", "proprietario_id", "reboque_proprietario_id"];
 
 function urlBase() {
     return window.base_url || "";
@@ -50,7 +50,6 @@ function preencher(v) {
     if (v.proprietario) definir("proprietario_id", v.proprietario.codigo, textos.fornecedor(v.proprietario));
     if (v.reboque_proprietario) definir("reboque_proprietario_id", v.reboque_proprietario.codigo, textos.fornecedor(v.reboque_proprietario));
     if (v.tipo_veiculo_dados) definir("tipo_veiculo", v.tipo_veiculo_dados.codigo, textos.simples(v.tipo_veiculo_dados));
-    if (v.dispositivo) definir("device_id", v.dispositivo.codigo, textos.simples(v.dispositivo));
     $("#modelo_id_texto").attr("placeholder", "Selecione o modelo");
 
     // Abre "Transporte" quando há dado preenchido lá

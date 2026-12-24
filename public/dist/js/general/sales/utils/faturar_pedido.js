@@ -6,6 +6,7 @@ import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro } from "../../../helpe
 import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { oferecerGnre } from "../../../financial/billings/utils/gnre.js";
 import { abrirRastreabilidade, textoRastro } from "../../../financial/billings/utils/rastreabilidade_nfe.js";
+import { abrirDadosVeiculo, textoVeiculo } from "../../../financial/billings/utils/dados_veiculo_nfe.js";
 
 /*
  * Faturar o pedido de venda (etapa 1 do faturamento de saída, 05/12/2026; API GET/POST /pedidos_venda/:id/faturar,
@@ -29,6 +30,8 @@ import { abrirRastreabilidade, textoRastro } from "../../../financial/billings/u
  * e o clique mostra "Acesso Negado".
  * Rastreabilidade da NF-e (24/12/2026), com o parâmetro "Informar rastreabilidade nas vendas": lote, quantidade, fabricação
  * e validade em cada produto ou em todos (vai em itens[].rastreabilidade); sem nada digitado, vale a dos lotes separados.
+ * Dados do veículo novo (24/12/2026): o botão "Dados do veículo" mostra a ação em cada produto (vai em
+ * itens[].dados_veiculo); fica recolhido para não ocupar a grid de quem não vende veículo.
  * Contratos da Editora (editora/contracts): a mesma janela fatura o contrato por outra rota da API, com o mesmo
  * formato de prévia e gravação (opção `variante`).
  */
@@ -40,6 +43,11 @@ const chaveItem = (i) => `${num(i.pedido)}:${num(i.sequencia)}`;
 const linhaRastro = (estado, i) => {
     const r = estado.rastros.get(chaveItem(i));
     return `${r ? `<span class="grid-subtitulo d-block">${escapar(textoRastro(r))}</span>` : ""}<button type="button" class="btn btn-link btn-sm p-0 text-left d-inline-block fp-rastro"><i class="fas fa-route mr-1"></i>${r ? "Alterar a rastreabilidade" : "Informar rastreabilidade"}</button>`;
+};
+const linhaVeiculo = (estado, i) => {
+    const v = estado.veiculos.get(chaveItem(i));
+    if (!v && !estado.mostrarVeiculos) return "";
+    return `${v ? `<span class="grid-subtitulo d-block">${escapar(textoVeiculo(v))}</span>` : ""}<button type="button" class="btn btn-link btn-sm p-0 text-left d-inline-block fp-veiculo"><i class="fas fa-car mr-1"></i>${v ? "Alterar os dados do veículo" : "Informar dados do veículo"}</button>`;
 };
 const lerQtd = (v) => {
     const t = String(v ?? "").trim();
@@ -67,7 +75,7 @@ export async function abrirFaturamento(codigo, aoConcluir = () => {}, variante =
     const varios = lista.length > 1;
     const $m = variante ? janela(escapar(variante.titulo), escapar(variante.subtitulo || ""), "modal-xl") : janela(varios ? `Faturar ${lista.length} pedidos numa nota` : `Faturar pedido ${escapar(lista[0])}`,
         varios ? `Pedidos ${lista.map(escapar).join(", ")}: uma nota de saída com os itens que faltam faturar de todos` : "Gera a nota de saída com os itens que faltam faturar", "modal-xl");
-    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false, rastros: new Map(), variante, rota: variante ? variante.rota : `/pedidos_venda/${lista[0]}/faturar` };
+    const estado = { codigo: lista[0], codigos: lista, varios, plano: null, enviando: false, rastros: new Map(), veiculos: new Map(), mostrarVeiculos: false, variante, rota: variante ? variante.rota : `/pedidos_venda/${lista[0]}/faturar` };
     await carregar($m, estado, 0, aoConcluir);
 }
 
@@ -246,7 +254,7 @@ function desenhar($m, estado, listaSetores) {
     const linhas = d.itens.map((i, n) => `${estado.varios && i.pedido !== pedidoAtual ? linhaPedido((d.pedidos || []).find((x) => x.codigo === (pedidoAtual = i.pedido)) || { codigo: i.pedido }) : ""}
         <tr data-indice="${n}">
             <td><div class="grid-titulo">${escapar(i.descricao || `${i.tipo === "S" ? "Serviço" : "Produto"} ${i.codigo}`)}</div>
-                <div class="grid-subtitulo">${i.tipo === "S" ? "Serviço" : "Produto"} ${escapar(i.codigo)} · item ${escapar(i.sequencia)}${i.unidade ? ` · ${escapar(i.unidade)}` : ""}</div>${d.rastreabilidade && i.tipo !== "S" ? `<div class="fp-rastro-item">${linhaRastro(estado, i)}</div>` : ""}</td>
+                <div class="grid-subtitulo">${i.tipo === "S" ? "Serviço" : "Produto"} ${escapar(i.codigo)} · item ${escapar(i.sequencia)}${i.unidade ? ` · ${escapar(i.unidade)}` : ""}</div>${d.rastreabilidade && i.tipo !== "S" ? `<div class="fp-rastro-item">${linhaRastro(estado, i)}</div>` : ""}${d.dados_veiculo && i.tipo !== "S" ? `<div class="fp-veiculo-item">${linhaVeiculo(estado, i)}</div>` : ""}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${qtdBr(i.quantidade)}</td>
             <td class="text-right grid-numero d-none d-md-table-cell">${qtdBr(i.faturada)}</td>
             <td class="text-right grid-numero">${qtdBr(i.saldo)}</td>
@@ -301,7 +309,8 @@ function desenhar($m, estado, listaSetores) {
             ${quadroPrevisao(d, estado)}
             ${quadroFretePagar(d, estado)}
             <div class="d-flex flex-wrap align-items-center justify-content-between mt-2 mb-2" style="gap:.5rem"><h6 class="mb-0">Itens a faturar</h6>
-                ${d.rastreabilidade && d.itens.filter((i) => i.tipo !== "S").length > 1 ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="fp_rastro_todos"><i class="fas fa-route mr-1"></i>Rastreabilidade em todos os produtos</button>' : ""}</div>
+                <div class="d-flex flex-wrap" style="gap:.5rem">${d.dados_veiculo && d.itens.some((i) => i.tipo !== "S") ? `<button type="button" class="btn btn-sm btn-outline-secondary" id="fp_veiculos" aria-pressed="${estado.mostrarVeiculos}"><i class="fas fa-car mr-1"></i>Dados do veículo</button>` : ""}
+                ${d.rastreabilidade && d.itens.filter((i) => i.tipo !== "S").length > 1 ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="fp_rastro_todos"><i class="fas fa-route mr-1"></i>Rastreabilidade em todos os produtos</button>' : ""}</div></div>
             ${linhas ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-1">
                 <thead><tr><th>Item</th><th class="text-right d-none d-md-table-cell">${estado.variante ? "Contrato" : "Pedido"}</th><th class="text-right d-none d-md-table-cell">Faturado</th><th class="text-right">Falta</th><th class="text-right">Faturar agora</th></tr></thead>
                 <tbody>${linhas}</tbody></table></div>
@@ -369,6 +378,23 @@ function ligar($m, estado, aoConcluir) {
             aoAplicar: (v) => { if (v) estado.rastros.set(chaveItem(i), v); else estado.rastros.delete(chaveItem(i)); redesenharRastros(); },
         });
     });
+    const redesenharVeiculos = () => $m.find("tr[data-indice]").each(function () {
+        $(this).find(".fp-veiculo-item").html(linhaVeiculo(estado, estado.dados.itens[Number($(this).data("indice"))]));
+    });
+    $m.on("click.faturar", "#fp_veiculos", function () {
+        estado.mostrarVeiculos = !estado.mostrarVeiculos;
+        $(this).attr("aria-pressed", String(estado.mostrarVeiculos));
+        redesenharVeiculos();
+    });
+    $m.on("click.faturar", ".fp-veiculo", function () {
+        const $tr = $(this).closest("tr");
+        const i = estado.dados.itens[Number($tr.data("indice"))];
+        const atual = estado.veiculos.get(chaveItem(i));
+        abrirDadosVeiculo({
+            subtitulo: escapar(i.descricao || `Produto ${i.codigo}`), valor: atual, quantidade: lerQtd($tr.find(".fp-qtd").val()), remover: !!atual,
+            aoAplicar: (v) => { if (v) estado.veiculos.set(chaveItem(i), v); else estado.veiculos.delete(chaveItem(i)); redesenharVeiculos(); },
+        });
+    });
     $m.on("click.faturar", "#fp_rastro_todos", () => {
         const produtos = estado.dados.itens.filter((i) => i.tipo !== "S");
         const com = produtos.map((i) => estado.rastros.get(chaveItem(i))).find(Boolean);
@@ -421,7 +447,8 @@ function montarCorpo($m, estado) {
         const rotulo = estado.varios ? `Pedido ${i.pedido}, item ${i.sequencia}` : `Item ${i.sequencia}`;
         if (q < 0 || q > i.maximo + 1e-7) pendencias.push({ campo: $(this).find(".fp-qtd"), texto: `${rotulo}: a quantidade passa do que falta faturar (${qtdBr(i.maximo)}).` });
         const rastro = d.rastreabilidade && i.tipo !== "S" && q > 0 ? estado.rastros.get(chaveItem(i)) : null;
-        itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q, ...(rastro ? { rastreabilidade: rastro } : {}) });
+        const veiculo = d.dados_veiculo && i.tipo !== "S" && q > 0 ? estado.veiculos.get(chaveItem(i)) : null;
+        itens.push({ ...(estado.varios ? { pedido: i.pedido } : {}), tipo: i.tipo, sequencia: i.sequencia, quantidade: q, ...(rastro ? { rastreabilidade: rastro } : {}), ...(veiculo ? { dados_veiculo: veiculo } : {}) });
     });
     const $forma = $m.find("#fp_forma");
     if (estado.varios && $forma.length) {
