@@ -1,4 +1,5 @@
 import { buscarCliente, textoCliente } from "./buscas/cliente.js";
+import { buscarContaContabil, textoContaContabil, buscarHistoricoContabil, textoHistoricoContabil } from "./buscas/contabil.js";
 
 /*
  * Parâmetros do desktop exibidos por assunto (catálogo da API em GET /parametros_sistema): usado em
@@ -19,6 +20,13 @@ function opcoesDe(c, valores) {
     if (!c.opcoesPor) return c.opcoes;
     return (c.opcoesPor.valores || {})[String((valores || {})[c.opcoesPor.campo] ?? "")] || c.opcoes;
 }
+
+// "cadastro" escolhido numa busca (cadastros grandes): a API manda em `opcoes` só o nome do gravado
+const POR_BUSCA = {
+    cliente: { nome: "cliente", buscar: buscarCliente, texto: textoCliente },
+    conta_contabil: { nome: "conta contábil", buscar: buscarContaContabil, texto: textoContaContabil },
+    historico_contabil: { nome: "histórico contábil", buscar: buscarHistoricoContabil, texto: textoHistoricoContabil },
+};
 
 // Listas de vários valores: tipo → texto quando nada está escolhido
 const MULTIPLOS = { status_lista: "Todos os status", transacoes_ranque: "Todas as transações de venda" };
@@ -76,13 +84,12 @@ function controle(nivel, c, valor, valores) {
             <label class="custom-control-label" for="${id}">${valor === "S" ? "Sim" : "Não"}</label>
         </div>`;
     }
-    // "cadastro" de cliente: escolhido na busca de clientes; a API manda em `opcoes` só o nome do gravado
-    if (c.tipo === "cadastro" && c.cadastro === "cliente") {
+    if (c.tipo === "cadastro" && POR_BUSCA[c.cadastro]) {
         const codigo = Number(valor) || 0;
         return `<div class="input-group campo-cliente">
             <input type="hidden" class="campo-parametro" data-chave="${c.chave}" value="${codigo || ""}">
             <input type="text" class="form-control campo-cliente-texto" id="${id}" readonly value="${escapar(codigo ? (c.opcoes || {})[codigo] || codigo : "")}" placeholder="Em branco" aria-label="${escapar(c.rotulo)}">
-            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary campo-cliente-buscar" aria-label="Buscar cliente: ${escapar(c.rotulo)}" title="Buscar cliente"><i class="fas fa-search"></i></button></div>
+            <div class="input-group-append"><button type="button" class="btn btn-outline-secondary campo-cliente-buscar" aria-label="Buscar ${POR_BUSCA[c.cadastro].nome}: ${escapar(c.rotulo)}" title="Buscar ${POR_BUSCA[c.cadastro].nome}"><i class="fas fa-search"></i></button></div>
         </div>`;
     }
     // "transacao": transações da empresa vindas da API em `opcoes` (0 = em branco); sem `opcoes`, campo numérico
@@ -207,7 +214,7 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             $(this).html(Object.entries(opcoes).map(([v, t]) => `<option value="${escapar(v)}" ${String(v) === String(atual[dep]) ? "selected" : ""}>${escapar(t)}</option>`).join(""));
         });
     });
-    // Cliente: o nome escolhido entra nas opções do parâmetro, para continuar certo se a tela for redesenhada
+    // Cadastro escolhido por busca: o nome escolhido entra nas opções do parâmetro, para continuar certo se a tela for redesenhada
     $c.on("click", ".campo-cliente-buscar, .campo-cliente-texto", function () {
         const $bloco = $(this).closest(".campo-cliente");
         const $codigo = $bloco.find(".campo-parametro");
@@ -217,9 +224,10 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
             $bloco.find(".campo-cliente-texto").val(texto);
             $codigo.val(codigo).trigger("change");
         };
-        buscarCliente({
+        const busca = POR_BUSCA[def && def.cadastro] || POR_BUSCA.cliente;
+        busca.buscar({
             titulo: def ? def.rotulo : undefined,
-            aoSelecionar: (r) => gravar(String(r.codigo), textoCliente(r)),
+            aoSelecionar: (r) => gravar(String(r.codigo), busca.texto(r)),
             aoLimpar: () => gravar("", ""),
             temValor: () => !!$codigo.val(),
         });

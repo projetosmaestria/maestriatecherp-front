@@ -11,7 +11,7 @@ import { abrirBusca } from "../modal_busca.js";
  *   textoContaContabil(r)   "1.1.01.001 Caixa geral" (o texto gravado no campo da tela)
  *   buscarHistoricoContabil / configBuscaHistoricoContabil / textoHistoricoContabil   o mesmo para o histórico
  *
- * Usado em Contas movimento (contabilidade), em Imobiliária > Parâmetros gerais e nos blocos do resumo do balancete.
+ * Usado em Contas movimento (contabilidade), nos parâmetros da empresa (encerramento contábil), em Imobiliária > Parâmetros gerais e nos blocos do resumo do balancete.
  */
 
 const relacional = (r) => (r.cod_relacional && r.cod_relacional !== "0" ? `Ext. ${r.cod_relacional}` : "");
