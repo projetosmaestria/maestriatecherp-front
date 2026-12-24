@@ -68,8 +68,9 @@ function fecharOrdem() {
 /** ID da produção do que foi lido; null quando não achou (o aviso já foi mostrado). */
 async function idDaLeitura(cod) {
     if (ehIdProducao(cod)) return cod;
-    // Código de barras de uma operação: serve só para achar a produção (a etiqueta é da OP, não da operação)
-    const r = await api_requisicao("GET", `/apontamento/barras/${encodeURIComponent(cod)}`);
+    // Código de barras de uma operação: serve só para achar a produção (a etiqueta é da OP, não da operação).
+    // somente_localizar: sem ele, a API lança a entrada automática da operação, como no Apontamento direto
+    const r = await api_requisicao("GET", `/apontamento/barras/${encodeURIComponent(cod)}?somente_localizar=1`);
     if (!r.ok) {
         await avisarErroApi(r, "Operação não encontrada");
         return null;
