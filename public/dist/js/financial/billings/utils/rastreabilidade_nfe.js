@@ -1,5 +1,5 @@
 import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
-import { editar, lerNum, fmtQtd } from "../saida/util.js";
+import { editar, porCimaDeOutra, lerNum, fmtQtd } from "../saida/util.js";
 
 /*
  * Rastreabilidade da NF-e digitada no item (lote, quantidade, fabricação e validade): janela única da nota de saída
@@ -48,11 +48,6 @@ export function abrirRastreabilidade({ subtitulo, valor, quantidade = null, unid
         },
     });
     $m.on("input change", "input", () => $m.find("#rn_erro").text(""));
-    // Por cima de outra janela (faturar pedido): fica acima dela e, ao fechar, devolve a rolagem
-    if ($(".modal.show").not($m).length) {
-        $m.css("z-index", 1060);
-        $(".modal-backdrop").last().css("z-index", 1055);
-        $m.on("hidden.bs.modal", () => { if ($(".modal.show").length) $("body").addClass("modal-open"); });
-    }
+    porCimaDeOutra($m);
     return $m;
 }

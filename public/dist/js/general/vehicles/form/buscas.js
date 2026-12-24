@@ -85,14 +85,6 @@ function criarBuscas({ aoTrocarMarca }) {
         transportadora_id: () => buscarFornecedor("transportadora_id", "Transportadora"),
         proprietario_id: () => buscarFornecedor("proprietario_id", "Proprietário do veículo"),
         reboque_proprietario_id: () => buscarFornecedor("reboque_proprietario_id", "Proprietário do reboque"),
-        device_id: () => abrirBusca({
-            titulo: "Dispositivo de rastreamento",
-            endpoint: "/device/",
-            placeholder: "Descrição ou código",
-            ordem: { campo: "descricao", ordem: "asc" },
-            item: (d) => ({ codigo: d.id || d.codigo, titulo: d.descricao, detalhes: [{ icone: "fa-sim-card", texto: d.imei ? `IMEI ${d.imei}` : "" }] }),
-            ...campo("device_id", (d) => `${d.id || d.codigo} - ${d.descricao}`),
-        }),
     };
 }
 
