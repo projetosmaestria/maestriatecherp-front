@@ -1,0 +1,39 @@
+/* Meus relatórios (general/custom_reports): listas da montagem, prévia e tabela do resultado. O resto segue telas.css. */
+.cr-lista { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.cr-lista > li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .35rem 0; border-bottom: 1px solid #edf0f3; }
+.cr-lista > li > select { flex: 2 1 150px; min-width: 0; width: auto; }
+.cr-lista > li > select.cr-medio { flex: 1.4 1 130px; }
+.cr-lista > li > select.cr-curto { flex: 1 1 100px; }
+.cr-lista > li.cr-lista-vazia { color: #5b6775; font-size: .875rem; }
+.cr-nome { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.cr-botoes { display: flex; gap: .25rem; margin-left: auto; }
+.cr-previa .card-body { min-height: 180px; }
+@media (min-width: 1200px) {
+    .cr-previa { position: sticky; top: 70px; }
+    .cr-previa .cr-rolagem { max-height: calc(100vh - 290px); overflow-y: auto; }
+    .cr-previa .cr-tabela thead th { position: sticky; top: 0; z-index: 1; }
+}
+@media (max-width: 1199.98px) {
+    .cr-previa .cr-rolagem { max-height: 65vh; overflow-y: auto; }
+}
+.cr-resumo { margin-bottom: .5rem; color: #5b6775; font-size: .875rem; }
+.cr-vazio { margin: 0; padding: 1.5rem 0; text-align: center; color: #5b6775; }
+.cr-tabela { margin-bottom: 0; font-size: .875rem; }
+.cr-tabela thead th { background: #f3f6f8; border-top: 0; vertical-align: bottom; }
+.cr-tabela td { vertical-align: top; }
+.cr-grupo td { background: #f7f9fb; font-weight: 600; }
+.cr-grupo.cr-nivel-1 td { background: #e8eef2; }
+.cr-geral td { background: #375265; color: #fff; font-weight: 600; }
+.cr-faixa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; }
+.cr-faixa-nome small { font-weight: 400; opacity: .8; margin-right: .25rem; }
+.cr-faixa-totais { display: flex; flex-wrap: wrap; gap: .1rem 1rem; font-weight: 400; }
+.cr-nivel-2 .cr-faixa-nome, .cr-recuo-2 { padding-left: 1rem !important; }
+.cr-nivel-3 .cr-faixa-nome, .cr-recuo-3 { padding-left: 2rem !important; }
+/* Na coluna da montagem o filtro tem pouca largura: uma parte da condição por linha */
+#filtro_relatorio .fa-condicao { grid-template-columns: minmax(0, 1fr) auto; background: #fff; border: 1px solid #e5e7eb; }
+#filtro_relatorio .fa-campo { grid-column: 1; }
+#filtro_relatorio .fa-acoes-condicao { grid-column: 2; grid-row: 1; }
+#filtro_relatorio .fa-param, #filtro_relatorio .fa-operador, #filtro_relatorio .fa-valor { grid-column: 1 / -1; }
+.fa-condicao.fa-fixa { display: block; padding: 0; background: none; border: 0; }
+.fa-condicao.fa-fixa.fa-pendente { padding: .4rem; background: #fff7ed; }
+#pergunta_filtro.filtro-avancado { border: 0; background: none; padding: 0; margin: 0; }
