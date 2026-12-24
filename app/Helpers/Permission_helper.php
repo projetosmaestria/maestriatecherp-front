@@ -2251,6 +2251,7 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['excluir relatórios', 'Excluir'],
                     '05' => ['exportar em Meus relatórios', 'Exportar'],
                     '06' => ['compartilhar relatórios com todos', 'Compartilhar com todos'],
+                    '07' => ['agendar o envio de relatórios por e-mail', 'Agendar envio'],
                 ],
             ],
             // API Distribuidor: pedidos lidos do distribuidor e fila de produtos (a configuração segue a 1014; a API confere de novo)
