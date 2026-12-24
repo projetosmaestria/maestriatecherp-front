@@ -1,13 +1,15 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { formatarValor, prioridadeColuna } from "../../../helpers/colunas_grid.js";
-import { escapar } from "../../../helpers/acoes_registro.js";
+import { escapar, botaoMaisAcoes } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { itensMenu } from "./acoes.js";
 
 /*
  * Grid de Compras > Ocorrências de fornecedor, com as colunas escolhidas pelo usuário (catálogo de
  * GET /grid_preferencia/fornecedor_ocorrencia). Tipos próprios da tela: fornecedor, tipo_ocorrencia (selo colorido,
- * com a gravidade da não conformidade) e situacao (aberta, prazo vencido, encerrada). Clique na linha abre a ocorrência.
+ * com a gravidade da não conformidade) e situacao (aberta, prazo vencido, encerrada). Clique na linha abre a prévia
+ * (utils/detalhe.js) e o botão ao lado de "Ver", o menu "Mais ações" (utils/acoes.js).
  */
 
 export const TIPOS = {
@@ -43,6 +45,7 @@ function colunaAcoes(r) {
         <div class="btn-group">
             <a href="${urlOcorrencia(r.id)}" class="btn btn-sm btn-light border" title="Ver a ocorrência">Ver</a>
             ${r.situacao === "A" ? `<a ${linkPermitido(urlOcorrencia(r.id, "edit"), "alterar")} class="btn btn-sm btn-light border" title="Editar"><i class="fas fa-pen"></i></a>` : ""}
+            ${botaoMaisAcoes(itensMenu(r))}
         </div>`;
 }
 

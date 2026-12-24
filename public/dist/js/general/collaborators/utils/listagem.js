@@ -37,6 +37,8 @@ export function seloAcesso(c) {
     // Usuário de integração da API (Parâmetros > Parâmetros da API): não faz login; o dado vem com a coluna "Usuário de integração"
     if (sim(c.integracao || c.col_integracao)) return '<span class="badge badge-info" title="Usado por um token de integração da API; não faz login">Integração</span>';
     if (!sim(c.acesso)) return '<span class="grid-subtitulo">Sem acesso</span>';
+    // Contador da empresa (Mais ações > Acesso do contador)
+    if (sim(c.contador) || (c.acesso_info && c.acesso_info.contador)) return '<span class="badge badge-info" title="Entra só pela conta MaestriaTech, nas telas fiscais e contábeis">Contador</span>';
     return sim(c.supervisor) ? '<span class="badge badge-warning">Supervisor</span>' : '<span class="badge badge-light border">Usuário</span>';
 }
 

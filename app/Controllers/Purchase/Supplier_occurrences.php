@@ -214,6 +214,38 @@ class Supplier_occurrences extends BaseController
             : $exportacao->xlsx($arquivo, $titulo, $linhas, $descricao, [6, 11], 'C2');
     }
 
+    /**
+     * PDF de uma ocorrência, com espaço para a resposta e as assinaturas, para entregar ao fornecedor (Mais ações).
+     * GET purchase/supplier_occurrences/imprimir/{id} (1030.05; a API confere de novo).
+     */
+    public function imprimir($id = null)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'fornecedor_ocorrencia/' . (int) $id . '/resumo', ['http_errors' => false, 'timeout' => 60, 'query' => ['imprimir' => 1]]);
+        $r = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() === 403) {
+            session()->setFlashdata('error_permissao', $r->message ?? aviso_permissao(self::PERMISSAO_RELATORIOS));
+            return redirect()->to(base_url(self::TELA));
+        }
+        if ($resposta->getStatusCode() === 404) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($resposta->getStatusCode() !== 200 || !isset($r->id)) {
+            return $this->response->setStatusCode(502)->setBody('Não foi possível gerar o PDF da ocorrência agora. Volte e tente novamente.');
+        }
+        $corpo = view('purchase/supplier_occurrences/ocorrencia_pdf', ['r' => $r, 'tipo' => self::rotuloTipo($r), 'situacao' => self::SITUACOES[$r->situacao] ?? '']);
+        $exportacao = new Exportacao($this->curl);
+        return $exportacao->pdf('ocorrencia-fornecedor-' . (int) $r->id, 'Ocorrência de fornecedor nº ' . (int) $r->id, [], [], '', 'portrait', [
+            'total' => false,
+            'corpo' => $corpo,
+            'estilos' => '.oc-tab{width:100%;border-collapse:collapse;font-size:9.5px} .oc-tab th{background:#eef2f5;text-align:left;padding:5px;width:16%;border:1px solid #d5dde5} .oc-tab td{padding:5px;border:1px solid #d5dde5}
+                .oc-titulo{font-size:11px;margin:12px 0 4px;color:#1e1d3f} .oc-texto{border:1px solid #d5dde5;padding:7px;font-size:10px;line-height:1.45} .oc-resposta{height:110px} .oc-muted{color:#6b7c8c}
+                .oc-assinaturas{width:100%;margin-top:60px;page-break-inside:avoid} .oc-assinaturas td{width:50%;padding:0 18px;text-align:center;font-size:9.5px} .oc-linha{border-top:1px solid #16283a;padding-top:4px;margin-bottom:6px}',
+        ]);
+    }
+
     /** Filtros da listagem vindos na URL (exportação). */
     private function lerFiltros(): array
     {

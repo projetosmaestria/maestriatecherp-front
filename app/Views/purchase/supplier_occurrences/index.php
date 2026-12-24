@@ -30,7 +30,9 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('1030.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('1030.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('002.01', 'data-aviso-fornecedor') ?>>
+<div class="content tela" <?= bloqueio_permissao('1030.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('1030.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('002.01', 'data-aviso-fornecedor') ?>
+    <?= bloqueio_permissao('1030.06', 'data-aviso-encerrar') ?> <?= bloqueio_permissao('1030.05', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('1030.02', 'data-aviso-nova') ?>
+    <?= bloqueio_permissao('028.01', 'data-aviso-pedidos') ?> <?= bloqueio_permissao('027.01', 'data-aviso-orcamentos') ?> <?= bloqueio_permissao('033.01', 'data-aviso-notas') ?> <?= bloqueio_permissao('1029.01', 'data-aviso-avaliacao') ?>>
     <div class="container-fluid">
         <div class="alert alert-light border d-none" id="aviso_avaliacao_desligada" role="status">
             <i class="fas fa-info-circle mr-1 text-primary"></i>

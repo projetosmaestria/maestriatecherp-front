@@ -5,6 +5,7 @@ import { buscarFornecedor, nomeFornecedor, textoFornecedor } from "../../../help
 import { configBuscaOrcamentoCompra } from "../../../helpers/buscas/orcamento_compra.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { seloSituacao } from "../utils/listagem.js";
+import { encerrarPlano, reabrirOcorrencia } from "../utils/plano.js";
 
 /*
  * Formulário de Compras > Ocorrências de fornecedor (criar, editar e visualizar; API /fornecedor_ocorrencia).
@@ -95,7 +96,7 @@ function preencher(r) {
     registro = r;
     $("#fornecedor").val(r.fornecedor);
     $("#fornecedor_texto").val(`${r.fornecedor} - ${r.fornecedor_nome || r.fornecedor_razao || ""}`);
-    definirPedido(r.pedido || "", r.pedido ? `Pedido ${r.pedido}` : "");
+    definirPedido(r.pedido || "", r.pedido ? `${r.pedido_rotulo || "Pedido"} ${r.pedido}` : "");
     definirNota(r.nota || "", r.nota_texto || "");
     $("#tipo").val(r.tipo);
     $("#gravidade").val(r.gravidade || "");
@@ -203,33 +204,12 @@ function ligarEncerramento() {
             Swal.fire({ icon: "info", title: "Salve antes de encerrar", text: "Há alterações não salvas na ocorrência." });
             return;
         }
-        const { value: resultado, isConfirmed } = await Swal.fire({
-            icon: "question",
-            title: "Encerrar o plano de ação",
-            input: "textarea",
-            inputLabel: "Resultado",
-            inputPlaceholder: "O que foi feito e como ficou (ex.: fornecedor trocou a embalagem; sem reincidência nos últimos recebimentos)",
-            inputValue: $("#resultado").val() || "",
-            inputAttributes: { maxlength: 2000 },
-            inputValidator: (v) => (!String(v || "").trim() ? "Informe o resultado para encerrar." : undefined),
-            showCancelButton: true, confirmButtonText: "Encerrar", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
-        });
-        if (!isConfirmed) return;
-        const r = await api_requisicao("PUT", `/fornecedor_ocorrencia/${$("#id").val()}/encerrar`, { resultado: String(resultado).trim() });
-        if (!r.ok) return avisarErroApi(r, "Não foi possível encerrar");
-        toastr["success"]("Plano de ação encerrado.", "Sucesso");
+        if (!await encerrarPlano($("#id").val(), $("#resultado").val())) return;
         setTimeout(() => (location.href = `${LISTAGEM()}/view/${$("#id").val()}`), 500);
     });
     $("#btn_reabrir").on("click", async () => {
         if (semPermissao()) return;
-        const c = await Swal.fire({
-            icon: "question", title: "Reabrir a ocorrência?", text: "Ela volta a aceitar alterações. O resultado já registrado continua guardado e pode ser revisto no próximo encerramento.",
-            showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Cancelar", confirmButtonColor: "#1e1d3f",
-        });
-        if (!c.isConfirmed) return;
-        const r = await api_requisicao("PUT", `/fornecedor_ocorrencia/${$("#id").val()}/reabrir`, {});
-        if (!r.ok) return avisarErroApi(r, "Não foi possível reabrir");
-        toastr["success"]("Ocorrência reaberta.", "Sucesso");
+        if (!await reabrirOcorrencia($("#id").val())) return;
         setTimeout(() => location.reload(), 500);
     });
 }
