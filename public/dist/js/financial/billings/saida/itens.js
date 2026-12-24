@@ -4,17 +4,20 @@ import { buscarProduto } from "../../../helpers/buscas/produto.js";
 import { buscarServico } from "../../../helpers/buscas/servico.js";
 import { distribuirLotes, resumoLotes, lotesConferem } from "../../../helpers/buscas/lote_serie.js";
 import { estado, novoUid, lerNum, arred, fmt, fmtQtd, reais, escapar, mudou, semPermissao, editar } from "./util.js";
+import { abrirIbsCbs, digitadoDoCalculo, linhaIbsCbs } from "../utils/ibscbs_nota.js";
+import { abrirRastreabilidade, textoRastro } from "../utils/rastreabilidade_nfe.js";
+import { corpoComposicao } from "../utils/composicao_produto.js";
 import { cobra, tiraEstoque, definirSituacao, seloSituacao, corpoSituacao, situacaoEscolhida } from "./situacao.js";
 
 /*
  * Produtos e serviços da nota de saída manual: inclusão pelas buscas compartilhadas, preço pelo mesmo cálculo do
  * orçamento/pedido da web (POST /pedidos_venda/precos), digitação de quantidade, unitário e desconto na linha, e as
  * ações por item do menu ▾ (como o menu de contexto do desktop, NF.pas): desconto, CFOP, tributos e origem (033.19),
- * IBS/CBS (consulta), tabela de preços (031.13), complemento, lote e série (rastreabilidade), ordem de compra do
- * cliente, custo (031.15), setor e drawback (exportação, CFOPs 7.127 e 7.211). Na devolução, os itens vêm da nota de
+ * IBS/CBS (consulta e digitação, 033.19), tabela de preços (031.13), complemento, lote e série, rastreabilidade da NF-e
+ * (com o parâmetro ligado, também sem controle de lote), composição do produto (só consulta), ordem de compra do cliente, custo (031.15), setor e drawback (exportação, CFOPs 7.127 e 7.211). Na devolução, os itens vêm da nota de
  * origem com o saldo que ainda pode ser devolvido (GET /faturamentos/saida/devolucao/:nota).
  * No serviço: desconto, CFOP, ISS e PIS/COFINS/CSLL digitados (033.19, cada grupo no lugar da regra fiscal), IBS/CBS
- * (consulta), custo (031.15), situação e complemento; CFOP, ISS, PIS/COFINS e situação podem ir para todos os serviços da nota de uma vez.
+ * (consulta e digitação), custo (031.15), situação e complemento; CFOP, ISS, PIS/COFINS, IBS/CBS e situação podem ir para todos os serviços da nota de uma vez.
  */
 
 export const CFOPS_DRAWBACK = ["7127", "7211"];
@@ -80,6 +83,7 @@ function seloServico(i) {
     const selos = [seloSituacao(i, "S")].filter(Boolean);
     if (i.tributos && i.tributos.iss) selos.push('<span class="badge badge-info">ISS digitado</span>');
     if (i.tributos && i.tributos.pis_cofins) selos.push('<span class="badge badge-info">PIS/COFINS digitados</span>');
+    if (i.tributos && i.tributos.ibscbs) selos.push(linhaIbsCbs(i.tributos.ibscbs));
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
     if (i.complemento) selos.push(`<span class="badge badge-light border" title="${escapar(i.complemento)}">Complemento</span>`);
     return `<div class="grid-subtitulo">${partes.join(" · ")}</div>${selos.length ? `<div class="d-flex flex-wrap mt-1" style="gap:.25rem">${selos.join("")}</div>` : ""}`;
@@ -95,6 +99,7 @@ function seloProduto(i, indice) {
     const selos = [seloSituacao(i, "P")].filter(Boolean);
     if (i.semPreco && cobra(i, "P")) selos.push('<span class="badge badge-warning">Sem preço na tabela</span>');
     if (i.tributos) selos.push(`<span class="badge badge-info">${escapar(textoTributos(i.tributos))}</span>`);
+    if (i.ibscbs) selos.push(linhaIbsCbs(i.ibscbs));
     if (i.tabela) selos.push(`<span class="badge badge-light border">Tabela ${escapar(i.tabela)}</span>`);
     if (i.custo_unitario !== null && i.custo_unitario !== undefined) selos.push(`<span class="badge badge-light border">Custo ${fmt(i.custo_unitario)}</span>`);
     if (i.credito_presumido) selos.push(`<span class="badge badge-light border" title="${escapar(i.credito_presumido.codigo)}, ${fmt(i.credito_presumido.percentual)}%">Crédito presumido ${fmt(i.credito_presumido.valor)}</span>`);
@@ -106,6 +111,7 @@ function seloProduto(i, indice) {
             ? `<span class="badge badge-light border">Lotes: ${escapar(resumoLotes(i.lotes))}</span>`
             : '<span class="badge badge-warning">Distribua os lotes</span>');
     }
+    if (i.rastreabilidade) selos.push(`<span class="badge badge-light border text-wrap text-left" title="Rastreabilidade da NF-e">${escapar(textoRastro(i.rastreabilidade))}</span>`);
     if (i.origem && i.saldo !== undefined) selos.push(`<span class="badge badge-light border">Pode devolver ${fmtQtd(i.saldo)}</span>`);
     if (i.complemento) selos.push(`<span class="badge badge-light border" title="${escapar(i.complemento)}">Complemento</span>`);
     return `<div class="grid-subtitulo">${partes.join(" · ")}</div>${selos.length ? `<div class="d-flex flex-wrap mt-1" style="gap:.25rem">${selos.join("")}</div>` : ""}`;
@@ -128,7 +134,9 @@ function menuProduto(i) {
         item("tabela", "fa-tags", "Tabela de preços"),
         item("custo", "fa-coins", "Custo"),
         item("setor", "fa-warehouse", "Setor de estoque"),
-        item("lotes", "fa-barcode", "Lote e série / rastreabilidade"),
+        item("lotes", "fa-barcode", "Lote e série"),
+        estado.opcoes && estado.opcoes.rastreabilidade ? item("rastreabilidade", "fa-route", "Rastreabilidade da NF-e") : "",
+        item("composicao", "fa-sitemap", "Composição do produto"),
         '<div class="dropdown-divider"></div>',
         item("complemento", "fa-comment-alt", "Complemento / observação"),
         item("ordem_compra", "fa-file-signature", "Ordem de compra do cliente"),
@@ -379,6 +387,25 @@ function voltarARegra(i, grupo) {
     } };
 }
 
+/**
+ * Digita o IBS/CBS de um ou mais itens do mesmo tipo (permissão já conferida); null volta à regra fiscal. A janela abre
+ * com o digitado do primeiro ou, sem ele, com o calculado.
+ */
+export function digitarIbsCbs(lista, { tipo = "P", titulo, descricao, calculo }) {
+    const servico = tipo === "S";
+    const de = (x) => (servico ? x.tributos && x.tributos.ibscbs : x.ibscbs);
+    const definir = (x, v) => { if (servico) definirTributo(x, "ibscbs", v); else x.ibscbs = v ? { ...v } : null; };
+    return abrirIbsCbs({
+        titulo, descricao, valor: de(lista[0]) || digitadoDoCalculo(calculo), extra: servico ? caixaTodos() : "",
+        voltar: (servico ? estado.servicos : lista).some(de) ? "Voltar à regra fiscal" : "",
+        aoAplicar: (v, $m) => {
+            (servico && $m.find("#ns_s_todos").is(":checked") ? estado.servicos : lista).forEach((x) => definir(x, v));
+            desenharItens();
+            mudou();
+        },
+    });
+}
+
 const ACOES = {
     situacao(i, tipo) {
         editar({
@@ -461,7 +488,7 @@ const ACOES = {
                     ${tx("ns_t_cst_cofins", "CST da COFINS", t.cst_cofins, "col-6 col-md-3", 2)}
                     ${n("ns_t_aliq_cofins", "COFINS (%)", t.aliquota_cofins, "col-6 col-md-3")}
                 </div>
-                <div class="ajuda">Com os tributos digitados o item não segue a regra fiscal (permissão 033.19). O IBS/CBS continua pela regra.</div>`,
+                <div class="ajuda">Com os tributos digitados o item não segue a regra fiscal (permissão 033.19). O IBS/CBS tem ação própria.</div>`,
             remover: i.tributos ? { rotulo: "Voltar à regra fiscal", acao: () => { i.tributos = null; desenharItens(); mudou(); } } : null,
             aoAbrir: ($m) => { if (foco) $m.find(foco).trigger("focus"); },
             aoConfirmar: ($m) => {
@@ -548,15 +575,25 @@ const ACOES = {
     ibscbs(i, tipo) {
         const p = previaDe(i, tipo);
         const x = p && p.ibscbs;
+        const digitado = tipo === "S" ? i.tributos && i.tributos.ibscbs : i.ibscbs;
         const linhaT = (rotulo, t) => `<tr><td>${rotulo}</td><td class="text-right grid-numero">${fmt(t.aliquota, 4)}%</td><td class="text-right grid-numero">${reais(t.valor)}</td></tr>`;
-        editar({
+        let digitar = false;
+        const $j = editar({
             titulo: "IBS/CBS do item", subtitulo: escapar(i.descricao),
+            rotulo: digitado ? "Alterar" : "Digitar IBS/CBS",
+            aoConfirmar: () => {
+                // A transação que deixa digitar os impostos dispensa a permissão, como na API
+                if (!(estado.transacao && estado.transacao.impostos_digitados) && semPermissao("tributos")) return false;
+                digitar = true;
+                return true;
+            },
             corpo: x ? `<p class="mb-2">CST <b>${escapar(x.cst || "-")}</b> · classificação tributária <b>${escapar(x.classificacao || "-")}</b> · base ${reais(x.base)}</p>
                 <table class="table table-sm grid-padrao mb-2"><thead><tr><th>Tributo</th><th class="text-right">Alíquota</th><th class="text-right">Valor</th></tr></thead>
                 <tbody>${linhaT("IBS estadual", x.ibs_estadual)}${linhaT("IBS municipal", x.ibs_municipal)}${linhaT("CBS", x.cbs)}</tbody></table>
-                <div class="ajuda">Calculado pela regra de IBS/CBS do ${tipo === "S" ? "serviço" : "produto"} (Cadastros fiscais). Para mudar, ajuste a regra.</div>`
+                <div class="ajuda">${digitado ? "Calculado com o IBS/CBS digitado neste item, no lugar da regra." : `Calculado pela regra de IBS/CBS do ${tipo === "S" ? "serviço" : "produto"} (Cadastros fiscais).`}</div>`
                 : '<p class="mb-0">Sem IBS/CBS calculado para este item (sem regra para a transação, ou a prévia ainda não foi feita).</p>',
         });
+        $j.on("hidden.bs.modal", () => { if (digitar) digitarIbsCbs([i], { tipo, titulo: `IBS/CBS do ${tipo === "S" ? "serviço" : "produto"}`, descricao: i.descricao, calculo: x && x.calculo }); });
     },
     tabela(i) {
         if (semPermissao("tabela")) return;
@@ -598,7 +635,7 @@ const ACOES = {
     },
     async lotes(i) {
         if (!i.controla) {
-            return Swal.fire({ icon: "info", title: "Lote e série", html: "Este produto não controla lote/série (Cadastros &gt; Produtos). A rastreabilidade da NF-e sai dos lotes, quando o produto controla e o parâmetro de rastreabilidade nas vendas está ligado." });
+            return Swal.fire({ icon: "info", title: "Lote e série", html: `Este produto não controla lote/série (Cadastros &gt; Produtos).${estado.opcoes && estado.opcoes.rastreabilidade ? ' Para levar o lote à NF-e, use a ação "Rastreabilidade da NF-e".' : ""}` });
         }
         if (!tiraEstoque(i)) return toastr.info("Este item não sai do estoque pela situação dele: não precisa de lote.");
         if (!(i.quantidade > 0)) return toastr.warning("Informe a quantidade antes de distribuir os lotes.");
@@ -608,6 +645,22 @@ const ACOES = {
         i.lotes = lotes;
         desenharItens();
         mudou();
+    },
+    rastreabilidade(i) {
+        // Abre com a digitada ou, sem ela, com o único lote escolhido no item
+        const lote = i.controla && Array.isArray(i.lotes) && i.lotes.length === 1 ? i.lotes[0] : null;
+        abrirRastreabilidade({
+            subtitulo: escapar(i.descricao), quantidade: i.quantidade, unidade: i.unidade, remover: !!i.rastreabilidade,
+            valor: i.rastreabilidade || (lote && lote.lote ? { lote: lote.lote, fabricacao: lote.fabricacao, validade: lote.validade } : null),
+            aoAplicar: (v) => { i.rastreabilidade = v; },
+        });
+    },
+    async composicao(i) {
+        if (estado.transacao && estado.transacao.tipo === "L") return toastr.info("A nota complementar leva só valores: não grava a composição dos produtos.");
+        if (!(i.quantidade > 0)) return toastr.warning("Informe a quantidade do item para ver a composição.");
+        const r = await api_requisicao("GET", `/faturamentos/saida/composicao/${i.produto}?${new URLSearchParams({ quantidade: i.quantidade, unidade: i.unidade || "" })}`);
+        if (!r.ok) return avisarErroApi(r, "Não foi possível consultar a composição");
+        editar({ titulo: "Composição do produto", subtitulo: `${escapar(i.descricao)} · ${fmtQtd(i.quantidade)} ${escapar(i.unidade || "")}`, corpo: corpoComposicao(r.dados.componentes) });
     },
     complemento(i, tipo) {
         editar({
@@ -701,7 +754,7 @@ export function corpoItens() {
         produtos: estado.produtos.map((i) => ({
             produto: i.produto, quantidade: i.quantidade, valor_unitario: i.valor_unitario, desconto: i.desconto || 0,
             unidade: i.unidade || undefined, unidade_id: i.unidade_id || undefined, cfop: i.cfop || undefined, tributos: i.tributos || undefined, tabela: i.tabela || undefined,
-            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, credito_presumido: i.credito_presumido || undefined, situacao: i.situacao || undefined,
+            complemento: i.complemento || undefined, setor: i.setor || undefined, drawback: i.drawback || undefined, credito_presumido: i.credito_presumido || undefined, ibscbs: i.ibscbs || undefined, rastreabilidade: i.rastreabilidade || undefined, situacao: i.situacao || undefined,
             ordem_compra: i.ordem_compra || undefined, cod_prod_clie: i.cod_prod_clie || undefined,
             custo_unitario: i.custo_unitario === null || i.custo_unitario === undefined ? undefined : i.custo_unitario,
             lotes: i.controla && tiraEstoque(i) && Array.isArray(i.lotes) && i.lotes.length ? i.lotes.map((l) => ({ lote_serie_id: l.lote_serie_id, quantidade: l.quantidade })) : undefined,
