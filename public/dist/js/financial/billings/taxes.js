@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { escapar, moeda, janela, tabela } from "../../helpers/acoes_registro.js";
 import { abrirIbsCbs, linhaIbsCbs } from "./utils/ibscbs_nota.js";
+import { comConfirmacaoSped } from "../../accounting/tax_mirror/utils/acoes.js";
 
 /*
  * Gerenciador de faturamentos > Mais ações > Alterar tributos (033.19; api/docs/faturamento_saida/04_alterar_tributos.md).
@@ -8,10 +9,13 @@ import { abrirIbsCbs, linhaIbsCbs } from "./utils/ibscbs_nota.js";
  *   Calcular      a API devolve as bases e os valores com o que foi digitado (só dos impostos que dependem da mudança)
  *   Salvar        a API simula a gravação, a tela mostra o antes e depois (totais, produtos, parcelas) e só então grava
  *   Recalcular    a nota inteira pelas regras fiscais, com a mesma comparação
+ * A mesma tela altera a cópia da nota no espelho fiscal (033.35), sem parcelas nem IBS/CBS; com o SPED Fiscal do mês já
+ * gerado, a API pede confirmação antes de gravar.
  */
 
 const id = $("#id").val();
-const rota = (fim = "") => `/faturamentos/${encodeURIComponent(id)}/tributos${fim}`;
+const espelho = $("#espelho").val() === "S";
+const rota = (fim = "") => `/faturamentos/${encodeURIComponent(id)}${espelho ? "/espelho" : ""}/tributos${fim}`;
 const NUMEROS = ["percentual", "valor", "numero"];
 // Impostos que abrem fechados quando o produto não tem valor neles
 const RECOLHIDOS = ["st", "subtr", "fcp", "fcpst", "difal", "mono", "creditos"];
@@ -94,7 +98,7 @@ function blocoIbsCbs(i) {
 function editorDoItem(i) {
     const podeCalcular = nota.editavel.pode;
     return `<div class="card-body pt-0">
-        ${nota.catalogo.map((g) => blocoGrupo(i, g)).join("")}${blocoIbsCbs(i)}
+        ${nota.catalogo.map((g) => blocoGrupo(i, g)).join("")}${espelho ? "" : blocoIbsCbs(i)}
         ${podeCalcular ? `<div class="d-flex flex-wrap justify-content-end" style="gap:.5rem">
             <button type="button" class="btn btn-outline-secondary" data-desfazer="${i.item}"${mudancas.has(i.item) ? "" : " disabled"}><i class="fas fa-undo mr-1"></i>Desfazer</button>
             <button type="button" class="btn btn-primary" data-calcular="${i.item}"><i class="fas fa-calculator mr-1"></i>Calcular</button></div>` : ""}</div>`;
@@ -119,7 +123,11 @@ function desenhar() {
     const e = nota.editavel;
     $("#titulo_nota").text(`NF ${nota.numero}`);
     $("#subtitulo_nota").text(`Série ${nota.serie} · empresa ${nota.filial} · ${nota.entrada ? "entrada" : "saída"}`);
-    $("#aviso_nota").html(e.motivo ? `<div class="alert alert-${e.pode ? "info" : "warning"}"><i class="fas fa-info-circle mr-1"></i>${escapar(e.motivo)}</div>` : "");
+    const alerta = (cor, icone, texto) => `<div class="alert alert-${cor}"><i class="fas ${icone} mr-1"></i>${escapar(texto)}</div>`;
+    $("#aviso_nota").html([
+        e.motivo ? alerta(e.pode ? "info" : "warning", "fa-info-circle", e.motivo) : "",
+        ...(e.pode ? nota.avisos || [] : []).map((a) => alerta("warning", "fa-exclamation-triangle", a)),
+    ].join(""));
     desenharTotais();
     $("#card_itens").toggleClass("d-none", !nota.itens.length);
     $("#total_itens").text(`(${nota.itens.length})`);
@@ -275,9 +283,11 @@ function mostrarComparacao({ titulo, descricao, dados, aoGravar }) {
     });
 }
 
-async function gravou(r, erro) {
-    if (!r.ok) { avisarErroApi(r, erro); return false; }
-    toastr.success(escapar(r.dados.message));
+/** Grava e recarrega a nota; devolve false se a API recusou ou se o usuário não confirmou o SPED já gerado. */
+async function gravar(metodo, url, corpo, erro) {
+    const dados = await comConfirmacaoSped(metodo, url, corpo, erro);
+    if (!dados) return false;
+    toastr.success(escapar(dados.message));
     await carregar();
     return true;
 }
@@ -304,7 +314,7 @@ $("#btnSalvar").on("click", async function () {
         if (!r.dados.diferencas.itens.length && !r.dados.diferencas.totais.length) { toastr.info("Nada foi alterado."); return; }
         mostrarComparacao({
             titulo: "Conferir a alteração", descricao: `NF ${escapar(nota.numero)} · nada foi gravado ainda`, dados: r.dados,
-            aoGravar: async () => gravou(await api_requisicao("PUT", rota(), corpo), "Não foi possível alterar os tributos"),
+            aoGravar: () => gravar("PUT", rota(), corpo, "Não foi possível alterar os tributos"),
         });
     } finally {
         $b.prop("disabled", false);
@@ -335,7 +345,7 @@ $("#btnRecalcular").on("click", async function () {
     if (!r.dados.diferencas.itens.length && !r.dados.diferencas.totais.length) { toastr.info(escapar(r.dados.message)); return; }
     mostrarComparacao({
         titulo: "Recalcular pelas regras", descricao: `NF ${escapar(nota.numero)} · nada foi gravado ainda. Os impostos digitados são trocados pelos das regras fiscais.`, dados: r.dados,
-        aoGravar: async () => gravou(await api_requisicao("POST", rota("/recalcular"), { ...corpo, gravar: true }), "Não foi possível recalcular os tributos"),
+        aoGravar: () => gravar("POST", rota("/recalcular"), { ...corpo, gravar: true }, "Não foi possível recalcular os tributos"),
     });
 });
 
