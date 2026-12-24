@@ -1,6 +1,8 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { criarPrevia } from "./utils/detalhe.js";
 import { ligarAcoes, imprimir, excluir, MAX_IMPRIMIR } from "./utils/acoes.js";
+import { finalizarSelecionados } from "./utils/finalizar_selecionados.js";
+import { escolherRelacao } from "./utils/relatorios.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
@@ -13,7 +15,7 @@ import { buscarProduto, textoProduto } from "../../helpers/buscas/produto.js";
 /*
  * Compras e Estoque > Lotes de montagem: listagem com filtros na tela (situação "Aberto" por padrão, como o desktop),
  * filtro avançado, colunas escolhidas, seleção (exclusão em lote, tudo ou nada), exportação (planilha, CSV, lista em
- * PDF e a ficha de cada lote selecionado), prévia ao lado e o menu "Mais ações" (finalizar, reabrir, consultas...).
+ * PDF, relação de lotes e a ficha de cada lote selecionado), finalização dos selecionados, prévia ao lado e o menu "Mais ações" (finalizar, reabrir, consultas...).
  */
 
 const CHAVE_FILTROS = "lotes_montagem_filtros";
@@ -105,17 +107,19 @@ $(async function () {
     });
     const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("lotes_montagem")]);
 
-    const atualizarBotaoRemover = () => {
+    const atualizarBotoesSelecao = () => {
         const n = tabela ? tabela.column(0).checkboxes.selected().count() : 0;
-        $("#btnRemover").prop("disabled", !n && !$("#btnRemover").attr("data-sem-permissao")).find("span").text(n ? `Excluir (${n})` : "Excluir");
+        [["#btnRemover", "Excluir"], ["#btnFinalizarSelecionados", "Finalizar"]].forEach(([id, texto]) => {
+            $(id).prop("disabled", !n && !$(id).attr("data-sem-permissao")).find("span").text(n ? `${texto} (${n})` : texto);
+        });
     };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: (total) => { descreverFiltros(total); atualizarBotaoRemover(); }, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: (total) => { descreverFiltros(total); atualizarBotoesSelecao(); }, colunas: colunasEscolhidas(colunasGrid) }));
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "lotes_montagem", estado: colunasGrid, aoAplicar: montarGrid }));
-    $("#grid-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#grid-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotoesSelecao));
 
     // Prévia: clique na linha abre ao lado; duplo clique, Enter ou "Abrir lote" abre a visualização
     const abrirLote = (codigo) => { location.href = `${base()}/purchase/assembly_batch/view/${codigo}`; };
@@ -143,6 +147,16 @@ $(async function () {
         excluir(tabela.column(0).checkboxes.selected().toArray(), aposExcluir);
     });
 
+    // Finalização dos selecionados: um por vez, e o que não puder continua aberto, com o motivo
+    $("#btnFinalizarSelecionados").on("click", function () {
+        if (this.hasAttribute("data-sem-permissao")) return;
+        finalizarSelecionados(tabela.column(0).checkboxes.selected().toArray(), () => {
+            tabela.column(0).checkboxes.deselectAll();
+            previa.fechar && previa.fechar();
+            recarregar();
+        });
+    });
+
     $("#btn_filtro_produto").on("click", () => buscarProduto({
         titulo: "Produto do lote",
         params: {},
@@ -167,9 +181,7 @@ $(async function () {
     });
 
     // Exporta todos os lotes com os filtros e a ordem atuais (selecionados, se houver)
-    $(".btn-exportar").on("click", function (e) {
-        e.preventDefault();
-        const formato = $(this).data("formato");
+    const exportar = (formato, relatorio = {}) => {
         const [coluna, direcao] = tabela.order()[0] || [1, "desc"];
         const filtros = lerFiltros();
         const extras = {
@@ -181,10 +193,20 @@ $(async function () {
         if (filtros.avancado) extras.avancado_texto = filtroAvancado.descricao();
         const selecionados = tabela.column(0).checkboxes.selected().toArray();
         if (selecionados.length) extras.codigos = selecionados.join(",");
-        const params = new URLSearchParams({ ...filtros, ...extras, ordem: ordenacao[coluna] || "codigo", direcao });
+        const params = new URLSearchParams({ ...filtros, ...extras, ...relatorio, ordem: ordenacao[coluna] || "codigo", direcao });
         const url = `${base()}/purchase/assembly_batch/exportar/${formato}?${params}`;
-        const titulo = $(".tela-cabecalho h1").first().text().trim();
+        const titulo = relatorio.relatorio ? "Relação de lotes de montagem" : $(".tela-cabecalho h1").first().text().trim();
         abrirExportacao(selecionados.length ? { url, formato, total: selecionados.length, titulo } : { url, formato, tabela, titulo });
+    };
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        exportar($(this).data("formato"));
+    });
+    // Relação de lotes: um produto por linha, agrupada, com os mesmos filtros (ou os selecionados)
+    $(".btn-relacao").on("click", async (e) => {
+        e.preventDefault();
+        const o = await escolherRelacao(tabela.column(0).checkboxes.selected().count());
+        if (o) exportar(o.formato, { relatorio: "relacao", agrupar: o.agrupar, composicao: o.composicao ? 1 : "" });
     });
 
     // Ficha de cada lote selecionado (até 10 por vez)

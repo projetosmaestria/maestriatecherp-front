@@ -1855,6 +1855,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('annual_statement_lines/(:num)', 'Annual_statement_lines::index/$1');
         $routes->get('delinquency_rate', 'Delinquency_rate::index');
         $routes->get('delinquency_rate/exportar/(:alpha)', 'Delinquency_rate::exportar/$1');
+        $routes->get('condominium_receivable', 'Condominium_receivable::index');
+        $routes->get('condominium_receivable/exportar/(:alpha)', 'Condominium_receivable::exportar/$1');
         // Contábil > Previsão e realização (previsto no cenário × realizado na competência; permissão 169.02; só leitura)
         $routes->get('forecast_actual', 'Forecast_actual::index');
         $routes->get('forecast_actual/exportar/(:alpha)', 'Forecast_actual::exportar/$1');

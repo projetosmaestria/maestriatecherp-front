@@ -10,7 +10,8 @@ import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colabo
  * relatorioComissaoMontagem.fr3, permissão 063.05).
  * Filtros do desktop (período por finalização ou abertura, situação do lote, setor, produto, responsável, lote e
  * agrupamento) e a grid na ordem do agrupamento, com uma linha de cabeçalho por grupo que traz o subtotal do grupo
- * inteiro (API /comissao_montagem, paginada no servidor).
+ * inteiro (API /comissao_montagem, paginada no servidor). "Insumos" mostra os componentes de cada produto do lote e
+ * "Valores: Ocultar" tira a comissão da tela e dos arquivos (vira um controle da montagem).
  */
 
 const CHAVE_FILTROS = "comissao_montagem_filtros";
@@ -21,7 +22,7 @@ const padrao = () => {
     const d = hoje();
     return {
         periodo: "finalizacao", data_inicial: iso(new Date(d.getFullYear(), d.getMonth(), 1)), data_final: iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)),
-        situacao: "todos", agrupar: "lote", setor: "", produto: "", produto_texto: "", responsavel: "", responsavel_texto: "", lote: "",
+        situacao: "todos", agrupar: "lote", insumos: "", valores: "1", setor: "", produto: "", produto_texto: "", responsavel: "", responsavel_texto: "", lote: "",
     };
 };
 const MAIS_FILTROS = ["setor", "produto", "responsavel", "lote"];
@@ -44,6 +45,8 @@ function lerFiltrosTela() {
         data_final: $("#filtro_data_final").val() || "",
         situacao: $("#filtro_situacao").val() || "todos",
         agrupar: $("#filtro_agrupar").val() || "lote",
+        insumos: $("#filtro_insumos").val() || "",
+        valores: $("#filtro_valores").val() || "1",
         setor: $("#filtro_setor").val() || "",
         produto: $("#filtro_produto").val() || "",
         produto_texto: $("#filtro_produto_texto").val() || "",
@@ -57,7 +60,7 @@ function lerFiltrosTela() {
 function parametros(f = lerFiltrosTela()) {
     const p = {
         periodo: f.periodo, data_inicial: f.data_inicial, data_final: f.data_final, situacao: f.situacao, agrupar: f.agrupar,
-        setor: f.setor, produto: f.produto, responsavel: f.responsavel, lote: f.lote,
+        setor: f.setor, produto: f.produto, responsavel: f.responsavel, lote: f.lote, insumos: f.insumos,
     };
     return Object.fromEntries(Object.entries(p).filter(([, v]) => v !== ""));
 }
@@ -82,6 +85,8 @@ function aplicarFiltros(f) {
     $("#filtro_data_final").val(f.data_final || "");
     $("#filtro_situacao").val(f.situacao || "todos");
     $("#filtro_agrupar").val(f.agrupar || "lote");
+    $("#filtro_insumos").val(f.insumos || "");
+    $("#filtro_valores").val(f.valores || "1");
     $("#filtro_setor").val(f.setor || "").trigger("change.select2");
     definirCampo("produto", f.produto, f.produto_texto);
     definirCampo("responsavel", f.responsavel, f.responsavel_texto);
@@ -98,6 +103,7 @@ function contarMaisFiltros() {
 function guardarFiltros() {
     try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltrosTela())); } catch (e) { /* armazenamento indisponível */ }
 }
+const mostraValores = () => $("#filtro_valores").val() !== "N";
 const lerSalvo = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { return null; } };
 
 const textoSetor = () => ($("#filtro_setor").val() ? $("#filtro_setor option:selected").text() : "");
@@ -125,25 +131,32 @@ function descrever() {
         `<span>Lotes: <b>${t.lotes.toLocaleString("pt-BR")}</b></span>`,
         `<span>Linhas: <b>${t.registros.toLocaleString("pt-BR")}</b></span>`,
         `<span title="Soma dos subtotais de quantidade de cada grupo">Quantidade: <b>${q(t.produzido)}</b></span>`,
-        `<span>Comissão: <b>${moeda(t.comissao)}</b></span>`,
-        t.sem_valor ? `<span class="text-warning" title="Produto sem valor no cadastro de comissão sobre montagem para a empresa e o setor do lote: comissão 0"><i class="fas fa-exclamation-triangle mr-1"></i>${plural(t.sem_valor, "linha sem valor cadastrado", "linhas sem valor cadastrado")}</span>` : "",
+        mostraValores() ? `<span>Comissão: <b>${moeda(t.comissao)}</b></span>` : "",
+        t.sem_valor && mostraValores() ? `<span class="text-warning" title="Produto sem valor no cadastro de comissão sobre montagem para a empresa e o setor do lote: comissão 0"><i class="fas fa-exclamation-triangle mr-1"></i>${plural(t.sem_valor, "linha sem valor cadastrado", "linhas sem valor cadastrado")}</span>` : "",
     ].filter(Boolean).join(""));
 
     const r = (resposta && resposta.contexto && resposta.contexto.regra_lote_grande) || (opcoes && opcoes.regra_lote_grande);
-    $("#legenda_regra").html(r ? `<span class="cm-marca">(*)</span> Lote grande: produto do grupo ${r.grupo}, subgrupo ${r.subgrupo} com ${r.minimo} ou mais produzidos divide a quantidade entre os responsáveis do lote; com mais de um responsável, ${moeda(r.valorDividido)} por unidade (regra do relatório do desktop).` : "");
+    $("#legenda_regra").html(r ? `<span class="cm-marca">(*)</span> Lote grande: produto do grupo ${r.grupo}, subgrupo ${r.subgrupo} com ${r.minimo} ou mais produzidos divide a quantidade entre os responsáveis do lote${mostraValores() ? `; com mais de um responsável, ${moeda(r.valorDividido)} por unidade` : ""} (regra do relatório do desktop).` : "");
 }
 
 /* ---------------------------------------------------------------- grid */
 
 const COLUNAS = [
     { rotulo: "Lote", classe: "text-nowrap", prioridade: 3, celula: (o) => `<span class="grid-numero">${escapar(o.lote)}</span><div class="grid-subtitulo">${o.situacao === "F" ? "Finalizado" : "Aberto"}</div>` },
-    { rotulo: "Setor", classe: "grid-quebra", celula: (o) => (o.setor ? escapar(o.setor_nome || o.setor) : '<span class="text-muted">Sem setor</span>') },
-    { rotulo: "Produto", classe: "grid-quebra", prioridade: 1, celula: (o) => `<div class="grid-titulo">${escapar(`${o.produto} - ${o.descricao}`)}</div>` },
+    { rotulo: "Setor", classe: "grid-quebra", prioridade: 20, celula: (o) => (o.setor ? escapar(o.setor_nome || o.setor) : '<span class="text-muted">Sem setor</span>') },
+    { rotulo: "Produto", classe: "grid-quebra", prioridade: 1, celula: (o) => `<div class="grid-titulo">${escapar(`${o.produto} - ${o.descricao}`)}</div>${listaInsumos(o)}` },
     { rotulo: "Responsável", classe: "grid-quebra", prioridade: 2, celula: celulaResponsavel },
     { rotulo: "Qtde. produzido", classe: "text-right text-nowrap", celula: celulaQuantidade },
-    { rotulo: "Unit. comissão", classe: "text-right text-nowrap", celula: celulaUnitario },
-    { rotulo: "Total comissão", classe: "text-right text-nowrap", prioridade: 1, celula: (o) => `<span class="grid-numero font-weight-bold">${moeda(o.comissao)}</span>` },
+    { rotulo: "Unit. comissão", valor: true, classe: "text-right text-nowrap", celula: celulaUnitario },
+    { rotulo: "Total comissão", valor: true, classe: "text-right text-nowrap", prioridade: 1, celula: (o) => `<span class="grid-numero font-weight-bold">${moeda(o.comissao)}</span>` },
 ];
+
+/** Insumos (componentes) do produto no lote: quantidade e, se diferente, o que já foi montado. */
+function listaInsumos(o) {
+    if (!Array.isArray(o.insumos)) return "";
+    if (!o.insumos.length) return '<div class="grid-subtitulo">Sem insumos no lote</div>';
+    return `<ul class="cm-insumos">${o.insumos.map((i) => `<li>${escapar(`${i.subproduto} - ${i.descricao}`)}: ${q(i.quantidade)} ${escapar(i.unidade)}${i.montada !== i.quantidade ? ` (montado ${q(i.montada)})` : ""}</li>`).join("")}</ul>`;
+}
 
 function celulaResponsavel(o) {
     const outros = o.num_div > 1 && o.responsaveis ? `<div class="grid-subtitulo" title="Responsáveis do lote">Lote: ${escapar(o.responsaveis)}</div>` : "";
@@ -162,7 +175,7 @@ function celulaUnitario(o) {
     return `<span class="grid-numero">${unitario(o.valor_unitario)}</span>`;
 }
 
-const textoSubtotal = (g) => `${plural(g.registros, "linha", "linhas")} · quantidade ${q(g.produzido)} · comissão ${moeda(g.comissao)}`;
+const textoSubtotal = (g) => `${plural(g.registros, "linha", "linhas")} · quantidade ${q(g.produzido)}${mostraValores() ? ` · comissão ${moeda(g.comissao)}` : ""}`;
 
 function montarGrid(aoCarregar) {
     $("#datatable-list-comissao").html(`
@@ -182,7 +195,7 @@ function montarGrid(aoCarregar) {
         lengthMenu: [[25, 50, 100, 200], [25, 50, 100, 200]],
         language: { ...IDIOMA_DATATABLE, processing: "Calculando as comissões…", emptyTable: "Nenhum lote de montagem com responsável no período." },
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
-        columnDefs: COLUNAS.map((c, i) => ({ targets: i, className: c.classe, responsivePriority: c.prioridade || i + 4 })),
+        columnDefs: COLUNAS.map((c, i) => ({ targets: i, className: c.classe, responsivePriority: c.prioridade || i + 4, visible: !c.valor || mostraValores() })),
         ajax: (data, callback) => {
             const vazio = () => callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
             erroFiltro = problemaPeriodo(lerFiltrosTela());
@@ -257,7 +270,11 @@ $(async function () {
     };
     montarGrid(descrever);
 
-    $("#filtro_periodo, #filtro_situacao, #filtro_agrupar, #filtro_setor, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
+    $("#filtro_valores").on("change", () => {
+        tabela.columns(COLUNAS.map((c, i) => (c.valor ? i : -1)).filter((i) => i >= 0)).visible(mostraValores());
+        recarregar();
+    });
+    $("#filtro_periodo, #filtro_situacao, #filtro_agrupar, #filtro_insumos, #filtro_setor, #filtro_data_inicial, #filtro_data_final").on("change", recarregar);
     let temporizador = null;
     $("#filtro_lote").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 450); });
 
@@ -288,7 +305,7 @@ $(async function () {
 
     $("#btnLimparFiltros").on("click", () => {
         aplicarFiltros(padrao());
-        recarregar();
+        $("#filtro_valores").trigger("change");
     });
 
     // Exporta todas as linhas dos filtros (ordem do agrupamento)
@@ -299,6 +316,7 @@ $(async function () {
         const problema = problemaPeriodo(atual);
         if (problema) { toastr["warning"](problema); return; }
         const extras = {
+            valores: mostraValores() ? "" : "N",
             setor_nome: atual.setor ? textoSetor() : "",
             produto_nome: atual.produto ? atual.produto_texto : "",
             responsavel_nome: atual.responsavel ? atual.responsavel_texto : "",

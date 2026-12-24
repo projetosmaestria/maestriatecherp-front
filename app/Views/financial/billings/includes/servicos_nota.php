@@ -21,6 +21,7 @@ $retencao = static function (string $chave, string $rotulo, bool $digita) { ?>
         <h2 class="card-title mr-auto">Serviços <span class="badge badge-light border ml-1" id="servicos_count">0</span></h2>
         <?php /* Só na transação sem produtos: nas outras, o botão do quadro Produtos traz os dois */ ?>
         <button type="button" class="btn btn-sm btn-outline-primary mr-2 d-none" id="btn-pedido-servicos" title="Trazer os serviços de um ou mais pedidos de compra do fornecedor"><i class="fas fa-file-import mr-1"></i> Pedido de compra</button>
+        <button type="button" class="btn btn-sm btn-outline-primary mr-2" id="btn-importar-nfse" title="Preencher a nota com o XML da NFS-e do prestador"><i class="fas fa-file-code mr-1"></i> Importar NFS-e</button>
         <button type="button" class="btn btn-sm btn-primary" id="btn-adicionar-servico"><i class="fas fa-plus mr-1"></i> Adicionar serviço</button>
     </div>
     <div class="card-body p-0">
