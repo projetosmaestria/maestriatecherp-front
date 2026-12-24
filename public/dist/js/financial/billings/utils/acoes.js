@@ -3,6 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela,
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
 import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
+import { abrirGnre } from "./gnre.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
@@ -52,6 +53,8 @@ export function itensMenu(f) {
             ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
         ]],
         ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
+        // Guia GNRE (./gnre.js): só na saída, como no desktop
+        ...(entrada ? [] : [["Guia GNRE", [["gnre-gerar", "fa-file-invoice", "Gerar guia GNRE", { indisponivel: f.cancelada === "S" ? "O faturamento está cancelado." : "" }], ["gnre-alterar", "fa-pen-square", "Alterar dados da GNRE"]]]]),
         ["Alterar", [
             ["dados", "fa-edit", "Alterar outros dados"],
             ["vendedores", "fa-user-tie", "Vendedores / compradores"],
@@ -164,6 +167,8 @@ export function ligarAcoesFaturamento() {
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
             case "tributos-espelho": abrirTributos(codigo, true); break;
+            case "gnre-gerar":
+            case "gnre-alterar": abrirGnre(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "dados": abrirDados(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "vendedores": abrirVendedores(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "rastreio": abrirRastreamento(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
