@@ -12,6 +12,7 @@ import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
 import { abrirGnreLote } from "./utils/gnre_lote.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
+import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
@@ -246,6 +247,9 @@ $(async function () {
         e.preventDefault();
         if ($(this).is("[data-sem-permissao]")) return;
         abrirGnreLote({ notas: tabela.column(0).checkboxes.selected().toArray(), filtros: lerFiltros(), aoMudar: () => tabela.ajax.reload(null, false) });
+    });
+    $("#btnSituacaoSefaz").on("click", function () {
+        if (!$(this).is("[data-sem-permissao]")) abrirSituacaoSefaz();
     });
     // Alterações pelo "Mais ações" (vendedores, dados, rastreamento, chave...): atualiza a grid e a prévia
     document.addEventListener("faturamento-alterado", () => {

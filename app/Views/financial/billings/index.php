@@ -26,6 +26,9 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                         <a class="dropdown-item" href="#" id="btnGnreLote" <?= bloqueio_permissao('710.01') ?>><i class="fas fa-file-invoice text-secondary mr-2"></i>Guias GNRE das notas filtradas</a>
                     </div>
                 </div>
+                <button type="button" class="btn btn-outline-secondary" id="btnSituacaoSefaz" <?= bloqueio_permissao('033.20') ?> title="Ver se a SEFAZ está recebendo a NF-e e a NFC-e">
+                    <i class="fas fa-satellite-dish mr-1"></i> Situação da SEFAZ
+                </button>
                 <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
                     <i class="fas fa-tags mr-1"></i> Etiquetas
                 </button>

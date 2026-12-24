@@ -3,6 +3,7 @@ import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela,
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
 import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
+import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
 import { abrirGnre } from "./gnre.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
@@ -43,6 +44,7 @@ export function itensMenu(f) {
             ["recuperar-xml", "fa-file-import", "Recuperar XML", { ...fora, permissao: "xml" }],
             ["email", "fa-envelope", `Enviar a ${doc.nome} por e-mail`, fora],
             ...(entrada || doc.tipo === "nfse" ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
+            ...(doc.tipo === "nfse" ? [] : [["sefaz", "fa-satellite-dish", "Situação da SEFAZ", { permissao: "xml" }]]),
         ]],
         // Impressos gerados pelo SAX Web (./documentos.js); o DANFE continua no SAX desktop
         ["Impressos", [
@@ -159,6 +161,7 @@ export function ligarAcoesFaturamento() {
             case "xml-cancelamento": baixarXml(codigo, true); break;
             case "recuperar-xml": recuperarXml(codigo); break;
             case "email": enviarEmail(codigo); break;
+            case "sefaz": abrirSituacaoSefaz((notas.get(String(codigo)) || {}).filial); break;
             case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
             case "imprimir": imprimirFaturamento(codigo); break;
