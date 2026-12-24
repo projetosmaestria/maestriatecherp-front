@@ -33,7 +33,7 @@
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?> <?= bloqueio_permissao('169.02', 'data-aviso-condominio') ?>>
+<div class="content tela" <?= bloqueio_permissao('176.01', 'data-aviso-encerrar') ?> <?= bloqueio_permissao('176.01', 'data-aviso-estornar') ?> <?= bloqueio_permissao('167.01', 'data-aviso-balancete') ?> <?= bloqueio_permissao('169.02', 'data-aviso-condominio') ?>>
     <div class="container-fluid">
         <div class="card tn-card-filtros">
             <div class="card-body pb-2">
