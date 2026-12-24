@@ -127,7 +127,7 @@ function linhaHtml(it, n) {
                     <div class="form-group">
                         <label for="item_pedido_${it.uid}">Pedido de venda</label>
                         <input type="text" id="item_pedido_${it.uid}" class="form-control item-pedido" inputmode="numeric" placeholder="Opcional" value="${escapar(it.pedido || "")}" ${trava}>
-                        ${Number(it.pedido) && Number(it.sequencia) ? `<div class="ajuda">Item ${escapar(it.sequencia)} do pedido</div>` : ""}
+                        ${Number(it.pedido) && Number(it.sequencia) && !it.criar_montagem ? `<div class="ajuda">Item ${escapar(it.sequencia)} do pedido</div>` : ""}
                     </div>
                 </div>
                 <div class="col-12">
