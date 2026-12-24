@@ -2431,6 +2431,7 @@ if (!function_exists('permissoes_grupos')) {
                     '114' => ['cotar o frete (pela Datafrete ou manual) na cotação de volumes', 'Pemitir cotar frete manual/por integração na cotação de volumes'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '20' => ['gerar e imprimir as etiquetas dos Correios e montar a pré-lista de postagem', 'Sincronizar Dados Correios'],
                     '11' => ['alterar os vínculos dos cadastros com a Mercos e enviar a fila de envio à Mercos', 'Sincronizar Dados Mercos'],
                     '13' => ['sincronizar e reprocessar os pedidos da Mercos', 'Sincronizar Pedidos Mercos'],
                     '14' => ['descartar pendências dos pedidos e da fila de envio à Mercos', 'Excluir Pendências Mercos'],

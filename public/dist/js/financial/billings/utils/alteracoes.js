@@ -177,7 +177,7 @@ export async function abrirRastreamento(codigo, titulo, aoMudar) {
             ${campo("rf_data_entrega", "Entrega", `<input type="datetime-local" id="rf_data_entrega" class="form-control" value="${escapar(x.data_entrega || "")}" ${trava}>`, "col-12 col-sm-4")}
         </div>
         <div class="form-group mb-0"><label for="rf_obs_rastreio">Observações</label><textarea id="rf_obs_rastreio" class="form-control" rows="2" ${trava}>${escapar(x.observacoes || "")}</textarea></div>
-        <p class="ajuda mt-2 mb-0">As integrações de rastreio com transportadoras (Skyhub, Intelipost, Correios) continuam no SAX desktop.</p>`);
+        <p class="ajuda mt-2 mb-0">O código da etiqueta dos Correios entra aqui sozinho quando a etiqueta é gerada. As integrações com a Skyhub e a Intelipost continuam no SAX desktop.</p>`);
     if (!r.dados.pode_alterar) {
         $m.find(".modal-body").prepend(`<div class="alert alert-light border small">Só consulta: para gravar é preciso a permissão ${escapar(r.dados.permissao.codigo)} (${escapar(r.dados.permissao.nome)}).</div>`);
         return;
