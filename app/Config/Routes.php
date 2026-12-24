@@ -10,6 +10,9 @@ use CodeIgniter\Router\RouteCollection;
  */
 
 $routes->group('', ['filter'=>'auth'], function($routes) {
+    // Autorização do assistente de IA (Claude, ChatGPT), aberta por ele no navegador
+    $routes->get('assistente/autorizar', 'Assistente::autorizar');
+    $routes->post('assistente/responder', 'Assistente::responder');
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
     // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela
@@ -1285,6 +1288,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('fiscal_term_text', 'Fiscal_term_text::index');
         $routes->get('payslip_text', 'Payslip_text::index');
         $routes->get('product_index', 'Product_index::index');
+        // Parâmetros > Assistentes conectados (assistentes de IA; 1073)
+        $routes->get('assistentes', 'Assistentes::index');
+        $routes->get('assistentes/exportar/(:alpha)', 'Assistentes::exportar/$1');
         // Parâmetros > Tabela IBPT (percentuais aproximados dos tributos; 1072)
         $routes->get('ibpt', 'Ibpt::index');
         $routes->get('ibpt/exportar/(:alpha)', 'Ibpt::exportar/$1');

@@ -1062,6 +1062,7 @@
 					]],
 					['Usuários e eventos', 'fa-history', [
 						['Log de usuário', 'fa-history', 'param/user_log', '065.01', 'Param\UserLog'],
+						['Assistentes conectados', 'fa-robot', 'param/assistentes', '1073.01|1073.03', 'Param\Assistentes'],
 						['Usuários logados', 'fa-users', 'param/logged_users', '065.01', 'Param\Logged_users'],
 						['Eventos de impressão', 'fa-print', 'param/print_events', '065.01', 'Param\Print_events'],
 						['Eventos de custos e preços', 'fa-chart-line', 'param/cost_events', '338.01', 'Param\Cost_events'],

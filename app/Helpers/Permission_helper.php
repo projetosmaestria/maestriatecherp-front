@@ -2169,6 +2169,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
             ],
+            // Parâmetros > Assistentes conectados (permissão criada pelo SAX Web; .02 Ações pelo assistente está reservada)
+            '1073' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1073 - Assistentes de IA',
+                'funcoes' => ['01' => ['conectar assistentes de IA', 'Conectar assistente'], '02' => ['fazer ações pelo assistente de IA', 'Ações pelo assistente'],
+                    '03' => ['ver e cancelar os assistentes de outros colaboradores', 'Ver e cancelar conexões de todos']],
+            ],
             // Parâmetros > Tabela IBPT (permissão criada pelo SAX Web; no desktop a importação não confere nenhuma)
             '1072' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1072 - Tabela IBPT',
