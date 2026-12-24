@@ -36,7 +36,7 @@
 <div class="content tela" <?= bloqueio_permissao('053.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('053.02', 'data-aviso-copiar') ?>
     <?= bloqueio_permissao('053.04', 'data-aviso-imprimir') ?> <?= bloqueio_permissao('053.05', 'data-aviso-cancelar') ?> <?= bloqueio_permissao('053.05', 'data-aviso-estornar') ?>
     <?= bloqueio_permissao(['053.06', '053.11'], 'data-aviso-efetuar') ?> <?= bloqueio_permissao('009.01', 'data-aviso-produto') ?>
-    <?= bloqueio_permissao('051.01', 'data-aviso-movimentacao') ?>>
+    <?= bloqueio_permissao('051.01', 'data-aviso-movimentacao') ?> <?= bloqueio_permissao('052.01', 'data-aviso-relatorio-op') ?>>
     <div class="container-fluid">
         <div class="card mb-3">
             <div class="card-body py-2">
