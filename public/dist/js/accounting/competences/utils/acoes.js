@@ -7,7 +7,8 @@ import { itensMenu as montarItens, escapar } from "../../../helpers/acoes_regist
  * (u_ConsultaCompetencia.pas, PopupMenu) que valem na web. Estornar encerramento exige a 176.01 (Apuração de
  * Resultados), como no desktop; sem ela o item aparece e o clique mostra o aviso (data-aviso-estornar na .tela).
  * "Balancete desta competência" abre Contábil > Balancete já na empresa e na competência (167.01, data-aviso-balancete).
- * Apuração e Condomínio e Publicidade a Receber continuam no SAX desktop.
+ * "Condomínio e publicidade a receber" abre a tela na empresa e no mês da competência (169.02, data-aviso-condominio).
+ * A apuração continua no SAX desktop.
  */
 
 /** Itens do menu "Mais ações" de uma competência da grid ou da tela do registro. */
@@ -19,6 +20,7 @@ export function itensMenu(r) {
         ]],
         ["Relatórios", [
             ["balancete", "fa-balance-scale", "Balancete desta competência"],
+            ["condominio", "fa-file-invoice-dollar", "Condomínio e publicidade a receber"],
         ]],
     ], { atributo: "acao-competencia", codigo: r.codigo });
 }
@@ -85,6 +87,20 @@ export async function abrirBalancete(codigo) {
     location.href = `${window.base_url}/accounting/trial_balance`;
 }
 
+/** Abre Condomínio e publicidade a receber na empresa e no mês da competência. */
+export async function abrirCondominio(codigo) {
+    const r = await api_get_id("/competencia/", codigo);
+    if (!r || r.codigo === undefined) {
+        Swal.fire({ icon: "error", title: "Competência não encontrada" });
+        return;
+    }
+    sessionStorage.setItem("contabil_condominio_publicidade_filtros", JSON.stringify({
+        filiais: String(r.filial || ""),
+        mes: `${r.exercicio}-${String(r.mes).padStart(2, "0")}`,
+    }));
+    location.href = `${window.base_url}/accounting/condominium_receivable`;
+}
+
 /** Liga os cliques dos itens do menu (grid e tela do registro); aoConcluir recarrega o que estiver na tela. */
 export function ligarAcoes(container, aoConcluir) {
     $(container).on("click", "[data-acao-competencia]", async function (e) {
@@ -93,6 +109,10 @@ export function ligarAcoes(container, aoConcluir) {
         const codigo = $(this).attr("data-codigo");
         if (acao === "balancete") {
             abrirBalancete(codigo);
+            return;
+        }
+        if (acao === "condominio") {
+            abrirCondominio(codigo);
             return;
         }
         if (acao === "estornar" && (await estornarEncerramento(codigo)) && aoConcluir) aoConcluir();

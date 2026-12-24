@@ -1,6 +1,7 @@
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
-import { escapar, moeda, dataBr, janela, consultar as consultarApi, falhou, tabela as tabelaHtml } from "../../helpers/acoes_registro.js";
+import { escapar, moeda } from "../../helpers/acoes_registro.js";
+import { abrirTitulosReceber } from "../utils/titulos_receber.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 
 /*
@@ -271,40 +272,15 @@ async function abrirRazao(linha, filial) {
 async function abrirTitulos(linha, tipo) {
     if (negado("titulos")) return;
     const nome = tipo === "12m" ? "Vencido nos 12 meses" : "Vencido total";
-    const $m = janela(`${nome} — ${escapar(linha.rotulo)}`, "Títulos a receber vencidos e sem pagamento no fim do mês");
     const params = new URLSearchParams({ filiais: ultimo.filtros.filiais.join(","), periodo: linha.periodo, tipo });
-    let d;
-    try {
-        d = await consultarApi(`/contabil_taxa_inadimplencia/titulos?${params.toString()}`);
-    } catch (r) {
-        falhou($m, r);
-        return;
-    }
-    const empresas = new Map((ultimo.empresas || []).map((e) => [Number(e.filial), e.nome]));
-    const linhas = d.data.map((t) => `<tr>
-        <td><div class="grid-titulo">${escapar(t.cliente_nome || `Cliente ${t.cliente}`)}</div>
-            <div class="grid-subtitulo">${escapar(`${t.filial} - ${empresas.get(t.filial) || ""}`)}</div></td>
-        <td class="text-nowrap">${escapar(t.documento)}${t.parcela ? `<span class="text-muted">/${escapar(t.parcela)}</span>` : ""}</td>
-        <td class="text-nowrap">${escapar(t.competencia)}</td>
-        <td class="text-nowrap">${dataBr(t.vencimento)}</td>
-        <td class="text-right text-nowrap">${t.dias_atraso} ${t.dias_atraso === 1 ? "dia" : "dias"}</td>
-        <td class="text-nowrap">${t.pago_em ? `<span class="badge badge-light border" title="Pago depois do fim do mês">pago em ${dataBr(t.pago_em)}</span>` : '<span class="badge badge-danger">em aberto</span>'}</td>
-        <td class="text-right"><span class="grid-numero text-nowrap">${valor(t.valor)}</span></td>
-    </tr>`);
-    const resumoTexto = [
-        `<strong>${d.total.toLocaleString("pt-BR")}</strong> ${d.total === 1 ? "título" : "títulos"}`,
-        `<strong>${moeda(d.valor)}</strong>`,
-        `posição em ${dataBr(d.data_posicao)}`,
-    ];
-    if (d.total > d.data.length) resumoTexto.push(`mostrando os ${d.data.length.toLocaleString("pt-BR")} mais antigos`);
-    const ocultos = d.ocultos
-        ? `<div class="alert alert-light border small mb-2"><i class="fas fa-info-circle text-info mr-1"></i>${d.ocultos.toLocaleString("pt-BR")} ${d.ocultos === 1 ? "título não aparece" : "títulos não aparecem"} por causa das suas permissões em Recebimentos (só os seus títulos ou do seu departamento); ${d.ocultos === 1 ? "ele entra" : "eles entram"} no valor da taxa.</div>`
-        : "";
-    $m.find(".modal-body").html(`<div class="tela-resumo mb-2">${resumoTexto.join(" · ")}</div>${ocultos}${tabelaHtml(
-        [["Cliente"], ["Documento"], ["Competência"], ["Vencimento"], ["Atraso", true], ["Situação"], ["Valor", true]],
-        linhas,
-        "Nenhum título vencido neste mês.",
-    )}`);
+    await abrirTitulosReceber({
+        titulo: `${nome} — ${escapar(linha.rotulo)}`,
+        subtitulo: "Títulos a receber vencidos e sem pagamento no fim do mês",
+        url: `/contabil_taxa_inadimplencia/titulos?${params.toString()}`,
+        empresas: ultimo.empresas,
+        vazio: "Nenhum título vencido neste mês.",
+        onde: "no valor da taxa",
+    });
 }
 
 function exportar(formato) {

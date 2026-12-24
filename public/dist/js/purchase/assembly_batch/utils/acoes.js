@@ -47,16 +47,42 @@ export function avisarErro(res, titulo) {
     return avisarErroApi(res, titulo);
 }
 
+const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** "Criar Montagem": mostra o que muda no pedido (total e avisos dos impostos) e devolve as chaves aceitas, ou null. */
+async function confirmarTroca(confirmacoes) {
+    const blocos = confirmacoes.map((c) => `
+        <div class="text-left mb-3">
+            <b>Pedido ${escapar(c.pedido)}</b>
+            ${c.mudou_total ? `<div>O total passa de <b>${moeda(c.total_anterior)}</b> para <b>${moeda(c.total_novo)}</b> (${c.total_novo > c.total_anterior ? "+" : "−"} ${moeda(Math.abs(c.total_novo - c.total_anterior))}). As parcelas não mudam.</div>` : `<div>O total continua ${moeda(c.total_novo)}.</div>`}
+            ${c.avisos.length ? `<div class="mt-1">No cálculo dos impostos:</div><ul class="small mb-0 pl-3">${c.avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}
+        </div>`).join("");
+    const r = await Swal.fire({
+        icon: "warning",
+        title: "Confira a troca no pedido",
+        html: `<p class="text-left mb-2">Os itens do pedido serão trocados pelo produto montado. Nada foi gravado ainda.</p>${blocos}`,
+        showCancelButton: true, confirmButtonText: "Trocar e finalizar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
+    });
+    return r.isConfirmed ? confirmacoes.map((c) => c.chave) : null;
+}
+
 /**
  * POST /lote_montagem/:id/efetivar com os lotes/séries: quando a API pede os lotes (422 com lotes_necessarios: produto
  * montado e componentes que controlam lote sem separação no lote), abre a distribuição de cada item e repete com eles.
+ * Em lote de "Criar Montagem", a API pode pedir a confirmação da troca no pedido (422 confirmar_montagem).
  * Devolve a resposta, ou null quando o usuário cancela (o lote continua aberto).
  */
 async function efetivarComLotes(codigo) {
     let lotes = [];
+    let confirmacoes = [];
     let r = null;
-    for (let tentativa = 0; tentativa < 3; tentativa++) {
-        r = await api_requisicao("POST", `/lote_montagem/${codigo}/efetivar`, { lotes });
+    for (let tentativa = 0; tentativa < 5; tentativa++) {
+        r = await api_requisicao("POST", `/lote_montagem/${codigo}/efetivar`, { lotes, confirmacoes });
+        if (r && !r.ok && r.dados && r.dados.codigo === "confirmar_montagem") {
+            confirmacoes = await confirmarTroca(r.dados.confirmacoes || []);
+            if (!confirmacoes) return null;
+            continue;
+        }
         const pedidos = r && !r.ok && r.status === 422 && r.dados && Array.isArray(r.dados.lotes_necessarios) ? r.dados.lotes_necessarios : [];
         if (!pedidos.length) return r;
         const escolhidos = await informarLotesPendentes(pedidos);
@@ -71,10 +97,18 @@ async function efetivarComLotes(codigo) {
 
 export async function finalizar(r, aoConcluir) {
     const parcial = Number(r.qtde_produzida) > 0;
+    // Na grid, "produtos" é só o texto: busca o lote para saber se ele é de Criar Montagem
+    let produtos = r.produtos;
+    if (!Array.isArray(produtos)) {
+        const lido = await api_requisicao("GET", `/lote_montagem/${r.codigo}`);
+        produtos = lido.ok ? lido.dados.produtos : [];
+    }
+    const troca = produtos.filter((p) => p.criar_montagem && !(p.produzido >= p.quantidade)).map((p) => p.pedido).filter(Boolean);
     const c = await Swal.fire({
         icon: "question",
         title: `Finalizar o lote ${escapar(r.codigo)}?`,
         html: `<p class="mb-2">Os produtos montados entram no estoque de <b>${escapar(r.setor_nome || `setor ${r.origem}`)}</b> e os componentes saem dele${parcial ? " (só o que ainda falta produzir: parte já foi produzida)" : ""}. Produto ou componente que controla lote/série pede os lotes.</p>
+            ${troca.length ? `<p class="mb-2">Este lote é de <b>Criar Montagem</b>: os componentes saem do pedido ${escapar([...new Set(troca)].join(", "))} e o produto montado entra no lugar.</p>` : ""}
             <p class="small text-muted mb-0">Depois de finalizado, o lote só pode ser reaberto (a reabertura não estorna o estoque).</p>`,
         showCancelButton: true, confirmButtonText: "Finalizar", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
     });
@@ -90,7 +124,7 @@ export async function reabrir(r, aoConcluir) {
     const c = await Swal.fire({
         icon: "warning",
         title: `Reabrir o lote ${escapar(r.codigo)}?`,
-        html: `<p class="mb-2">O lote volta para <b>aberto</b> e pode ser alterado e finalizado de novo. Como no SAX desktop, <b>o estoque movimentado na finalização não é estornado</b>: ao finalizar de novo, só o que faltar produzir é movimentado.</p>`,
+        html: `<p class="mb-2">O lote volta para <b>aberto</b> e pode ser alterado e finalizado de novo. Como no SAX desktop, <b>o estoque movimentado na finalização não é estornado</b>: ao finalizar de novo, só o que faltar produzir é movimentado. Em lote de "Criar Montagem", o pedido continua com o produto montado.</p>`,
         showCancelButton: true, confirmButtonText: "Reabrir", cancelButtonText: "Voltar", confirmButtonColor: "#375265",
     });
     if (!c.isConfirmed) return;
