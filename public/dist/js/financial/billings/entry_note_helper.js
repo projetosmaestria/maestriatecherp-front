@@ -22,6 +22,7 @@ import {
 } from "./utils/cliente_nota.js";
 import { iniciarServicos, conferirServicos, aceitaServicos, totaisServicos, servicosParaCalculo, servicosParaSalvar, problemaServicos, mostrarCalculo } from "./utils/servicos_nota.js";
 import { linhaIbsCbs } from "./utils/ibscbs_nota.js";
+import { linhaCodigo, carregarCodigos, somarRepetido, dataEntradaParaSalvar, problemaDataEntrada } from "./utils/parametros_nota.js";
 import { iniciarTextos, linhaTextos, abrirTextosItem, historicoDaParcela } from "./utils/textos_nota.js";
 import { iniciarAcoesLote, digitarIbsCbs, atualizarLote, caixaItem, linhaOrdem, podeDigitarTributos, rateioDaParcela, limparRateio, lerValor } from "./utils/acoes_lote_nota.js";
 
@@ -730,6 +731,15 @@ $(document).ready(function () {
       // Modo adição: verifica duplicidade
       if (window.empresaVerRepetido === 'S') {
         const produtoExistente = window.produtosSelecionados.find(p => p.id == produto.id);
+        if (produtoExistente && somarRepetido(produtoExistente, produto)) {
+          toastr.info(`Quantidade somada ao item que já estava na nota: ${qtdTexto(produtoExistente.quantidade)} ${escaparHtml(produtoExistente.unidade)}.`);
+          atualizarTabelaProdutos();
+          const indiceSomado = window.produtosSelecionados.indexOf(produtoExistente);
+          if (produtoExistente.contr_lote_serie && !lotesConferem(produtoExistente.lotes, produtoExistente.quantidade)) {
+            $("#modal-quantidade-preco").one("hidden.bs.modal", () => distribuirLotesDoItem(indiceSomado));
+          }
+          return;
+        }
         if (produtoExistente) {
           Swal.fire("Produto Duplicado", "Este produto já foi adicionado na nota e não é permitido repeti-lo.", "error");
           return;
@@ -802,7 +812,7 @@ $(document).ready(function () {
       }
 
       tr.append(`<td class="grid-numero">${caixaItem(produto, index)}${produto.codigo}</td>`);
-      const tdDescricao = $("<td>").text(produto.descricao).append(linhaTextos(produto)).append(linhaXml(produto)).append(linhaPedido(produto)).append(linhaOrigem(produto)).append(linhaOrdem(produto));
+      const tdDescricao = $("<td>").text(produto.descricao).append(linhaCodigo(produto)).append(linhaTextos(produto)).append(linhaXml(produto)).append(linhaPedido(produto)).append(linhaOrigem(produto)).append(linhaOrdem(produto));
       if (produto.contr_lote_serie) {
         const ok = lotesConferem(produto.lotes, produto.quantidade);
         $("<div>").addClass("mt-1").append(
@@ -880,6 +890,7 @@ $(document).ready(function () {
     });
 
     atualizarLote();
+    carregarCodigos(window.produtosSelecionados, atualizarTabelaProdutos);
     totalItensNota = totalGeral;
     atualizarTotalNota();
     recalcularImpostos();
@@ -1621,6 +1632,13 @@ async function SalvarEntryNote() {
     return;
   }
 
+  const problemaEntrada = problemaDataEntrada();
+  if (problemaEntrada) {
+    toastr.error(problemaEntrada);
+    $("#data_entrada").trigger("focus");
+    return;
+  }
+
   const chaveNfe = $("#chave_nfe").val();
   if (chaveNfe && !chaveValida(chaveNfe)) {
     toastr.error("Chave da NF-e inválida: confira os 44 dígitos");
@@ -1714,7 +1732,7 @@ async function SalvarEntryNote() {
     transacao: $("#transacao").val(),
     ...clienteParaSalvar(),
     codigo_cli_for: $("#fornecedor_id").val(),
-    dt_saida_entrada: hojeFormatado,
+    dt_saida_entrada: dataEntradaParaSalvar(),
     data_emissao: $("#data_emissao").val(),
     chave_nfe: chaveNfe || undefined,
     atualizar_custo_medio: atualizarCusto,

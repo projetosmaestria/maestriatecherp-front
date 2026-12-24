@@ -1340,6 +1340,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['lançar notas de entrada e incluir ou remover as fotos delas', 'Acessar'],
                     '02' => ['alterar a data de emissão da nota de entrada', 'Alterar Data de Emissão'],
+                    '03' => ['alterar a data de entrada da nota de entrada', 'Alterar Data de Saída/Entrada'],
                 ],
             ],
             // Cadastro de CT-e pela Consulta CT-e (o desktop não confere permissão; visualizar é a 033.01)
