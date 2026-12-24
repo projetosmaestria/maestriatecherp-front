@@ -12,6 +12,8 @@ test.describe(`${ROTA} (Balanço patrimonial)`, () => {
   test.use({ storageState: arquivoSessao(4) });
 
   test.beforeEach(async ({ page }) => {
+    // Sem o modal de Novidades, que cobre a tela (nada é marcado como visto)
+    await page.route('**/novidade/pendentes*', (rota) => rota.fulfill({ json: { data: [] } }));
     await page.addInitScript((competencia) => {
       if (!sessionStorage.getItem('contabil_balanco_filtros')) {
         sessionStorage.setItem('contabil_balanco_filtros', JSON.stringify({ filial: '31', competencia, nivel: '3', comparar: 'S', zeradas: 'N' }));
