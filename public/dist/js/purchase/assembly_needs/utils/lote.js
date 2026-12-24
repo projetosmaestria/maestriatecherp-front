@@ -45,6 +45,7 @@ export function selosPedido(o) {
     return selos;
 }
 export function selosProduto(o) {
+    if (Number(o.lote_criar_montagem) > 0) return [`<span class="badge badge-info" title="Este item é componente do lote de montagem ${escapar(o.lote_criar_montagem)}: quando o lote for finalizado, ele sai do pedido e o produto montado entra no lugar">Criar Montagem · lote ${escapar(o.lote_criar_montagem)}</span>`];
     if (o.tem_composicao === "N") return ['<span class="badge badge-warning" title="Sem composição na engenharia nem no pedido: ao finalizar o lote, nenhum componente sai do estoque">sem composição</span>'];
     if (o.composicao_personalizada === "S") return ['<span class="badge badge-light border" title="O item do pedido tem composição própria, diferente da engenharia do produto">composição do pedido</span>'];
     return [];

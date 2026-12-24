@@ -1827,6 +1827,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('entries/edit/(:num)', 'Entries::edit/$1');
         $routes->get('entries/view/(:num)', 'Entries::view/$1');
         $routes->get('entries/exportar/(:alpha)', 'Entries::exportar/$1');
+        // Contábil e Escrita > Exportação > Cordilheira (lançamentos contábeis para o sistema do escritório de contabilidade)
+        $routes->get('cordilheira', 'Cordilheira::index');
+        $routes->get('cordilheira/view/(:num)', 'Cordilheira::view/$1');
+        $routes->get('cordilheira/exportar/(:alpha)', 'Cordilheira::exportar/$1');
         // Contábil > Histórico contábil (textos padrão dos lançamentos; permissão 172.01 para tudo, como no desktop)
         $routes->get('histories', 'Histories::index');
         $routes->get('histories/create', 'Histories::create');
@@ -1850,6 +1854,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('annual_statement_lines/(:num)', 'Annual_statement_lines::index/$1');
         $routes->get('delinquency_rate', 'Delinquency_rate::index');
         $routes->get('delinquency_rate/exportar/(:alpha)', 'Delinquency_rate::exportar/$1');
+        $routes->get('condominium_receivable', 'Condominium_receivable::index');
+        $routes->get('condominium_receivable/exportar/(:alpha)', 'Condominium_receivable::exportar/$1');
         // Contábil > Previsão e realização (previsto no cenário × realizado na competência; permissão 169.02; só leitura)
         $routes->get('forecast_actual', 'Forecast_actual::index');
         $routes->get('forecast_actual/exportar/(:alpha)', 'Forecast_actual::exportar/$1');
@@ -1931,6 +1937,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('ncm_assessment/exportar/(:alpha)', 'Ncm_assessment::exportar/$1');
         $routes->get('pis_cofins_assessment', 'Pis_cofins_assessment::index');
         $routes->get('pis_cofins_assessment/exportar/(:alpha)', 'Pis_cofins_assessment::exportar/$1');
+        // Contábil e Escrita > Escrita fiscal > Apurações > Faturamento detalhado (021; desktop CONTABIL/RelFaturDetalhados.pas)
+        $routes->get('detailed_billing', 'Detailed_billing::index');
+        $routes->get('detailed_billing/exportar/(:alpha)', 'Detailed_billing::exportar/$1');
         // Créditos de CBS/IBS (1052)
         $routes->get('ibs_cbs_credits', 'Ibs_cbs_credits::index');
         $routes->get('ibs_cbs_credits/configuracao', 'Ibs_cbs_credits::configuracao');

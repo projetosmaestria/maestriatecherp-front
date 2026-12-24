@@ -380,19 +380,20 @@ if (!function_exists('permissoes_grupos')) {
                 '02' => ['emitir o resumo do balancete', 'Resumo do balancete'],
                 '03' => ['configurar os blocos do resumo do balancete', 'Configurar o resumo'],
             ]],
-            // Contábil > Previsão e realização: a .02 (Relatórios) abre a tela de previsão e realização (com a exportação) e também
-            // emite o demonstrativo anual; a .03 configura as linhas do demonstrativo (função criada pelo SAX Web, também no
-            // PERMISSOES.xml do desktop); a .01 (Lançamentos) não é usada pelo SAX Web
-            '169' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 169 - Previsão e Realização de receitas e despesas', 'objeto' => 'a previsão e realização de receitas e despesas', 'funcoes' => [
-                '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
-                '02' => ['emitir os relatórios de previsão e realização e o demonstrativo anual', 'Relatórios'],
-                '03' => ['configurar as linhas do demonstrativo anual', 'Configurar o demonstrativo anual'],
-            ]],
             // Contábil > Lote de lançamentos e Lançamentos contábeis (no desktop o item se chama 164 - Consulta Lançamentos);
             // a .06 altera e recalcula os lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno), além da .03
             '164' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 164 - Consulta Lançamentos', 'objeto' => 'lotes e lançamentos contábeis', 'funcoes' => [
                 '05' => ['exportar e emitir o relatório de conferência de lotes e lançamentos contábeis', 'Relatório'],
                 '06' => ['alterar ou recalcular lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
+            ]],
+            // Contábil e Escrita > Exportação > Cordilheira (permissão criada pelo SAX Web; no desktop a tela segue a 164)
+            '1070' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 1070 - Exportação contábil (Cordilheira)', 'objeto' => 'a exportação para o Cordilheira', 'funcoes' => [
+                '01' => ['consultar a exportação para o Cordilheira', 'Consultar'],
+                '02' => ['gerar arquivos para o Cordilheira', 'Gerar'],
+                '03' => ['excluir lotes da exportação para o Cordilheira', 'Excluir'],
+                '04' => ['encerrar lotes da exportação para o Cordilheira', 'Encerrar'],
+                '05' => ['reabrir lotes da exportação para o Cordilheira', 'Reabrir'],
+                '06' => ['emitir relatórios da exportação para o Cordilheira', 'Relatórios'],
             ]],
             // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
             // encerra e também gera as diferenças do bloco K280
@@ -409,6 +410,8 @@ if (!function_exists('permissoes_grupos')) {
             ]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (no desktop: Escrita Fiscal > Relatórios > 313)
             '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
+            // Contábil e Escrita > Escrita fiscal > Apurações > Faturamento detalhado (código do desktop, que não o conferia)
+            '021' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 021 - Relatório Detalhado de Faturamentos', 'objeto' => 'o faturamento detalhado', 'funcoes' => ['01' => ['emitir o faturamento detalhado', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do SAX Web, ao lado da 313)
             '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do SAX Web, ao lado da 1050)
@@ -1375,8 +1378,15 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['alterar os tributos do faturamento (digitar CST e alíquotas)', 'Alterar tributos do Faturamento'],
                     '22' => ['ver o total de registros', 'Totalizar Registros'],
                     '23' => ['ver a soma dos valores', 'Totalizar Valores'],
+                    '34' => ['gerar a guia GNRE do faturamento', 'Gerar GNRE'],
                     '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
+                    '37' => ['transmitir a guia GNRE', 'Transmitir GNRE'],
+                    '38' => ['imprimir a guia GNRE', 'Imprimir GNRE'],
+                    // No catálogo as funções 39 e 40 se chamam "Transmitir NFCom" e "Cancelar NFCom", mas são as que o desktop
+                    // confere em "Consultar situação" e "Alterar dados" da GNRE
+                    '39' => ['consultar a situação da guia GNRE', 'Transmitir NFCom'],
+                    '40' => ['alterar os dados da guia GNRE', 'Cancelar NFCom'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
                 ],
@@ -2098,12 +2108,16 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['emitir relatórios e exportar os cenários', 'Relatórios'],
                 ],
             ],
+            // Previsão e realização, também usada pelas telas de Contábil: a .02 (Relatórios) abre a previsão e realização, o
+            // demonstrativo anual, a publicidade, a taxa de inadimplência e o condomínio a receber; a .01 grava as contas e o
+            // saldo da publicidade; a .03 as linhas do demonstrativo (criada pelo SAX Web, também no PERMISSOES.xml do desktop)
             '169' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 169 - Previsão e Realização de Receitas e Despesas',
-                'objeto' => 'previsto x realizado',
+                'objeto' => 'a previsão e realização de receitas e despesas',
                 'funcoes' => [
                     '01' => ['lançar a previsão de receitas e despesas', 'Lançamentos'],
-                    '02' => ['emitir e exportar o previsto x realizado por cenário e por centro de custo', 'Relatório'],
+                    '02' => ['emitir os relatórios de previsão e realização, do demonstrativo anual e dos valores a receber', 'Relatórios'],
+                    '03' => ['configurar as linhas do demonstrativo anual', 'Configurar o demonstrativo anual'],
                 ],
             ],
             '170' => [
