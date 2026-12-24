@@ -14,6 +14,7 @@ import { iniciarItens, desenharItens, atualizarSubtitulos, corpoItens, pendencia
 import { iniciarLote } from "./saida/itens_lote.js";
 import { reaplicarSituacoes } from "./saida/situacao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
+import { oferecerGnre } from "./utils/gnre.js";
 import { condicaoEm } from "../../helpers/acoes_registro.js";
 import {
     iniciarFinanceiro, desenharParcelas, desenharVendedores, desenharReferenciadas, corpoParcelas, corpoHistoricos, pendenciasParcelas, definirTipos,
@@ -498,6 +499,7 @@ async function concluido(d) {
         confirmButtonColor: "#375265", denyButtonColor: "#6c757d",
     });
     if (r.isConfirmed && fiscal) return transmitir(d.nota);
+    await oferecerGnre([d.nota]);
     if ((r.isConfirmed && !fiscal) || (r.isDenied && fiscal)) return abrirNota(d.nota);
     window.location.reload();
 }
@@ -516,7 +518,8 @@ async function transmitir(nota) {
         await Swal.fire({ icon: "error", title: "A nota não foi autorizada", html: `${escapar(resposta.mensagem || "")}<p class="small mt-2 mb-0">A nota continua gravada: corrija e transmita de novo pelo Gerenciador de faturamentos.</p>`, confirmButtonText: "Abrir a nota" });
         return abrirNota(nota);
     }
-    await Swal.fire({ icon: "success", title: "Nota transmitida", confirmButtonText: "Abrir a nota" });
+    await Swal.fire({ icon: "success", title: "Nota transmitida", confirmButtonText: "Continuar" });
+    await oferecerGnre([nota]);
     abrirNota(nota);
 }
 

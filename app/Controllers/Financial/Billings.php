@@ -317,6 +317,44 @@ class Billings extends BaseController
             : $exportacao->xlsx($arquivo, 'Faturamentos', $linhas, $descricaoFiltros, [10], 'E2');
     }
 
+    /**
+     * Relação de divergências da transmissão da GNRE em lote (relatório do uFrmTransmissaoGNReLote do desktop): as guias
+     * que não podem ser enviadas ou foram rejeitadas, com os motivos. GET financial/billings/gnre_divergencias?notas=1,2
+     */
+    public function gnreDivergencias()
+    {
+        if ($negado = $this->semPermissao('710.02')) {
+            return $negado;
+        }
+        $notas = array_slice(array_filter(explode(',', (string) $this->request->getGet('notas')), 'ctype_digit'), 0, 200);
+        if (!$notas) {
+            return $this->response->setStatusCode(422)->setBody('Marque as notas no Gerenciador de faturamentos e gere a relação pela transmissão da GNRE em lote.');
+        }
+        $resposta = $this->curl->request('GET', 'gnre/lote/divergencias', ['http_errors' => false, 'timeout' => 120, 'query' => ['notas' => implode(',', $notas)]]);
+        $dados = json_decode((string) $resposta->getBody());
+        if ($resposta->getStatusCode() !== 200 || !isset($dados->itens)) {
+            return $this->response->setStatusCode($resposta->getStatusCode() === 403 ? 403 : 502)
+                ->setBody(strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar a relação agora. Volte e tente novamente.')));
+        }
+        $colunas = [
+            ['titulo' => 'Nota', 'largura' => '12%'],
+            ['titulo' => 'Cliente', 'largura' => '26%'],
+            ['titulo' => 'UF', 'largura' => '5%'],
+            ['titulo' => 'Imposto', 'largura' => '12%'],
+            ['titulo' => 'Valor', 'largura' => '10%', 'classe' => 'num'],
+            ['titulo' => 'Motivo', 'largura' => '35%'],
+        ];
+        $linhas = array_map(fn($i) => [
+            $i->descricao,
+            $i->cliente,
+            $i->uf,
+            $i->imposto_nome ?? '',
+            isset($i->valor) ? self::moeda($i->valor) : '',
+            implode(' ', $i->motivos),
+        ], $dados->itens);
+        return (new Exportacao($this->curl))->pdf('divergencias-gnre-' . date('Ymd-Hi'), 'Divergências da transmissão da GNRE em lote', $colunas, $linhas, count($notas) . ' nota(s) conferida(s)', 'landscape');
+    }
+
     private function filtros(): array
     {
         $g = fn($nome) => trim((string) $this->request->getGet($nome));
