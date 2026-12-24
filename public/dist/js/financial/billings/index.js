@@ -11,6 +11,7 @@ import { ligarAcoesFaturamento } from "./utils/acoes.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
+import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 
 const CHAVE_FILTROS = "faturamentos_filtros";
@@ -238,6 +239,9 @@ $(async function () {
     $("#btnTransmitirLote").on("click", function () {
         if ($(this).is("[data-sem-permissao]")) return;
         transmitirLote(tabela.column(0).checkboxes.selected().toArray(), () => tabela.ajax.reload(null, false));
+    });
+    $("#btnSituacaoSefaz").on("click", function () {
+        if (!$(this).is("[data-sem-permissao]")) abrirSituacaoSefaz();
     });
     // Alterações pelo "Mais ações" (vendedores, dados, rastreamento, chave...): atualiza a grid e a prévia
     document.addEventListener("faturamento-alterado", () => {
