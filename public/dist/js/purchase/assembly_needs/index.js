@@ -9,13 +9,15 @@ import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colabo
 import { escapar, base } from "../../helpers/acoes_registro.js";
 import { carregarResumo, desenharResumo, definirFiltrosPrevia } from "./utils/detalhe.js";
 import { registro, negado, itensDe, gerarLote, acrescentarLote } from "./utils/lote.js";
+import { criarMontagem } from "./utils/criar_montagem.js";
 import * as montar from "./utils/montar.js";
 
 /*
  * Compras e Estoque > Montagem > Necessidades de montagem (desktop NecProducao.pas, permissão 335): listagem no padrão
  * das telas (filtros na tela salvos na aba, filtro avançado, colunas, seleção, prévia, Mais ações e exportação). A conta é feita na API
  * (/necessidade_montagem); "Montar" é editável na grid e fica no sessionStorage (utils/montar.js). Com os marcados:
- * gerar um lote novo ou acrescentar a um lote aberto do setor (utils/lote.js), pelo formulário do lote.
+ * gerar um lote novo ou acrescentar a um lote aberto do setor (utils/lote.js), pelo formulário do lote; ou "Criar
+ * Montagem", que junta os itens de um pedido num produto montado (utils/criar_montagem.js).
  */
 
 const CHAVE_FILTROS = "necessidade_montagem_filtros";
@@ -267,6 +269,14 @@ $(async function () {
         e.preventDefault();
         if (this.hasAttribute("data-sem-permissao")) return;
         acrescentarLote(itensDe(selecionados()), setorFiltro());
+    });
+    $("#btnCriarMontagem").on("click", function (e) {
+        e.preventDefault();
+        if (this.hasAttribute("data-sem-permissao")) return;
+        criarMontagem(selecionados(), {
+            setores: opcoes.setores, setor: setorFiltro(),
+            aoCriar: () => { desmarcar(); listagem.recalcularNaProxima(); tabela.ajax.reload(null, false); },
+        });
     });
     $(document).on("click", "[data-acao-necessidade]", (e) => {
         e.preventDefault();
