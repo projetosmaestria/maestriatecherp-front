@@ -7,6 +7,7 @@ import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, prioridadeServico,
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade, seloSituacao } from "../utils/listagem.js";
 import { textoTransacao } from "../utils/detalhe.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Regra de CFOP (Nova, Alterar e Ver), como o TCad_RegraCFOP do desktop: CFOP (os 3 últimos dígitos) e o sentido,
@@ -18,6 +19,7 @@ import { textoTransacao } from "../utils/detalhe.js";
 let alterado = false;
 let registro = null;
 let tela = null;
+let seguranca = null; // simulação, data de início e aprovação (helpers/regra_imposto.js)
 const $tela = () => $(".tela").first();
 const opcoes = (pares, atual) => pares.map(([v, t]) => `<option value="${escapar(v)}"${String(v) === String(atual) ? " selected" : ""}>${escapar(t)}</option>`).join("");
 const marcado = (id) => ($(`#${id}`).is(":checked") ? "S" : "N");
@@ -130,7 +132,8 @@ async function confirmarInativacao(d) {
 
 async function salvar(modo) {
     const d = coletar();
-    if (!validar(d) || !await confirmarInativacao(d)) return;
+    if (!validar(d) || !seguranca.podeSalvar() || !await confirmarInativacao(d)) return;
+    Object.assign(d, seguranca.extras());
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
     const r = modo === "edit" ? await api_requisicao("PUT", `/regra_cfop/${$tela().data("id")}`, d) : await api_requisicao("POST", "/regra_cfop/", d);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
@@ -146,6 +149,7 @@ async function salvar(modo) {
         return avisarErroApi(r, "Não foi possível gravar a regra");
     }
     alterado = false;
+    if (await seguranca.concluir(r)) return;
     toastr["success"](r.dados.message, "Sucesso");
     setTimeout(() => (location.href = `${base()}/general/cfop_rules/view/${r.dados.codigo}`), 700);
 }
@@ -204,6 +208,7 @@ export function iniciarFormulario(modo) {
         atualizarCfops();
         atualizarPrioridade();
 
+        if (modo !== "create") avisarPendente({ imposto: "CFOP", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {
             $("#menu_regra").html(menuAcoes(registro));
             ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/cfop_rules`; } });
@@ -216,6 +221,9 @@ export function iniciarFormulario(modo) {
         $("#ent_sai, #dominio").on("change", atualizarCfops);
         $("#cfop").on("input", atualizarCfops).on("blur", function () { if (sufixo()) $(this).val(sufixo()); });
         $("#btn_copiar_regra").on("click", copiarDeOutra);
+        seguranca = await iniciarRegraImposto({
+            imposto: "CFOP", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/cfop_rules", coletar, validar, salvar: () => salvar(modo),
+        });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
         window.addEventListener("beforeunload", (e) => { if (!alterado) return; e.preventDefault(); e.returnValue = ""; });

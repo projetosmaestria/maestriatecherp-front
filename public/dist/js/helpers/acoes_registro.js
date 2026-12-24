@@ -135,7 +135,7 @@ export function falhou($m, r) {
 }
 
 export const tabela = (cabecalho, linhas, vazio) => (linhas.length
-    ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr>${cabecalho.map(([t, d]) => `<th${d ? ' class="text-right"' : ""}>${t}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`
+    ? `<div class="table-responsive"><table class="table table-sm grid-padrao mb-0"><thead><tr>${cabecalho.map(([t, d, classe]) => `<th${d || classe ? ` class="${[d && "text-right", classe].filter(Boolean).join(" ")}"` : ""}>${t}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`
     : `<p class="text-muted mb-0">${vazio}</p>`);
 
 export const cartao = (topo, corpo) => `<div class="border rounded p-2 mb-2"><div class="d-flex flex-wrap justify-content-between" style="gap:.5rem">${topo}</div>${corpo ? `<div class="mt-1">${corpo}</div>` : ""}</div>`;

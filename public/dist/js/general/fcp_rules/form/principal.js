@@ -3,6 +3,7 @@ import { api_get_id } from "../../../helpers/api/get_id.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Cadastro de regra de FCP (criar, editar, visualizar e duplicar), como o SAX desktop (VENDAS/CadRegraFCP.pas):
@@ -14,6 +15,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 
 let alterado = false;
 let leitura = false;
+let seguranca = null; // simulação, data de início e aprovação (helpers/regra_imposto.js)
 let itens = [];
 let tiposItem = {};
 
@@ -219,13 +221,14 @@ function dadosDaTela() {
 }
 
 async function salvar(modo) {
-    if (!validar()) return;
+    if (!validar() || !seguranca.podeSalvar()) return;
+    const dados = { ...dadosDaTela(), ...seguranca.extras() };
 
     const $botao = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Salvando...');
     // A API devolve o motivo (403 com o caminho da permissão, 422 com os problemas, inclusive regra repetida); os dados ficam na tela
     const resultado = modo === "edit"
-        ? await api_requisicao("PUT", "/regra_fcp/" + $("#id").val(), dadosDaTela())
-        : await api_requisicao("POST", "/regra_fcp/", dadosDaTela());
+        ? await api_requisicao("PUT", "/regra_fcp/" + $("#id").val(), dados)
+        : await api_requisicao("POST", "/regra_fcp/", dados);
     if (!resultado.ok) {
         $botao.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
         avisarErroApi(resultado, "Não foi possível salvar a regra de FCP");
@@ -233,6 +236,7 @@ async function salvar(modo) {
     }
 
     alterado = false;
+    if (await seguranca.concluir(resultado)) return;
     toastr["success"](modo === "edit" ? "Regra de FCP atualizada." : "Regra de FCP cadastrada.", "Sucesso");
     setTimeout(voltar, 600);
 }
@@ -308,8 +312,12 @@ export function iniciarFormulario(modo) {
             marcarTipos($(".tipo-produto").map((_, el) => Number(el.value)).get());
             atualizarAplicacao();
         }
+        if (modo !== "create") avisarPendente({ imposto: "FCP", regra: $("#id").val(), antesDe: "#form-regra-fcp" });
         if (leitura) return;
 
+        seguranca = await iniciarRegraImposto({
+            imposto: "FCP", codigo: modo === "edit" ? $("#id").val() : null, tela: "general/fcp_rules", coletar: dadosDaTela, validar, salvar: () => salvar(modo),
+        });
         ligarEventos(modo);
         if (modo === "create") $("#descricao").trigger("focus");
     });
