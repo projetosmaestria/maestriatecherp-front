@@ -1124,6 +1124,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('supplier_occurrences/edit/(:num)', 'Supplier_occurrences::edit/$1');
         $routes->get('supplier_occurrences/view/(:num)', 'Supplier_occurrences::view/$1');
         $routes->get('supplier_occurrences/exportar/(:alpha)', 'Supplier_occurrences::exportar/$1');
+        $routes->get('supplier_occurrences/imprimir/(:num)', 'Supplier_occurrences::imprimir/$1');
         // Custos e preços
         $routes->get('margin_levels', 'Margin_levels::index');
         $routes->get('margin_levels/create', 'Margin_levels::create');
