@@ -41,11 +41,11 @@
                     </div>
                     <div class="form-group">
                         <label for="filtro_data_inicial">Movimento de</label>
-                        <input type="date" id="filtro_data_inicial" class="form-control" required>
+                        <input type="date" id="filtro_data_inicial" class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="filtro_data_final">Até</label>
-                        <input type="date" id="filtro_data_final" class="form-control" required>
+                        <input type="date" id="filtro_data_final" class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="filtro_situacao">Situação</label>
@@ -80,6 +80,32 @@
                                 <button type="button" class="btn btn-outline-secondary" id="btnBuscarRequerente" title="Buscar requerente" aria-label="Buscar requerente"><i class="fas fa-search"></i></button>
                                 <button type="button" class="btn btn-outline-secondary d-none" id="btnLimparRequerente" title="Todos os requerentes" aria-label="Limpar requerente"><i class="fas fa-times"></i></button>
                             </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_producao">Ordem de produção (OP)</label>
+                        <div class="input-group">
+                            <input type="text" id="filtro_producao" class="form-control" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Todas">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary" id="btnBuscarProducao" title="Buscar ordem de produção" aria-label="Buscar ordem de produção"><i class="fas fa-search"></i></button>
+                                <button type="button" class="btn btn-outline-secondary d-none" id="btnLimparProducao" title="Todas as ordens de produção" aria-label="Limpar ordem de produção"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro_pedido">Pedido</label>
+                        <div class="input-group">
+                            <input type="text" id="filtro_pedido" class="form-control" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Todos">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary" id="btnBuscarPedido" title="Buscar pedido" aria-label="Buscar pedido"><i class="fas fa-search"></i></button>
+                                <button type="button" class="btn btn-outline-secondary d-none" id="btnLimparPedido" title="Todos os pedidos" aria-label="Limpar pedido"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group rt-produtos">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="filtro_com_producao">
+                            <label class="custom-control-label" for="filtro_com_producao">Só com OP</label>
                         </div>
                     </div>
                     <div class="form-group rt-produtos">
