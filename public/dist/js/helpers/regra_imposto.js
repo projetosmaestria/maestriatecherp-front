@@ -183,7 +183,7 @@ export async function iniciarRegraImposto({ imposto, codigo = null, tela, coleta
     };
     $data.on("input change", explicar);
     explicar();
-    $("#ajuda_alcance").text(`${config.alcance ? `${config.alcance} ` : ""}As notas já emitidas não mudam.${config.simulacao_obrigatoria ? " Simule a regra antes de salvar." : ""}`);
+    $("#ajuda_alcance").text(`${config.alcance ? `${config.alcance} ` : ""}${config.emitidos || "As notas já emitidas não mudam."}${config.simulacao_obrigatoria ? " Simule a regra antes de salvar." : ""}`);
 
     const simular = () => {
         if (!validar(coletar())) return;

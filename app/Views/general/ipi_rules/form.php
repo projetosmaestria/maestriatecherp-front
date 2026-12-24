@@ -129,6 +129,7 @@ $lista = fn(string $id, string $botao) => '<div class="lista-regra" id="parte_' 
                     </div>
                     <p class="ajuda mt-0" id="ajuda_trans"></p>
                     <?= $lista('trans', 'Adicionar transação') ?>
+                    <p class="ajuda" id="aviso_trans_ocultas" style="display:none"></p>
                 </div>
             </div>
 

@@ -22,6 +22,12 @@ export function textoItens(itens) {
     return `<span class="pd-itens">${nomes}</span>${resto}`;
 }
 
+/** Transações da regra; as de empresas não liberadas ao usuário só como quantidade. */
+function textoTransacoes({ itens, ocultas }) {
+    const n = Number(ocultas) || 0;
+    return textoItens(itens) + (n ? `${itens.length ? "<br>" : ""}<span class="text-muted">+ ${n} de empresa${n === 1 ? "" : "s"} não liberada${n === 1 ? "" : "s"} para você</span>` : "");
+}
+
 /** Produtos da regra em HTML: aplicação + lista ou condições. */
 export function textoProdutos(p, tela) {
     if (p.tipo === "E") return `<b>Específica por ${escapar(((tela.listas_produto || {})[p.lista] || {}).rotulo || "").toLowerCase()}</b><br>${textoItens(p.itens)}`;
@@ -54,7 +60,7 @@ function desenhar(d, tela) {
             bloco("Aplicação", [
                 linha("Empresa", escapar(tx.empresa)), linha("Emitente", escapar(tx.emitente)), linha("Destinatário", escapar(tx.destinatario)),
                 linha("UFs e cidades", escapar(tx.destino) + (d.localidades.tipo === "E" ? `<br>${textoItens(d.localidades.itens)}` : "")),
-                linha("Transações", d.transacoes.tipo === "E" ? textoItens(d.transacoes.itens) : escapar(tx.transacoes)),
+                linha("Transações", d.transacoes.tipo === "E" ? textoTransacoes(d.transacoes) : escapar(tx.transacoes)),
                 linha("Produtos", textoProdutos(d.produtos, tela)),
             ].join("")),
         ].join(""),

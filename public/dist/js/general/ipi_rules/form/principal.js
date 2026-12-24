@@ -3,7 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
-import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, transacoesDeOutraEmpresa } from "./aplicacao.js";
+import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, textoOcultas, transacoesDeOutraEmpresa } from "./aplicacao.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade } from "../utils/listagem.js";
 
@@ -249,7 +249,7 @@ export function iniciarFormulario(modo) {
             if (origem && origem.ok) {
                 dados = origem.dados;
                 preencher(dados, { copia: true });
-                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem ser equivalentes.`);
+                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem ser equivalentes.${dados.transacoes.ocultas ? ` ${dados.transacoes.ocultas === 1 ? "Não veio" : "Não vieram"} ${textoOcultas(dados.transacoes.ocultas)}.` : ""}`);
             } else {
                 $("#todas_ufs").prop("checked", true);
                 preencherCst("50");
