@@ -708,7 +708,7 @@
 						['Apuração do ICMS', 'fa-file-alt', 'accounting/icms_assessment', '313.01', 'Accounting\Icms_assessment'],
 						['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', 'Accounting\Ncm_assessment'],
 						['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', 'Accounting\Pis_cofins_assessment'],
-						['Faturamento detalhado', 'fa-file-alt', null, 'Contábil e Escrita > Relatórios gerenciais > Faturamento detalhado'],
+						['Faturamento detalhado', 'fa-file-alt', 'accounting/detailed_billing', '021.01', 'Accounting\Detailed_billing'],
 					]],
 					['CBS e IBS', 'fa-traffic-light', [
 						['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', 'Accounting\Cbs_panel'],
@@ -744,7 +744,7 @@
 						['ISS Fácil', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ISS Fácil'],
 						['Gerar Sintegra', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Gerar Sintegra'],
 						['NF-S 21/22 (Comunicação e Telecomunicação)', 'fa-file-export', null, 'Contábil e Escrita > Exportação > NF-S 21/22 (Comunicação e Telecomunicação)'],
-						['Cordilheira', 'fa-file-export', null, 'Contábil e Escrita > Exportação > Cordilheira'],
+						['Cordilheira', 'fa-file-export', 'accounting/cordilheira', '1070.01', 'Accounting\Cordilheira'],
 						['Notas de produtor rural', 'fa-tractor', null, 'Contábil e Escrita > Exportação > Notas de produtor rural'],
 						['Declaração simples', 'fa-file-alt', null, 'Contábil e Escrita > Documentos > Declaração simples'],
 					]],

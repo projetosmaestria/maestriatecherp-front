@@ -394,6 +394,15 @@ if (!function_exists('permissoes_grupos')) {
                 '05' => ['exportar e emitir o relatório de conferência de lotes e lançamentos contábeis', 'Relatório'],
                 '06' => ['alterar ou recalcular lotes e lançamentos gerados pela integração (pagar, receber e arquivo retorno)', 'Alterar lançamento da integração'],
             ]],
+            // Contábil e Escrita > Exportação > Cordilheira (permissão criada pelo Maestria ERP; no desktop a tela segue a 164)
+            '1070' => ['caminho' => 'Aba Contábil e Escrita &gt; Contábil &gt; 1070 - Exportação contábil (Cordilheira)', 'objeto' => 'a exportação para o Cordilheira', 'funcoes' => [
+                '01' => ['consultar a exportação para o Cordilheira', 'Consultar'],
+                '02' => ['gerar arquivos para o Cordilheira', 'Gerar'],
+                '03' => ['excluir lotes da exportação para o Cordilheira', 'Excluir'],
+                '04' => ['encerrar lotes da exportação para o Cordilheira', 'Encerrar'],
+                '05' => ['reabrir lotes da exportação para o Cordilheira', 'Reabrir'],
+                '06' => ['emitir relatórios da exportação para o Cordilheira', 'Relatórios'],
+            ]],
             // Contábil e Escrita > Inventário > Inventários (na árvore de permissões o item fica em Escrita Fiscal); a .06
             // encerra e também gera as diferenças do bloco K280
             '096' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; 096 - Inventários', 'objeto' => 'inventários', 'funcoes' => [
@@ -409,6 +418,8 @@ if (!function_exists('permissoes_grupos')) {
             ]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do ICMS (no desktop: Escrita Fiscal > Relatórios > 313)
             '313' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 313 - Apuração de ICMS', 'objeto' => 'a apuração do ICMS', 'funcoes' => ['01' => ['emitir a apuração do ICMS', 'Acessar']]],
+            // Contábil e Escrita > Escrita fiscal > Apurações > Faturamento detalhado (código do desktop, que não o conferia)
+            '021' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 021 - Relatório Detalhado de Faturamentos', 'objeto' => 'o faturamento detalhado', 'funcoes' => ['01' => ['emitir o faturamento detalhado', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do NCM (código do Maestria ERP, ao lado da 313)
             '1050' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Relatórios &gt; 1050 - Apuração por NCM', 'objeto' => 'a apuração por NCM', 'funcoes' => ['01' => ['emitir a apuração por NCM', 'Acessar']]],
             // Contábil e Escrita > Relatórios gerenciais > Apuração do PIS/PASEP e da COFINS (código do Maestria ERP, ao lado da 1050)
@@ -1375,8 +1386,11 @@ if (!function_exists('permissoes_grupos')) {
                     '19' => ['alterar os tributos do faturamento (digitar CST e alíquotas)', 'Alterar tributos do Faturamento'],
                     '22' => ['ver o total de registros', 'Totalizar Registros'],
                     '23' => ['ver a soma dos valores', 'Totalizar Valores'],
+                    '34' => ['gerar a guia GNRE do faturamento', 'Gerar GNRE'],
                     '35' => ['alterar os tributos do faturamento espelho', 'Alterar Tributos do Faturamento ESPELHO'],
                     '36' => ['ver os faturamentos de todas as transações', 'Acessar Todas Transações'],
+                    // No catálogo a função se chama "Cancelar NFCom", mas é a que o desktop confere em "Alterar dados" da GNRE
+                    '40' => ['alterar os dados da guia GNRE', 'Cancelar NFCom'],
                     '42' => ['alterar a data de emissão do faturamento', 'Alterar a Data de emissão do Faturamento'],
                     '44' => ['atualizar os impostos do faturamento pelo XML', 'Atualizar Impostos via XML'],
                 ],

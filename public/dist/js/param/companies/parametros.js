@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 import { iniciarSysnf } from "./sysnf.js";
+import { iniciarGnre } from "./gnre.js";
 
 // Dicionário com as descrições técnicas dos impactos de cada campo parametrizável no sistema Maestria ERP
 const descricoesCampos = {
@@ -110,6 +111,7 @@ $(document).ready(function () {
     const empresaId = $("#id_empresa").val();
     iniciarWhatsapp(empresaId);
     iniciarSysnf(empresaId);
+    iniciarGnre(empresaId);
     carregarRegras(empresaId);
 
     carregarStatusSistema().then(() => {
