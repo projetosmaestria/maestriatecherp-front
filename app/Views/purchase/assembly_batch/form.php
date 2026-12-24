@@ -31,7 +31,7 @@ $titulos = ['create' => 'Novo lote de montagem', 'edit' => 'Alterar lote de mont
     </div>
 </div>
 
-<div class="content tela" <?= $atributosAvisos ?>>
+<div class="content tela" <?= $atributosAvisos ?> data-chave-preferencias="<?= esc($chave_preferencias, 'attr') ?>">
     <div class="container-fluid">
         <form id="form-lote" novalidate onsubmit="return false">
             <input type="hidden" id="id" value="<?= esc($id ?? '') ?>">
