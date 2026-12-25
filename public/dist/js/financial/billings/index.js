@@ -11,6 +11,7 @@ import { ligarAcoesFaturamento } from "./utils/acoes.js";
 import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
 import { abrirGnreLote } from "./utils/gnre_lote.js";
+import { abrirCorreiosLote } from "./utils/correios_lote.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
 import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
@@ -263,6 +264,15 @@ $(async function () {
         const ids = tabela.column(0).checkboxes.selected().toArray();
         if (!ids.length) return toastr["info"]("Marque na grid as notas para imprimir as etiquetas.");
         abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids });
+    });
+    // Etiquetas dos Correios das notas marcadas (433.20), num PDF só
+    $("#btnCorreiosLote").on("click", function (e) {
+        e.preventDefault();
+        if ($(this).is("[data-sem-permissao]")) return;
+        const notas = tabela.column(0).checkboxes.selected().toArray();
+        if (!notas.length) return toastr["info"]("Marque na grid as notas para gerar as etiquetas dos Correios.");
+        if (notas.length > 50) return toastr["info"]("Marque até 50 notas por vez.");
+        abrirCorreiosLote({ notas, aoMudar: () => tabela.ajax.reload(null, false) });
     });
 
     // Exporta todos os faturamentos com os filtros e a ordem atuais da grid
