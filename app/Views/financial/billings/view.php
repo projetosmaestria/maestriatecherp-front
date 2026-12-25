@@ -17,6 +17,7 @@
 <?php
 // Avisos das ações montadas no JS (itens, Mais ações): sem a permissão o botão aparece e o clique mostra o aviso
 $avisosAcoes = [
+    'correios' => '433.20',
     'aprovar' => '115.16', 'fotos' => '032.01', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20',
     'pagar' => '115.01', 'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
     'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
@@ -26,7 +27,7 @@ $avisosAcoes = [
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if (!(has_permission('112.01') || has_permission('033.11'))) $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
 ?>
-<div class="content tela" data-tipo="" <?= $atributosAvisos ?>>
+<div class="content tela" data-tipo="" data-correios-empresas="<?= implode(',', \App\Controllers\Param\Integracoes::empresasCom('correios')) ?>" <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <input type="hidden" id="id" value="<?= esc($id) ?>">
 
