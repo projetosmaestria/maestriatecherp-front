@@ -1,4 +1,5 @@
 import { api_get } from "../../helpers/api/get.js";
+import { baixarDaApi } from "../../helpers/api/baixar.js";
 import { datatable_html, datatable } from "./utils/datatable.js";
 import { filters } from "../../helpers/filters.js";
 
@@ -21,11 +22,12 @@ async function ModalDownload(){
 
 function Download() {
     let filename = $('#mes').val() + '.xlsx';
-    let url = api_url + '/tagliari_planilha/planilha/' + filename;
+    let url = '/tagliari_planilha/planilha/' + filename;
     if ($('#subregiao').val()) {
         url += '/' + $('#subregiao').val();
     }
-    location.href = url;
+    // A API exige login no download: o arquivo vem com o token do usuário, e não por um link aberto
+    baixarDaApi(url, filename);
     $('#modal_download').modal('hide');
 }
 
