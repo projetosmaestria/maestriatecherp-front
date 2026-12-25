@@ -40,6 +40,7 @@ class Home extends BaseController
             ['accounting/icms_assessment', 'Apuração do ICMS', 'Débitos e créditos do mês', 'fa-file-alt', '313.01'],
             ['accounting/pis_cofins_assessment', 'Apuração do PIS e da COFINS', 'Débitos e créditos do mês', 'fa-file-alt', '1051.01'],
             ['accounting/tax_guides', 'Guias e impostos', 'Enviar as guias e ver o que foi pago', 'fa-file-invoice', '1076.01'],
+            ['accounting/accountant_requests', 'Pendências com o contador', 'Pedidos com prazo, conversa e arquivos', 'fa-comments', '1077.01'],
             ['accounting/month_check', 'Conferência do mês', 'O que falta acertar antes dos SPEDs', 'fa-tasks', '368.01|382.01|383.01'],
             ['accounting/sped_fiscal', 'SPED Fiscal', 'Gerar, conferir e baixar', 'fa-file-export', '383.01'],
             ['accounting/sped_contributions', 'SPED PIS/COFINS', 'Gerar, conferir e baixar', 'fa-file-export', '383.01'],

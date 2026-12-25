@@ -752,6 +752,9 @@
 						['Ressarcimento de ST', 'fa-undo-alt', 'accounting/ressarcimento_st', '1066.01', 'Accounting\Ressarcimento_st'],
 						['Importação e antecipação (RS)', 'fa-ship', 'accounting/icms_rs', '1068.01', 'Accounting\Icms_rs'],
 					]],
+					['Contador', 'fa-comments', [
+						['Pendências com o contador', 'fa-comments', 'accounting/accountant_requests', '1077.01', 'Accounting\Accountant_requests'],
+					]],
 					['Outros arquivos', 'fa-file-export', [
 						['ADE COFIS 25/2010', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ADE COFIS 25/2010'],
 						['ISS Fácil', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ISS Fácil'],
