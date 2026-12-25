@@ -521,6 +521,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         $routes->get('batch_export', 'Batch_export::index');
         $routes->post('batch_export/planilha/(:alpha)', 'Batch_export::planilha/$1');
+        $routes->post('batch_export/pacote', 'Batch_export::pacoteAgendar');
+        $routes->post('batch_export/pacote/processar/(:num)', 'Batch_export::pacoteProcessar/$1');
         // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
         $routes->get('sales_management/parametros', 'Sales_management::parametros');
         $routes->get('sales_management/catalogos', 'Sales_management::catalogos');
@@ -1814,6 +1816,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
         // Contábil e Escrita > Tela inicial (área do contador: situação do mês, prazos e atalhos)
         $routes->get('home', 'Home::index');
+        // Contábil e Escrita > SPED e arquivos > Conferência do mês
+        $routes->get('month_check', 'Month_check::index');
         // Contábil e Escrita > Cadastros > Plano contábil
         $routes->get('accounting_plan', 'Accounting_plan::index');
         $routes->get('accounting_plan/create', 'Accounting_plan::create');
