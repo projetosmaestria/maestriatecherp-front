@@ -287,6 +287,7 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar lançamentos diretos', 'Alterar Lançamento Direto'], '07' => ['excluir lançamentos diretos', 'Excluir Lançamento Direto'],
                     '08' => ['aceitar lançamentos da conta corrente', 'Aceitar Lançamento'], '09' => ['fazer a verificação financeira dos lançamentos', 'Verificação Financeira'],
                     '10' => ['ver a conta corrente de outros vendedores', 'Visualizar Saldo de Conta Corrente de Outros Vendedores'],
+                    '11' => ['aprovar pedidos pela conta corrente do vendedor', 'Aprovar Conta Corrente do Vendedor'],
                     '15' => ['ver a conta corrente de vendedores de todos os departamentos', 'Ver Saldo C.Corrente Vendedores todos Departamentos']],
             ],
             '718' => [
@@ -2254,6 +2255,7 @@ if (!function_exists('permissoes_grupos')) {
                     '04' => ['excluir relatórios', 'Excluir'],
                     '05' => ['exportar em Meus relatórios', 'Exportar'],
                     '06' => ['compartilhar relatórios com todos', 'Compartilhar com todos'],
+                    '07' => ['agendar o envio de relatórios por e-mail', 'Agendar envio'],
                 ],
             ],
             // API Distribuidor: pedidos lidos do distribuidor e fila de produtos (a configuração segue a 1014; a API confere de novo)

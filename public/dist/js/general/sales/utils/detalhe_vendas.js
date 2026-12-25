@@ -179,6 +179,7 @@ export function desenharResumo(d) {
             ${linha("Cadastro", dataBr(d.data_cadastro))}
             ${linha("Aprovado pelo cliente em", dataBr(d.aprovado_cliente_em))}
             ${linha("Aprovação", dataBr(d.data_pedido))}
+            ${linha("Crédito na conta corrente do vendedor", d.credito_conta_corrente > 0 ? moeda(d.credito_conta_corrente) : "")}
             ${linha("Cancelamento", dataBr(d.data_cancelamento))}
             ${linha("Baixa", dataBr(d.data_baixa))}
             ${linha("Andamento", [d.faturado ? "já tem faturamento" : "", d.separado ? "produtos em separação" : ""].filter(Boolean).join(" · "))}

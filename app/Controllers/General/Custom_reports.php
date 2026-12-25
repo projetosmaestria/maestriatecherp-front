@@ -10,7 +10,9 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Monta as páginas e a exportação; o cadastro e a prévia são feitos pelo JS na API (/relatorios_personalizados), que
  * confere a 1071 e, a cada execução, a permissão e a visibilidade da tela de onde vêm os dados.
  *
- * Permissão 1071: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Exportar, .06 Compartilhar com todos.
+ * Permissão 1071: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Exportar, .06 Compartilhar com todos, .07 Agendar envio.
+ * O arquivo do envio por e-mail é montado na API (services/relatorios/agendamento/arquivo.js e pdf.js) com o mesmo conteúdo
+ * da exportação daqui: ao mudar um, mude o outro.
  */
 class Custom_reports extends BaseController
 {

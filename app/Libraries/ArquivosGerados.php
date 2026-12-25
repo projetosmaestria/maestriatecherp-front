@@ -13,7 +13,7 @@ namespace App\Libraries;
 class ArquivosGerados
 {
     public const HORAS_VALIDADE = 48;
-    private const EXTENSOES = ['pdf', 'xlsx', 'csv'];
+    private const EXTENSOES = ['pdf', 'xlsx', 'csv', 'zip'];
 
     public static function pasta(): string
     {

@@ -989,6 +989,7 @@
 					['Ordens de produção', 'fa-clipboard-list', [
 						['Ordens de produção', 'fa-clipboard-list', 'ppcp/production_orders', '424.01', 'Ppcp\ProductionOrders', !$relatorio_ordens],
 						['Relatório de ordens', 'fa-file-alt', 'ppcp/production_orders?periodo=mes', '424.04', 'Ppcp\ProductionOrders', $relatorio_ordens],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Ajuste de empenho', 'fa-balance-scale', 'ppcp/production_orders/empenho', '1038.01', 'Ppcp\AllocationAdjustment'],
 						['Gerador de OPs', 'fa-industry', 'ppcp/op_generator', '424.02', 'Ppcp\OpGenerator'],
 						...(empresa_recurso('previsao_carregamento') ? [['Previsão de carregamento', 'fa-truck-loading', 'ppcp/loading_forecast', '1028.01', 'Ppcp\LoadingForecast']] : []),

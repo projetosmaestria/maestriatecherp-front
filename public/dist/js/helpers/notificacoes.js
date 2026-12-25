@@ -9,7 +9,7 @@ const base = () => window.base_url || "";
 const INTERVALO = 60000;
 const INTERVALO_GERANDO = 10000;
 const CHAVE_AVISADAS = "notificacoes_avisadas";
-const ICONES = { RELATORIO: "fa-file-alt", AVISO: "fa-info-circle", COMPRA: "fa-shopping-cart", COTACAO: "fa-balance-scale" };
+const ICONES = { RELATORIO: "fa-file-alt", AVISO: "fa-info-circle", COMPRA: "fa-shopping-cart", COTACAO: "fa-balance-scale", PACOTE_XML: "fa-file-archive" };
 
 let temporizador = null;
 let ultimas = new Map();

@@ -14,6 +14,7 @@
             </div>
             <div class="ti-cabecalho-acoes">
                 <?= botao_ajuda('saxweb-contabil-tela-inicial', 'a tela inicial do Contábil') ?>
+                <button type="button" class="btn btn-primary" id="btnPacoteXml" title="Todos os XML do mês num .zip"><i class="fas fa-file-archive mr-1" aria-hidden="true"></i> Pacote do mês</button>
             </div>
         </header>
 

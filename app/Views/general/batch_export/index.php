@@ -28,6 +28,7 @@
             <h1>Exportação em lote</h1>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-exportacao-em-lote', 'a exportação em lote') ?>
+                <button type="button" class="btn btn-outline-primary" id="btnPacoteXml" title="Todos os XML do mês num .zip, para o contador"><i class="fas fa-file-archive mr-1"></i> Pacote do mês</button>
             </div>
         </div>
     </div>
