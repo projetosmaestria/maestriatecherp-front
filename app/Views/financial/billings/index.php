@@ -24,6 +24,8 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                     <div class="dropdown-menu dropdown-menu-right">
                         <!-- Transmissão de GNRe em lote do desktop: notas marcadas ou, sem marcar, as filtradas -->
                         <a class="dropdown-item" href="#" id="btnGnreLote" <?= bloqueio_permissao('710.01') ?>><i class="fas fa-file-invoice text-secondary mr-2"></i>Guias GNRE das notas filtradas</a>
+                        <!-- Nota que não está no SAX; aparece só com empresa que emite NF-e pelo SysNF (utils/carta_correcao.js) -->
+                        <a class="dropdown-item d-none" href="#" id="btnCartaChave" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit text-secondary mr-2"></i>Carta de correção pela chave</a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="btnSituacaoSefaz" <?= bloqueio_permissao('033.20') ?> title="Ver se a SEFAZ está recebendo a NF-e e a NFC-e">

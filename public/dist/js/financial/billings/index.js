@@ -12,6 +12,7 @@ import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
 import { abrirGnreLote } from "./utils/gnre_lote.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
+import { ligarCartaPelaChave } from "./utils/carta_correcao.js";
 import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 
@@ -248,6 +249,7 @@ $(async function () {
         if ($(this).is("[data-sem-permissao]")) return;
         abrirGnreLote({ notas: tabela.column(0).checkboxes.selected().toArray(), filtros: lerFiltros(), aoMudar: () => tabela.ajax.reload(null, false) });
     });
+    ligarCartaPelaChave($("#btnCartaChave"));
     $("#btnSituacaoSefaz").on("click", function () {
         if (!$(this).is("[data-sem-permissao]")) abrirSituacaoSefaz();
     });

@@ -365,6 +365,7 @@ class UserLog extends BaseController
         'mov_caixa' => ['nome' => 'Caixas (resumo/movimento)', 'tela' => 'financial/cash_summary/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
+        'carta_correcao' => ['nome' => 'Cartas de correção pela chave', 'tela' => ''],
         // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
