@@ -234,6 +234,7 @@ export async function abrirTributos(codigo, espelho = false) {
 
 const SITUACOES_XML = {
     atualizada: ["success", "Atualizada"], encontrada: ["info", "Encontrada"], nao_encontrada: ["warning", "Não encontrada"],
+    mes_fechado: ["warning", "Mês fechado"],
     chave_invalida: ["warning", "Sem chave"], invalido: ["danger", "Arquivo inválido"], repetido: ["secondary", "Repetido"],
 };
 

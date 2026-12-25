@@ -55,7 +55,7 @@ export function criarFechamento({ mes, filial, conferencia, recarregar }) {
     function estado() {
         if (dados.fechado) {
             const enviados = dados.transmitidos.length ? ` Já transmitido: ${dados.transmitidos.join(" e ")}.` : "";
-            return [selo("OK", "Fechado"), `Fechado em ${dataHora(dados.data)}${dados.usuario ? ` por ${dados.usuario}` : ""}. O espelho fiscal, o CIAP, as apurações e a geração dos SPEDs estão travados.${enviados}`, botao("reabrir", "Reabrir o mês", "fa-lock-open")];
+            return [selo("OK", "Fechado"), `Fechado em ${dataHora(dados.data)}${dados.usuario ? ` por ${dados.usuario}` : ""}. As notas e os CT-e do mês, o espelho fiscal, o CIAP, as apurações e a geração dos SPEDs estão travados no SAX Web.${enviados}`, botao("reabrir", "Reabrir o mês", "fa-lock-open")];
         }
         if (!dados.terminado) return [selo("NEUTRO", "Em andamento"), "O mês só pode ser fechado depois que terminar.", ""];
         const { pronto, itens } = conferencia();
@@ -112,7 +112,7 @@ export function criarFechamento({ mes, filial, conferencia, recarregar }) {
         const avisos = itens.filter((i) => i.situacao === "AVISO");
         const escolha = await Swal.fire({
             icon: "question", title: `Fechar ${mesBr(mes())}?`,
-            html: `${avisos.length ? `<p class="text-left mb-2">Estas pendências não impedem o fechamento e ficam registradas:</p>${listar(avisos)}` : ""}<p class="text-left mb-0">Com o mês fechado, não é possível mexer no espelho fiscal, no CIAP e nas apurações, nem gerar os SPEDs. Para isso, será preciso reabrir.</p>`,
+            html: `${avisos.length ? `<p class="text-left mb-2">Estas pendências não impedem o fechamento e ficam registradas:</p>${listar(avisos)}` : ""}<p class="text-left mb-0">Com o mês fechado, não é possível incluir, alterar, cancelar ou excluir notas e CT-e do mês no SAX Web, mexer no espelho fiscal, no CIAP e nas apurações, nem gerar os SPEDs. Para isso, será preciso reabrir.</p>`,
             ...(avisos.length ? { input: "checkbox", inputPlaceholder: "Conferi as pendências e quero fechar assim", inputValidator: (v) => (v ? null : "Marque que conferiu as pendências.") } : {}),
             showCancelButton: true, confirmButtonColor: COR, confirmButtonText: "Fechar o mês", cancelButtonText: "Cancelar",
         });
