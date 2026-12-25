@@ -324,6 +324,7 @@ const ROTAS = [
   { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/month_check', modulo: 4, nome: 'Conferência do mês', telaInicial: 'conferência por empresa e mês: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'accounting/tax_guides', modulo: 4, nome: 'Guias e impostos' },
+  { rota: 'accounting/accountant_requests', modulo: 4, nome: 'Pendências com o contador' },
   { rota: 'accounting/sped_fiscal', modulo: 4, nome: 'Gerar SPED Fiscal' },
   { rota: 'accounting/sped_contributions', modulo: 4, nome: 'Gerar SPED PIS/COFINS' },
   { rota: 'accounting/sped_contributions_entries', modulo: 4, nome: 'Lançamentos do PIS/COFINS' },
