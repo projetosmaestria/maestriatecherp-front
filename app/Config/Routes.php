@@ -1816,6 +1816,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
         // Contábil e Escrita > Tela inicial (área do contador: situação do mês, prazos e atalhos)
         $routes->get('home', 'Home::index');
+        // Contábil e Escrita > SPED e arquivos > Conferência do mês
+        $routes->get('month_check', 'Month_check::index');
         // Contábil e Escrita > Cadastros > Plano contábil
         $routes->get('accounting_plan', 'Accounting_plan::index');
         $routes->get('accounting_plan/create', 'Accounting_plan::create');

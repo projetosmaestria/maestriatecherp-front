@@ -736,6 +736,7 @@
 				],
 				'SPED e arquivos' => [
 					['Gerar e conferir SPED', 'fa-file-code', [
+						['Conferência do mês', 'fa-tasks', 'accounting/month_check', '368.01|382.01|383.01', 'Accounting\Month_check'],
 						['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', 'Accounting\Sped_fiscal'],
 						['Gerar SPED PIS/COFINS', 'fa-file-export', 'accounting/sped_contributions', '383.01', 'Accounting\Sped_contributions'],
 						['Estoque de abertura da CBS', 'fa-boxes', 'accounting/sped_opening_stock', '383.01', 'Accounting\Sped_opening_stock'],
