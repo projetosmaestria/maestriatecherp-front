@@ -7,6 +7,7 @@ import { abrirVinculoTray, marcarItemMenuTray } from "../../../helpers/tray_vinc
 import { abrirVinculoWapstore, marcarItemMenuWapstore } from "../../../helpers/wapstore_vinculo.js";
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
+import { abrirVinculoPrecode, marcarItemMenuPrecode } from "../../../helpers/precode_vinculo.js";
 
 /*
  * Menu "Mais ações" da grade (linha da listagem e prévia), com as ações do menu de contexto da consulta de grades do
@@ -57,12 +58,13 @@ const GRUPOS = [
         ["wapstore", "fa-cash-register", "Wapstore"],
         ["xkeymarketplace", "fa-store", "Xkey Marketplace"],
         ["anymarket", "fa-store-alt", "AnyMarket"],
+        ["precode", "fa-store", "Precode"],
     ]],
 ];
 
 export function itensMenu(g) {
     lembrar(g);
-    return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo }))))))));
+    return marcarItemMenuPrecode(marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo })))))))));
 }
 
 const titulo = (g) => `Cód. ${escapar(g.codigo)}${g.descricao ? ` · ${escapar(g.descricao)}` : ""}`;
@@ -136,6 +138,7 @@ export function ligarAcoesGrade() {
             case "wapstore": abrirVinculoWapstore("grade", g.codigo, g.descricao); break;
             case "xkeymarketplace": abrirAnunciosXkey("grade", g.codigo, g.descricao); break;
             case "anymarket": abrirVinculoAnyMarket("grade", g.codigo, g.descricao); break;
+            case "precode": abrirVinculoPrecode("grade", g.codigo, g.descricao); break;
             default: break;
         }
     });
