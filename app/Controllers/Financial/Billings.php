@@ -24,6 +24,8 @@ class Billings extends BaseController
     private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)
     private const PERMISSAO_NOTA_SAIDA = '031.01';   // 031 - Saídas > Acessar (nota de saída manual)
     private const PERMISSAO_APROVAR = '115.16';     // 115 - Pagamentos > Aprovar pagamento
+    private const PERMISSAO_TRIBUTOS = '033.19';     // 033 - Gerenciador de faturamentos > Alterar tributos
+    private const PERMISSAO_TRIBUTOS_ESPELHO = '033.35'; // 033 - Gerenciador de faturamentos > Alterar Tributos do Faturamento ESPELHO
     private const PERMISSAO_EXCLUIR_SAIDA = '033.04';   // 033 - Gerenciador de faturamentos > Excluir (Saída)
     private const PERMISSAO_EXCLUIR_ENTRADA = '033.09'; // 033 - Gerenciador de faturamentos > Excluir (Entrada)
 
@@ -100,6 +102,31 @@ class Billings extends BaseController
         $this->context['id'] = (int) $id;
         $this->context['situacoes'] = self::SITUACOES_NFE;
         return $this->tela('financial/billings/view');
+    }
+
+    /** Alterar tributos da nota (033.19): itens, recálculo pelas regras e parcelas. API: /faturamentos/:id/tributos/edicao. */
+    public function taxes($id)
+    {
+        return $this->telaTributos((int) $id, false, 'financial/billings/view/' . (int) $id);
+    }
+
+    /** Alterar tributos do espelho fiscal (033.35): a mesma tela sobre a cópia da nota que o SPED lê. Aberta também pelo Contábil. */
+    public function mirror_taxes($id)
+    {
+        return $this->telaTributos((int) $id, true, $this->request->getGet('origem') === 'contabil' ? 'accounting/tax_mirror' : 'financial/billings');
+    }
+
+    private function telaTributos(int $id, bool $espelho, string $voltar)
+    {
+        if ($negado = sem_permissao($espelho ? self::PERMISSAO_TRIBUTOS_ESPELHO : self::PERMISSAO_TRIBUTOS, $espelho ? $voltar : 'financial/billings')) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/financial/billings/taxes.js';
+        $this->context['pagetitle'] = $espelho ? 'Alterar tributos do espelho' : 'Alterar tributos';
+        $this->context['id'] = $id;
+        $this->context['espelho'] = $espelho;
+        $this->context['voltar'] = base_url($voltar);
+        return $this->tela('financial/billings/taxes');
     }
 
     public function type_note()

@@ -521,6 +521,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         $routes->get('batch_export', 'Batch_export::index');
         $routes->post('batch_export/planilha/(:alpha)', 'Batch_export::planilha/$1');
+        $routes->post('batch_export/pacote', 'Batch_export::pacoteAgendar');
+        $routes->post('batch_export/pacote/processar/(:num)', 'Batch_export::pacoteProcessar/$1');
         // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
         $routes->get('sales_management/parametros', 'Sales_management::parametros');
         $routes->get('sales_management/catalogos', 'Sales_management::catalogos');
@@ -866,6 +868,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Gerenciador de faturamentos (listagem, visualização com fotos e lançamento de nota de entrada)
         $routes->get('billings', 'Billings::index');
         $routes->get('billings/view/(:num)', 'Billings::view/$1');
+        $routes->get('billings/taxes/(:num)', 'Billings::taxes/$1');
+        $routes->get('billings/mirror_taxes/(:num)', 'Billings::mirror_taxes/$1');
         $routes->get('billings/exportar/(:alpha)', 'Billings::exportar/$1');
         $routes->get('billings/gnre_divergencias', 'Billings::gnreDivergencias');
         // Gerenciador de faturamentos: PDFs, e-mail do faturamento não fiscal e informações fiscais (Billing_documents)
@@ -1814,6 +1818,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
         // Contábil e Escrita > Tela inicial (área do contador: situação do mês, prazos e atalhos)
         $routes->get('home', 'Home::index');
+        // Contábil e Escrita > SPED e arquivos > Conferência do mês
+        $routes->get('month_check', 'Month_check::index');
         // Contábil e Escrita > Cadastros > Plano contábil
         $routes->get('accounting_plan', 'Accounting_plan::index');
         $routes->get('accounting_plan/create', 'Accounting_plan::create');
@@ -1909,6 +1915,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sped_fiscal', 'Sped_fiscal::index');
         $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
         // Contábil e Escrita > SPED > Gerar SPED PIS/COFINS: gerações, contas/naturezas/saldo e os lançamentos digitados
+        // Contábil e Escrita > Escrita fiscal > Guias e impostos (guias do contador, até a conta a pagar)
+        $routes->get('tax_guides', 'Tax_guides::index');
+        $routes->get('tax_guides/create', 'Tax_guides::create');
+        $routes->get('tax_guides/view/(:num)', 'Tax_guides::view/$1');
+        $routes->get('tax_guides/exportar/(:alpha)', 'Tax_guides::exportar/$1');
         $routes->get('sped_contributions', 'Sped_contributions::index');
         $routes->get('sped_contributions/settings', 'Sped_contributions::settings');
         $routes->get('sped_contributions/exportar/(:alpha)', 'Sped_contributions::exportar/$1');

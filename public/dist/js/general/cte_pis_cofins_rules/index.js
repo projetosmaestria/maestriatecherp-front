@@ -6,6 +6,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { iniciarAlteracoes } from "../../helpers/regra_imposto.js";
 
 /*
  * Venda e Faturamento > Tributações > Regras de PIS/COFINS do CT-e (TFRMConsultaRegraPISCOFINSCTe do desktop): lista das mais
@@ -72,6 +73,7 @@ $(async function () {
     ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-regras-lista", tabela: () => tabela, abrir: (c) => { location.href = `${window.base_url || ""}/general/cte_pis_cofins_rules/view/${c}`; } });
     const aposAcao = () => { previa.fechar(); tabela.column(0).checkboxes.deselectAll(); tabela.ajax.reload(null, false); };
     ligarAcoes({ registro: (c) => registros.get(String(c)), aoConcluir: aposAcao });
+    iniciarAlteracoes({ imposto: "CTE_PIS_COFINS", botao: "#btnAlteracoesRegra", aoMudar: aposAcao });
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });

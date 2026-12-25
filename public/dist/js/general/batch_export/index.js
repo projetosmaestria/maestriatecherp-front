@@ -4,6 +4,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
 import { escapar, dataBr } from "../../helpers/acoes_registro.js";
+import { abrirPacoteXml } from "../../helpers/pacote_xml.js";
 
 /*
  * Faturamento > Exportação em lote (TForm_ExportarNFe do desktop). Lista os faturamentos, CT-e ou MDF-e da empresa com
@@ -48,6 +49,7 @@ $(async function () {
     $("#filtro_origem").html(opcoesHtml(o.origens));
 
     const documento = () => $("#filtro_documento").val();
+    $("#btnPacoteXml").on("click", () => abrirPacoteXml({ empresas: o.empresas, filial: $("#filtro_empresa").val() }));
     /** Transações e séries da empresa, conforme o documento (e o tipo, nos faturamentos). */
     function atualizarListas(manter = {}) {
         const empresa = Number($("#filtro_empresa").val()) || 0;

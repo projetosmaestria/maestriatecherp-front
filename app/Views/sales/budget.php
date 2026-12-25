@@ -282,6 +282,14 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
 
 <div class="content pedido-page<?= $ver ? ' modo-ver' : '' ?><?= $soDadosGerais ? ' modo-dados-gerais' : '' ?>">
     <div class="container-fluid">
+        <?php // Crédito aprovado na conta corrente do vendedor (464.11): mudar os itens tira a aprovação ?>
+        <?php if (!$novo && !$ver && !$soDadosGerais && ($registro->credito_conta_corrente ?? 0) > 0): ?>
+            <div class="alert alert-warning py-2 small" id="aviso_credito_conta_corrente" role="status">
+                <i class="fas fa-exclamation-triangle mr-1" aria-hidden="true"></i>
+                Este registro tem R$ <?= number_format((float) $registro->credito_conta_corrente, 2, ',', '.') ?> de crédito aprovado na conta corrente do vendedor.
+                Se você mudar produto, quantidade, preço ou desconto, a aprovação é retirada ao salvar.
+            </div>
+        <?php endif ?>
         <form id="desc-form" class="needs-validation" onsubmit="return false" novalidate>
             <fieldset class="campos-pedido" <?= $ver ? 'disabled' : '' ?>>
 

@@ -6,6 +6,7 @@ import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, transacoesDeOutraEmpresa } from "./aplicacao.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade } from "../utils/listagem.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Regra de IBS e CBS (Nova, Alterar e Ver), como o TFrmCadastroRegraIBSCBS do desktop. NF-e: empresa, tipo de
@@ -18,6 +19,7 @@ import { seloPrioridade } from "../utils/listagem.js";
 let alterado = false;
 let registro = null;
 let tela = null;
+let seguranca = null; // data de início, aprovação e, onde há, simulação (helpers/regra_imposto.js)
 const $tela = () => $(".tela").first();
 const leitura = () => $tela().data("modo") === "view";
 const marcarAlterado = () => { alterado = true; atualizarPrioridade(); };
@@ -251,7 +253,8 @@ function validar(d) {
 
 async function salvar(modo) {
     const d = coletar();
-    if (!validar(d)) return;
+    if (!validar(d) || !seguranca.podeSalvar()) return;
+    Object.assign(d, seguranca.extras());
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
     const r = modo === "edit" ? await api_requisicao("PUT", `/regra_ibscbs/${$tela().data("id")}`, d) : await api_requisicao("POST", "/regra_ibscbs/", d);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
@@ -268,6 +271,7 @@ async function salvar(modo) {
         return avisarErroApi(r, "Não foi possível gravar a regra");
     }
     alterado = false;
+    if (await seguranca.concluir(r)) return;
     toastr["success"](r.dados.message, "Sucesso");
     setTimeout(() => (location.href = `${base()}/general/ibs_cbs_rules/view/${r.dados.codigo}`), 700);
 }
@@ -342,6 +346,7 @@ export function iniciarFormulario(modo) {
         atualizarCondicoes();
         atualizarTributacao();
 
+        if (modo !== "create") avisarPendente({ imposto: "IBS_CBS", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {
             $("#menu_regra").html(menuAcoes(registro));
             ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/ibs_cbs_rules`; } });
@@ -358,6 +363,9 @@ export function iniciarFormulario(modo) {
         });
         $("#empresa").on("change", avisarTransacoes);
         $("#btn_copiar_regra").on("click", copiarDeOutra);
+        seguranca = await iniciarRegraImposto({
+            imposto: "IBS_CBS", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/ibs_cbs_rules", documento: () => (documento() === "CTE" ? "CTE" : "NF"), coletar, validar, salvar: () => salvar(modo),
+        });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
         window.addEventListener("beforeunload", (e) => { if (!alterado) return; e.preventDefault(); e.returnValue = ""; });

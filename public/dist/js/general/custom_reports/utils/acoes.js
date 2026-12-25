@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { itensMenu as montarItens, escapar, base } from "../../../helpers/acoes_registro.js";
+import { abrirEnvios } from "./envios.js";
 
 /*
  * Ações de Meus relatórios, usadas na listagem, na prévia e na página do relatório. Só quem criou (ou um supervisor)
@@ -19,6 +20,7 @@ export function itensMenu(r) {
         ["Relatório", [
             ["editar", "fa-pen", "Editar montagem", { permissao: "alterar", indisponivel: dono }],
             ["copiar", "fa-copy", "Salvar como novo", { permissao: "novo" }],
+            ["enviar", "fa-paper-plane", "Envio por e-mail", { permissao: "agendar", indisponivel: r.bloqueado ? "Você ainda não pode abrir este relatório." : r.ativo === "N" ? "O relatório está inativo. Ative-o para agendar o envio." : "" }],
         ]],
         ["Situação", [
             r.compartilhado === "S"
@@ -37,7 +39,7 @@ export async function excluir(lista) {
     const nomes = lista.slice(0, 5).map((r) => `<li>${escapar(r.nome)}${r.compartilhado === "S" ? " <small>(usado por todos)</small>" : ""}</li>`).join("");
     const d = await Swal.fire({
         icon: "warning", title: lista.length === 1 ? "Excluir o relatório?" : `Excluir ${lista.length} relatórios?`,
-        html: `<ul class="text-left mb-2">${nomes}${lista.length > 5 ? `<li>e mais ${lista.length - 5}</li>` : ""}</ul><p class="mb-0">A montagem é apagada. Os dados do sistema não mudam.</p>`,
+        html: `<ul class="text-left mb-2">${nomes}${lista.length > 5 ? `<li>e mais ${lista.length - 5}</li>` : ""}</ul><p class="mb-0">A montagem e os envios agendados são apagados. Os dados do sistema não mudam.</p>`,
         showCancelButton: true, confirmButtonText: "Excluir", confirmButtonColor: "#dc2626", cancelButtonText: "Voltar", focusCancel: true,
     });
     if (!d.isConfirmed) return false;
@@ -57,6 +59,7 @@ export function ligarAcoes(onde, { registro, aoConcluir }) {
         const r = registro(String($(this).data("codigo")));
         if (!r) return;
         if (acao === "editar") { location.href = caminho("edit", r.id); return; }
+        if (acao === "enviar") { abrirEnvios(r); return; }
         if (acao === "copiar") { location.href = caminhoCopia(r.id); return; }
         if (acao === "excluir") { if (await excluir([r])) aoConcluir(acao); return; }
         if (acao === "compartilhar") {
