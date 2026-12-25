@@ -4,6 +4,7 @@ import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
 import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
 import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
+import { abrirDce } from "./dce.js";
 import { abrirGnre } from "./gnre.js";
 import { abrirCorreios, correiosNaEmpresa } from "./correios.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
@@ -53,6 +54,8 @@ export function itensMenu(f) {
             ["declaracao", "fa-file-signature", "Declaração de isenção de CSLL e PIS/Pasep"],
             ["remessa", "fa-dolly", "Formulário de remessa"],
             ["envio", "fa-box", "Declaração de conteúdo (envio)"],
+            // DC-e transmitida à SEFAZ (./dce.js): só na saída
+            ...(!entrada ? [["dce", "fa-file-contract", "Declaração de conteúdo eletrônica (DC-e)", { permissao: "xml" }]] : []),
             ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
         ]],
         ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["alterar-tributos", "fa-edit", "Alterar tributos", { permissao: "tributos" }], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"], ["alterar-tributos-espelho", "fa-edit", "Alterar tributos do espelho", { permissao: "tributos-espelho" }]]],
@@ -172,6 +175,7 @@ export function ligarAcoesFaturamento() {
             case "declaracao": imprimirDeclaracao(codigo); break;
             case "remessa": imprimirRemessa(codigo); break;
             case "envio": imprimirDeclaracaoEnvio(codigo); break;
+            case "dce": abrirDce(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
             case "alterar-tributos": window.location.href = `${window.base_url}/financial/billings/taxes/${encodeURIComponent(codigo)}`; break;
