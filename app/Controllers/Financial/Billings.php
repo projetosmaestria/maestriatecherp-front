@@ -24,6 +24,7 @@ class Billings extends BaseController
     private const PERMISSAO_NOTA_ENTRADA = '032.01'; // 032 - Entradas > Acessar (lançar a nota e incluir/remover fotos)
     private const PERMISSAO_NOTA_SAIDA = '031.01';   // 031 - Saídas > Acessar (nota de saída manual)
     private const PERMISSAO_APROVAR = '115.16';     // 115 - Pagamentos > Aprovar pagamento
+    private const PERMISSAO_TRIBUTOS = '033.19';     // 033 - Gerenciador de faturamentos > Alterar tributos
     private const PERMISSAO_EXCLUIR_SAIDA = '033.04';   // 033 - Gerenciador de faturamentos > Excluir (Saída)
     private const PERMISSAO_EXCLUIR_ENTRADA = '033.09'; // 033 - Gerenciador de faturamentos > Excluir (Entrada)
 
@@ -100,6 +101,18 @@ class Billings extends BaseController
         $this->context['id'] = (int) $id;
         $this->context['situacoes'] = self::SITUACOES_NFE;
         return $this->tela('financial/billings/view');
+    }
+
+    /** Alterar tributos da nota (033.19): itens, recálculo pelas regras e parcelas. API: /faturamentos/:id/tributos/edicao. */
+    public function taxes($id)
+    {
+        if ($negado = sem_permissao(self::PERMISSAO_TRIBUTOS, 'financial/billings')) {
+            return $negado;
+        }
+        $this->scripts_m[] = '/dist/js/financial/billings/taxes.js';
+        $this->context['pagetitle'] = 'Alterar tributos';
+        $this->context['id'] = (int) $id;
+        return $this->tela('financial/billings/taxes');
     }
 
     public function type_note()
