@@ -3,11 +3,12 @@ import { janela, falhou, escapar, moeda, dataBr, tabela, base } from "./acoes_re
 
 /*
  * Regras de imposto com segurança, para todas as telas de regra (API /regra_imposto):
- *   - simulação antes de salvar (obrigatória para o contador): recalcula as notas recentes com a regra atual e com a nova;
+ *   - simulação antes de salvar (obrigatória para o contador): recalcula as notas (ou os CT-e) recentes com a regra atual e com a nova;
  *   - data de início: hoje ou futura (a alteração fica programada e a API a aplica no dia);
  *   - "Alterações programadas": lista, aprovação, recusa e cancelamento.
  *
  * Formulário: const seguranca = await iniciarRegraImposto({ imposto, codigo, coletar, validar, salvar });
+ *   `documento()` ('NF' ou 'CTE') só na tela em que o documento depende da regra; nas outras, a API diz
  *   seguranca.extras()       campos a mandar junto da regra ao salvar
  *   seguranca.podeSalvar()   false quando falta simular (já abre a simulação)
  *   seguranca.concluir(r)    true quando a alteração ficou para depois (avisa e volta à listagem)
@@ -20,33 +21,51 @@ const diferenca = (v) => (v ? `<span class="${v > 0 ? "text-danger" : "text-succ
 
 /* ------------------------------------------------------------------ simulação */
 
+/** Textos da simulação conforme o documento que a regra recalcula. */
+const TEXTOS = {
+    NF: {
+        nome: "Nota", descricao: "Recalcula as notas recentes com a regra atual e com a nova. Nada é gravado, e as notas emitidas não mudam.", recalculando: "Recalculando as notas",
+        nenhuma: "Nenhuma nota encontrada com estes filtros. A regra pode ser salva, mas não há nota para comparar.", muda: ["nota muda", "notas mudam"], recalculada: ["recalculada", "recalculadas"],
+        falhou: ["nota não pôde ser recalculada e ficou", "notas não puderam ser recalculadas e ficaram"], parcial: ["nota ficou", "notas ficaram"], soma: "Soma das notas recalculadas", mudam: "Notas que mudam",
+    },
+    CTE: {
+        nome: "CT-e", descricao: "Recalcula os CT-e recentes com a regra atual e com a nova. Nada é gravado, e os CT-e emitidos não mudam.", recalculando: "Recalculando os CT-e",
+        nenhuma: "Nenhum CT-e encontrado com estes filtros. A regra pode ser salva, mas não há CT-e para comparar.", muda: ["CT-e muda", "CT-e mudam"], recalculada: ["recalculado", "recalculados"],
+        falhou: ["CT-e não pôde ser recalculado e ficou", "CT-e não puderam ser recalculados e ficaram"], parcial: ["CT-e ficou", "CT-e ficaram"], soma: "Soma dos CT-e recalculados", mudam: "CT-e que mudam",
+    },
+};
+const textosDe = (documento) => TEXTOS[documento] || TEXTOS.NF;
+
 function textoResultado(s) {
+    const t = textosDe(s.documento);
     const periodo = s.periodo ? ` (de ${dataBr(s.periodo.inicio)} a ${dataBr(s.periodo.fim)})` : "";
     const aviso = s.aviso ? `<div class="mt-1">${escapar(s.aviso)}</div>` : "";
-    if (!s.notas) return `<div class="alert alert-warning py-2">Nenhuma nota encontrada com estes filtros. A regra pode ser salva, mas não há nota para comparar.${aviso}</div>`;
-    const partes = [`<strong>${plural(s.mudaram, "nota muda", "notas mudam")}</strong> de ${plural(s.notas, "recalculada", "recalculadas")}${periodo}.`];
-    if (!s.mudaram && !s.aviso) partes.push("Se você esperava diferença, confira as condições da regra ou escolha outro período ou transação.");
+    if (!s.notas) return `<div class="alert alert-warning py-2">${t.nenhuma}${aviso}</div>`;
+    const partes = [`<strong>${plural(s.mudaram, ...t.muda)}</strong> de ${plural(s.notas, ...t.recalculada)}${periodo}.`];
+    if (!s.mudaram && (!s.aviso || s.documento === "CTE")) partes.push("Se você esperava diferença, confira as condições da regra ou escolha outro período ou transação.");
     if (s.so_dados) partes.push(`${plural(s.so_dados, "muda", "mudam")} só o CFOP, o CST ou outros dados, sem diferença de valor.`);
-    if (s.nao_calculadas) partes.push(`${plural(s.nao_calculadas, "nota não pôde ser recalculada e ficou", "notas não puderam ser recalculadas e ficaram")} de fora.`);
-    if (s.parciais) partes.push(`${plural(s.parciais, "nota ficou", "notas ficaram")} de fora pelo limite de tempo.`);
+    if (s.nao_calculadas) partes.push(`${plural(s.nao_calculadas, ...t.falhou)} de fora.`);
+    if (s.parciais) partes.push(`${plural(s.parciais, ...t.parcial)} de fora pelo limite de tempo.`);
     return `<div class="alert ${s.mudaram ? "alert-info" : "alert-secondary"} py-2">${partes.join(" ")}${aviso}</div>`;
 }
 
 function desenharResultado(s) {
+    const t = textosDe(s.documento);
     // No celular não cabem quatro colunas: a diferença vai embaixo do nome do imposto
-    const totais = tabela([["Imposto"], ["Regra atual", 1], ["Regra nova", 1], ["Diferença", 1, "d-none d-sm-table-cell"]], s.totais.map((t) => `<tr>
-        <td class="text-wrap">${escapar(t.rotulo)}<div class="d-sm-none small text-nowrap">${diferenca(t.diferenca)}</div></td><td class="text-right grid-numero">${moeda(t.antes)}</td><td class="text-right grid-numero">${moeda(t.depois)}</td><td class="text-right grid-numero d-none d-sm-table-cell">${diferenca(t.diferenca)}</td></tr>`), "Nenhum imposto nas notas recalculadas.");
-    const notas = tabela([["Nota"], ["O que muda"]], s.lista.map((n) => `<tr>
+    const totais = tabela([["Imposto"], ["Regra atual", 1], ["Regra nova", 1], ["Diferença", 1, "d-none d-sm-table-cell"]], s.totais.map((i) => `<tr>
+        <td class="text-wrap">${escapar(i.rotulo)}<div class="d-sm-none small text-nowrap">${diferenca(i.diferenca)}</div></td><td class="text-right grid-numero">${moeda(i.antes)}</td><td class="text-right grid-numero">${moeda(i.depois)}</td><td class="text-right grid-numero d-none d-sm-table-cell">${diferenca(i.diferenca)}</td></tr>`), "Nenhum imposto para comparar.");
+    const notas = tabela([[t.nome], ["O que muda"]], s.lista.map((n) => `<tr>
         <td><div class="grid-titulo">${escapar(n.numero || n.codigo)}</div><div class="grid-subtitulo">${dataBr(n.data)} · empresa ${escapar(n.filial)} · transação ${escapar(n.transacao)}</div>
             <div class="grid-subtitulo">${escapar(n.nome)}</div><div class="grid-subtitulo">Total: ${moeda(n.total_depois)}</div></td>
-        <td>${n.cfops.map((c) => `<div>CFOP: ${escapar(c.antes || "nenhum")} → ${escapar(c.depois || "nenhum")}</div>`).join("")}
+        <td>${(n.sem_regra || []).map((x) => `<div class="text-danger">Fica sem regra de ${escapar(x)}</div>`).join("")}${n.cfops.map((c) => `<div>CFOP: ${escapar(c.antes || "nenhum")} → ${escapar(c.depois || "nenhum")}</div>`).join("")}
             ${n.so_dados ? `<span class="text-muted">${n.cfops.length ? "Sem" : "CST ou outros dados, sem"} diferença de valor</span>`
         : n.diferencas.map((d) => `<div>${escapar(d.rotulo)}: ${moeda(d.antes)} → ${moeda(d.depois)}</div>`).join("")}</td></tr>`), "");
-    return `${textoResultado(s)}${s.notas ? `<h6>Soma das notas recalculadas</h6>${totais}` : ""}${s.lista.length ? `<h6 class="mt-3">Notas que mudam</h6>${notas}` : ""}`;
+    return `${textoResultado(s)}${s.notas ? `<h6>${t.soma}</h6>${totais}` : ""}${s.lista.length ? `<h6 class="mt-3">${t.mudam}</h6>${notas}` : ""}`;
 }
 
-function abrirSimulacao({ imposto, codigo, coletar, aoSimular, salvar }) {
-    const $m = janela("Simular a regra", "Recalcula as notas recentes com a regra atual e com a nova. Nada é gravado, e as notas emitidas não mudam.");
+function abrirSimulacao({ imposto, codigo, documento, coletar, aoSimular, salvar }) {
+    const t = textosDe(documento);
+    const $m = janela("Simular a regra", t.descricao);
     $m.find(".modal-body").html(`
         <div class="tela-filtros mb-3">
             <div class="form-group"><label for="sim_inicio">De</label><input type="date" id="sim_inicio" class="form-control"></div>
@@ -59,7 +78,7 @@ function abrirSimulacao({ imposto, codigo, coletar, aoSimular, salvar }) {
     const regra = coletar();
     const rodar = async () => {
         const $botoes = $m.find("#btn_refazer_simulacao, #btn_salvar_simulada").prop("disabled", true);
-        $m.find("#resultado_simulacao").html('<div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>Recalculando as notas. Pode levar alguns segundos…</div>');
+        $m.find("#resultado_simulacao").html(`<div class="text-muted"><span class="spinner-border spinner-border-sm mr-2"></span>${t.recalculando}. Pode levar alguns segundos…</div>`);
         const filtros = { inicio: $m.find("#sim_inicio").val(), fim: $m.find("#sim_fim").val(), transacao: $m.find("#sim_transacao").val().replace(/\D/g, "") };
         const r = await api_requisicao("POST", `/regra_imposto/${imposto}/simular`, { codigo: codigo || null, regra, filtros }, { silencioso: true });
         if (!document.body.contains($m[0])) return;
@@ -166,7 +185,7 @@ export async function avisarPendente({ imposto, regra, antesDe }) {
 /* ------------------------------------------------------------------ formulário */
 
 /** Liga a data de início e a simulação do formulário (view includes/regra_imposto_vigencia.php e #btn_simular_regra). */
-export async function iniciarRegraImposto({ imposto, codigo = null, tela, coletar, validar, salvar }) {
+export async function iniciarRegraImposto({ imposto, codigo = null, tela, documento = null, coletar, validar, salvar }) {
     const r = await api_requisicao("GET", `/regra_imposto/${imposto}/alteracoes?limit=1`, null, { silencioso: true });
     const config = r.ok ? r.dados : { disponivel: false, simula: false, hoje: hojeLocal() };
     let simulada = null;
@@ -187,7 +206,7 @@ export async function iniciarRegraImposto({ imposto, codigo = null, tela, coleta
 
     const simular = () => {
         if (!validar(coletar())) return;
-        abrirSimulacao({ imposto, codigo, coletar, salvar, aoSimular: (comprovante, regra) => { simulada = { comprovante, regra: assinatura(regra) }; } });
+        abrirSimulacao({ imposto, codigo, documento: documento ? documento() : config.documento, coletar, salvar, aoSimular: (comprovante, regra) => { simulada = { comprovante, regra: assinatura(regra) }; } });
     };
     $("#btn_simular_regra").toggleClass("d-none", !config.simula).on("click", simular);
 
