@@ -2,15 +2,16 @@
 
 <?= $this->section('content') ?>
 <?php
-// Conferência do mês, no visual das telas iniciais (dist/css/telas_iniciais.css). Dados de GET /contabil_conferencia_mes/:bloco.
-$avisos = ['xml' => '368.01', 'faturamentos' => '033.01', 'series' => '037.01', 'espelho' => '382.01', 'ciap' => '398.01', 'bloco-k' => '1067.01', 'sped' => '383.01'];
+// Conferência do mês, no visual das telas iniciais (dist/css/telas_iniciais.css). Dados de GET /contabil_conferencia_mes/:bloco e /contabil_fechamento_fiscal.
+$avisos = ['xml' => '368.01', 'faturamentos' => '033.01', 'series' => '037.01', 'espelho' => '382.01', 'ciap' => '398.01', 'bloco-k' => '1067.01', 'sped' => '383.01',
+    'fechamento-consultar' => '1074.01', 'fechamento-fechar' => '1074.02', 'fechamento-reabrir' => '1074.03'];
 ?>
 <div class="tela-inicial" <?php foreach ($avisos as $chave => $codigo): ?><?= bloqueio_permissao($codigo, 'data-aviso-' . $chave) ?> <?php endforeach ?>>
     <div class="ti-pagina">
         <header class="ti-cabecalho">
             <div class="ti-titulo">
                 <h1>Conferência do mês</h1>
-                <p>O que falta acertar antes de gerar os SPEDs e entregar o mês</p>
+                <p>O que falta acertar antes de gerar os SPEDs e fechar o mês</p>
             </div>
             <div class="ti-cabecalho-acoes">
                 <?= botao_ajuda('saxweb-conferencia-do-mes', 'a conferência do mês') ?>
@@ -33,6 +34,7 @@ $avisos = ['xml' => '368.01', 'faturamentos' => '033.01', 'series' => '037.01', 
         </section>
 
         <div id="ti_aviso" class="alert alert-warning ti-aviso d-none" role="alert"></div>
+        <div id="cm_fechamento"></div>
         <div id="cm_secoes"></div>
 
         <p class="ti-rodape">A conferência não altera nada. Os documentos emitidos e a numeração entram pela data de emissão. As notas recebidas, o espelho fiscal e os SPEDs, pela data de saída ou entrada.</p>

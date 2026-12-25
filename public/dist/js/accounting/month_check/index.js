@@ -1,9 +1,10 @@
 import { escapar, inteiro, iso, carregarEmpresas, lerSalvos, guardarSalvos, consultar } from "../../helpers/tela_inicial.js";
 import { selo, criarLinks, mesBr } from "../utils/mes.js";
+import { criarFechamento } from "./fechamento.js";
 
 /*
  * Contábil e Escrita > Conferência do mês (GET /contabil_conferencia_mes/:bloco). Cada bloco é pedido em separado e aparece
- * quando fica pronto: os dos SPEDs montam o arquivo inteiro e demoram mais.
+ * quando fica pronto: os dos SPEDs montam o arquivo inteiro e demoram mais. O fechamento do mês fica em ./fechamento.js.
  */
 
 const CHAVE = "contabil_conferencia_mes_filtros";
@@ -20,6 +21,7 @@ const NOMES = { documentos: "Documentos e XML", numeracao: "Numeração das nota
 const DESTINO = {
     sem_autorizacao: "faturamentos", nfse_fora: "faturamentos", xml_emitidos: "faturamentos", xml_recebidos: "faturamentos", numeracao: "series", espelho_pendente: "espelho",
     espelho_diferente: "espelho_diferente", espelho_auditoria: "espelho", ciap: "ciap", bloco_k: "bloco_k", sped_fiscal: "sped_fiscal", sped_contribuicoes: "sped_contribuicoes",
+    sped_fiscal_arquivo: "sped_fiscal", sped_contribuicoes_arquivo: "sped_contribuicoes",
 };
 
 let pedido = 0;
@@ -27,6 +29,10 @@ let resultados = {};
 const mes = () => $("#ti_mes").val();
 const filial = () => $("#ti_filial").val();
 const links = criarLinks({ mes, filial });
+const fechamento = criarFechamento({
+    mes, filial, recarregar: () => carregar(),
+    conferencia: () => ({ pronto: Object.keys(NOMES).every((b) => resultados[b] && resultados[b].itens), itens: Object.values(resultados).flatMap((r) => r.itens || []) }),
+});
 
 function exemplos(i) {
     if (!i.exemplos.length) return "";
@@ -74,6 +80,7 @@ function desenhar() {
     if (!pronto) partes.push("conferindo…");
     if (todos.some((r) => r.mes_atual)) partes.push("mês em andamento");
     $("#ti_resumo").text(partes.join(" · "));
+    fechamento.desenhar();
 }
 
 async function conferir(bloco, meu) {
@@ -87,7 +94,7 @@ async function conferir(bloco, meu) {
 function avisar(texto) {
     $("#ti_aviso").toggleClass("d-none", !texto).text(texto);
     $("#cm_secoes").toggleClass("d-none", !!texto);
-    if (texto) $("#ti_resumo").text("");
+    if (texto) { $("#ti_resumo").text(""); fechamento.esconder(); }
 }
 
 function carregar() {
@@ -99,6 +106,7 @@ function carregar() {
     guardarSalvos(CHAVE, { mes: mes(), filial: filial() });
     avisar("");
     $("#cm_secoes").empty();
+    fechamento.carregar();
     desenhar();
     Object.keys(NOMES).forEach((b) => conferir(b, meu));
 }

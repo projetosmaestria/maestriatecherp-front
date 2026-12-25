@@ -477,6 +477,12 @@ if (!function_exists('permissoes_grupos')) {
                 '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
                 '04' => ['exportar o estoque do bloco K', 'Relatórios'],
             ]],
+            // Contábil e Escrita > SPED > Conferência do mês: fechamento do mês fiscal
+            '1074' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1074 - Fechamento do mês fiscal', 'objeto' => 'o fechamento do mês fiscal', 'funcoes' => [
+                '01' => ['consultar o fechamento do mês fiscal', 'Consultar'],
+                '02' => ['fechar o mês fiscal', 'Fechar'],
+                '03' => ['reabrir o mês fiscal', 'Reabrir'],
+            ]],
             // Contábil e Escrita > SPED > Importação e antecipação (RS)
             '1068' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1068 - Importação e antecipação do RS', 'objeto' => 'a importação e a antecipação do RS', 'funcoes' => [
                 '01' => ['consultar a importação e a antecipação do RS', 'Consultar'],
