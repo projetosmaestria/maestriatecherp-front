@@ -364,7 +364,7 @@ export function iniciarFormulario(modo) {
         $("#empresa").on("change", avisarTransacoes);
         $("#btn_copiar_regra").on("click", copiarDeOutra);
         seguranca = await iniciarRegraImposto({
-            imposto: "IBS_CBS", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/ibs_cbs_rules", coletar, validar, salvar: () => salvar(modo),
+            imposto: "IBS_CBS", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/ibs_cbs_rules", documento: () => (documento() === "CTE" ? "CTE" : "NF"), coletar, validar, salvar: () => salvar(modo),
         });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
