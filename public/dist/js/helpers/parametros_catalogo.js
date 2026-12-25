@@ -1,5 +1,8 @@
 import { buscarCliente, textoCliente } from "./buscas/cliente.js";
 import { buscarContaContabil, textoContaContabil, buscarHistoricoContabil, textoHistoricoContabil } from "./buscas/contabil.js";
+import { buscarFornecedor, textoFornecedor } from "./buscas/fornecedor.js";
+import { configBuscaPlanoFinanceiro, textoPlanoFinanceiro, configBuscaCentroCusto, textoCentroCusto } from "./buscas/financeiro.js";
+import { abrirBusca } from "./modal_busca.js";
 
 /*
  * Parâmetros do desktop exibidos por assunto (catálogo da API em GET /parametros_sistema): usado em
@@ -26,6 +29,9 @@ const POR_BUSCA = {
     cliente: { nome: "cliente", buscar: buscarCliente, texto: textoCliente },
     conta_contabil: { nome: "conta contábil", buscar: buscarContaContabil, texto: textoContaContabil },
     historico_contabil: { nome: "histórico contábil", buscar: buscarHistoricoContabil, texto: textoHistoricoContabil },
+    fornecedor: { nome: "fornecedor", buscar: buscarFornecedor, texto: textoFornecedor },
+    plano_financeiro_busca: { nome: "plano financeiro", buscar: (acoes) => abrirBusca({ ...configBuscaPlanoFinanceiro({ params: { tipo: "O" } }), ...acoes }), texto: textoPlanoFinanceiro },
+    centro_custo_busca: { nome: "centro de custo", buscar: (acoes) => abrirBusca({ ...configBuscaCentroCusto(), ...acoes }), texto: textoCentroCusto },
 };
 
 // Listas de vários valores: tipo → texto quando nada está escolhido

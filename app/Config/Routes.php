@@ -1915,6 +1915,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sped_fiscal', 'Sped_fiscal::index');
         $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
         // Contábil e Escrita > SPED > Gerar SPED PIS/COFINS: gerações, contas/naturezas/saldo e os lançamentos digitados
+        // Contábil e Escrita > Escrita fiscal > Guias e impostos (guias do contador, até a conta a pagar)
+        $routes->get('tax_guides', 'Tax_guides::index');
+        $routes->get('tax_guides/create', 'Tax_guides::create');
+        $routes->get('tax_guides/view/(:num)', 'Tax_guides::view/$1');
+        $routes->get('tax_guides/exportar/(:alpha)', 'Tax_guides::exportar/$1');
         $routes->get('sped_contributions', 'Sped_contributions::index');
         $routes->get('sped_contributions/settings', 'Sped_contributions::settings');
         $routes->get('sped_contributions/exportar/(:alpha)', 'Sped_contributions::exportar/$1');

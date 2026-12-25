@@ -477,6 +477,13 @@ if (!function_exists('permissoes_grupos')) {
                 '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
                 '04' => ['exportar o estoque do bloco K', 'Relatórios'],
             ]],
+            // Contábil e Escrita > Escrita fiscal > Guias e impostos
+            '1076' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1076 - Guias e impostos', 'objeto' => 'as guias de impostos', 'funcoes' => [
+                '01' => ['consultar as guias de impostos', 'Consultar'],
+                '02' => ['enviar guias de impostos', 'Enviar'],
+                '03' => ['excluir ou cancelar guias de impostos', 'Excluir ou cancelar'],
+                '04' => ['gerar a conta a pagar das guias de impostos', 'Gerar conta a pagar'],
+            ]],
             // Contábil e Escrita > SPED > Conferência do mês: fechamento do mês fiscal
             '1074' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1074 - Fechamento do mês fiscal', 'objeto' => 'o fechamento do mês fiscal', 'funcoes' => [
                 '01' => ['consultar o fechamento do mês fiscal', 'Consultar'],

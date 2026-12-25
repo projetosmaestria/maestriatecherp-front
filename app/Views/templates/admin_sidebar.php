@@ -720,6 +720,7 @@
 						['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', 'Accounting\Ncm_assessment'],
 						['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', 'Accounting\Pis_cofins_assessment'],
 						['Faturamento detalhado', 'fa-file-alt', 'accounting/detailed_billing', '021.01', 'Accounting\Detailed_billing'],
+						['Guias e impostos', 'fa-file-invoice', 'accounting/tax_guides', '1076.01', 'Accounting\Tax_guides'],
 					]],
 					['CBS e IBS', 'fa-traffic-light', [
 						['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', 'Accounting\Cbs_panel'],

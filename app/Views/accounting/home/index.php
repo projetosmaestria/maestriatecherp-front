@@ -5,7 +5,7 @@
 // Tela inicial do Contábil e Escrita (área do contador), no visual das telas iniciais (dist/css/telas_iniciais.css).
 // Dados de GET /contabil_area_contador e GET /painel_cbs.
 ?>
-<div class="tela-inicial" <?= bloqueio_permissao('368.01', 'data-aviso-xml') ?> <?= bloqueio_permissao('383.01', 'data-aviso-sped') ?> <?= bloqueio_permissao('163.01', 'data-aviso-competencia') ?> <?= bloqueio_permissao('1064.01', 'data-aviso-cbs') ?>>
+<div class="tela-inicial" <?= bloqueio_permissao('368.01', 'data-aviso-xml') ?> <?= bloqueio_permissao('383.01', 'data-aviso-sped') ?> <?= bloqueio_permissao('163.01', 'data-aviso-competencia') ?> <?= bloqueio_permissao('1064.01', 'data-aviso-cbs') ?> <?= bloqueio_permissao('1076.01', 'data-aviso-guias') ?>>
     <div class="ti-pagina">
         <header class="ti-cabecalho">
             <div class="ti-titulo">
