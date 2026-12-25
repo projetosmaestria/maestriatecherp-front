@@ -1701,6 +1701,7 @@ if (!function_exists('permissoes_grupos')) {
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
                     '16' => ['faturar pedidos de venda', 'Faturar'],
+                    '34' => ['finalizar vendas acima do limite da conta corrente do vendedor', 'Permitir Venda Acima do Limite da Conta Corrente do Vendedor'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '22' => ['excluir observações de pedidos', 'Excluir observações'],
