@@ -7,7 +7,7 @@ import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalh
 import { rodapePrevia } from "../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../helpers/permissao.js";
 import { executarAcao, alterarStatus } from "../sales/utils/acoes_vendas.js";
-import { menuVenda, ligarAcoesVenda } from "../sales/utils/mais_acoes_vendas.js";
+import { menuVenda, ligarAcoesVenda, definirRegrasMenu } from "../sales/utils/mais_acoes_vendas.js";
 import { carregarResumo, desenharResumo, definirTela } from "../sales/utils/detalhe_vendas.js";
 import "../sales/utils/separacao.js";
 import { criarQuadro } from "./utils/quadro.js";
@@ -158,7 +158,7 @@ $(async function () {
     let totalQuadro = 0;
     definirTela("pedidos");
     let regras = { motivo_exclusao_reprovacao: false, motivo_minimo: 1, duplicar_desabilitado: false };
-    api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) regras = r.dados; });
+    const regrasLidas = api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
 
     const visao = () => ($("#filtro_visao").val() === "lista" ? "lista" : "quadro");
     const guardar = () => {
@@ -186,6 +186,7 @@ $(async function () {
         carregarOpcoes(),
         filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)),
         carregarColunasGrid(TELA_GRID),
+        regrasLidas, // o menu de cada linha depende dos parâmetros
     ]);
     colunasGrid = colunas;
     aplicarFiltros(lerSessao(CHAVE_FILTROS) || {});
