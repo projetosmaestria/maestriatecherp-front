@@ -263,7 +263,7 @@ export function iniciarListagemVendas() {
         definirTela(c.tela);
         // Parâmetros do sistema que a tela usa (motivo obrigatório na exclusão/reprovação, duplicar desativado)
         let regras = { motivo_exclusao_reprovacao: false, motivo_minimo: 1, duplicar_desabilitado: false };
-        api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
+        const regrasLidas = api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
 
         const guardarFiltros = () => {
             try {
@@ -298,6 +298,7 @@ export function iniciarListagemVendas() {
             carregarOpcoes(c),
             filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)),
             carregarColunasGrid(TELA_GRID),
+            regrasLidas, // o menu de cada linha depende dos parâmetros
         ]);
         const salvos = lerSessao(CHAVE_FILTROS);
         if (salvos) aplicarFiltros(salvos, c);

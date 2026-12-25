@@ -158,7 +158,7 @@ $(async function () {
     let totalQuadro = 0;
     definirTela("pedidos");
     let regras = { motivo_exclusao_reprovacao: false, motivo_minimo: 1, duplicar_desabilitado: false };
-    api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
+    const regrasLidas = api_requisicao("GET", "/pedidos_venda/parametros").then((r) => { if (r.ok && r.dados) { regras = r.dados; definirRegrasMenu(regras); } });
 
     const visao = () => ($("#filtro_visao").val() === "lista" ? "lista" : "quadro");
     const guardar = () => {
@@ -186,6 +186,7 @@ $(async function () {
         carregarOpcoes(),
         filtroAvancado.restaurar(lerSessao(CHAVE_AVANCADO)),
         carregarColunasGrid(TELA_GRID),
+        regrasLidas, // o menu de cada linha depende dos parâmetros
     ]);
     colunasGrid = colunas;
     aplicarFiltros(lerSessao(CHAVE_FILTROS) || {});
