@@ -521,6 +521,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         $routes->get('batch_export', 'Batch_export::index');
         $routes->post('batch_export/planilha/(:alpha)', 'Batch_export::planilha/$1');
+        $routes->post('batch_export/pacote', 'Batch_export::pacoteAgendar');
+        $routes->post('batch_export/pacote/processar/(:num)', 'Batch_export::pacoteProcessar/$1');
         // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
         $routes->get('sales_management/parametros', 'Sales_management::parametros');
         $routes->get('sales_management/catalogos', 'Sales_management::catalogos');
