@@ -4,6 +4,8 @@
 <?php
 // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
 $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bloqueio_permissao('033.11');
+// Etiqueta dos Correios: só aparece com a integração ligada na empresa
+$empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
 ?>
 
 <div class="content-header">
@@ -29,9 +31,17 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
                 <button type="button" class="btn btn-outline-secondary" id="btnSituacaoSefaz" <?= bloqueio_permissao('033.20') ?> title="Ver se a SEFAZ está recebendo a NF-e e a NFC-e">
                     <i class="fas fa-satellite-dish mr-1"></i> Situação da SEFAZ
                 </button>
-                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
-                    <i class="fas fa-tags mr-1"></i> Etiquetas
-                </button>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
+                        <i class="fas fa-tags mr-1"></i> Etiquetas
+                    </button>
+                    <?php if ($empresasCorreios): ?>
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Outras etiquetas"></button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="#" id="btnCorreiosLote" <?= bloqueio_permissao('433.20') ?>><i class="fas fa-mail-bulk text-secondary mr-2"></i>Etiquetas dos Correios das notas marcadas</a>
+                        </div>
+                    <?php endif ?>
+                </div>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('033.05') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -64,7 +74,7 @@ $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bl
 <?php
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
-    'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+    'correios' => '433.20', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
     'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
     'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
     'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
@@ -72,7 +82,7 @@ $avisosAcoes = [
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if ($avisoEtiquetas !== '') $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
 ?>
-<div class="content tela" <?= $atributosAvisos ?>>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= $atributosAvisos ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

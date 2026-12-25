@@ -287,6 +287,7 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar lançamentos diretos', 'Alterar Lançamento Direto'], '07' => ['excluir lançamentos diretos', 'Excluir Lançamento Direto'],
                     '08' => ['aceitar lançamentos da conta corrente', 'Aceitar Lançamento'], '09' => ['fazer a verificação financeira dos lançamentos', 'Verificação Financeira'],
                     '10' => ['ver a conta corrente de outros vendedores', 'Visualizar Saldo de Conta Corrente de Outros Vendedores'],
+                    '11' => ['aprovar pedidos pela conta corrente do vendedor', 'Aprovar Conta Corrente do Vendedor'],
                     '15' => ['ver a conta corrente de vendedores de todos os departamentos', 'Ver Saldo C.Corrente Vendedores todos Departamentos']],
             ],
             '718' => [
@@ -475,6 +476,19 @@ if (!function_exists('permissoes_grupos')) {
                 '02' => ['apurar o estoque do bloco K', 'Apurar'],
                 '03' => ['fechar ou reabrir o mês do estoque do bloco K', 'Fechar e reabrir o mês'],
                 '04' => ['exportar o estoque do bloco K', 'Relatórios'],
+            ]],
+            // Contábil e Escrita > Escrita fiscal > Guias e impostos
+            '1076' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1076 - Guias e impostos', 'objeto' => 'as guias de impostos', 'funcoes' => [
+                '01' => ['consultar as guias de impostos', 'Consultar'],
+                '02' => ['enviar guias de impostos', 'Enviar'],
+                '03' => ['excluir ou cancelar guias de impostos', 'Excluir ou cancelar'],
+                '04' => ['gerar a conta a pagar das guias de impostos', 'Gerar conta a pagar'],
+            ]],
+            // Contábil e Escrita > SPED > Conferência do mês: fechamento do mês fiscal
+            '1074' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1074 - Fechamento do mês fiscal', 'objeto' => 'o fechamento do mês fiscal', 'funcoes' => [
+                '01' => ['consultar o fechamento do mês fiscal', 'Consultar'],
+                '02' => ['fechar o mês fiscal', 'Fechar'],
+                '03' => ['reabrir o mês fiscal', 'Reabrir'],
             ]],
             // Contábil e Escrita > SPED > Importação e antecipação (RS)
             '1068' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1068 - Importação e antecipação do RS', 'objeto' => 'a importação e a antecipação do RS', 'funcoes' => [
@@ -1700,6 +1714,7 @@ if (!function_exists('permissoes_grupos')) {
                     '18' => ['separar produtos de pedidos', 'Separar produtos'],
                     '12' => ['baixar pedidos de venda', 'Baixar'],
                     '16' => ['faturar pedidos de venda', 'Faturar'],
+                    '34' => ['finalizar vendas acima do limite da conta corrente do vendedor', 'Permitir Venda Acima do Limite da Conta Corrente do Vendedor'],
                     '15' => ['consultar as observações de pedidos', 'Consultar observações'],
                     '21' => ['incluir observações em pedidos', 'Inserir observações'],
                     '22' => ['excluir observações de pedidos', 'Excluir observações'],
@@ -2432,6 +2447,7 @@ if (!function_exists('permissoes_grupos')) {
                     '114' => ['cotar o frete (pela Datafrete ou manual) na cotação de volumes', 'Pemitir cotar frete manual/por integração na cotação de volumes'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '20' => ['gerar e imprimir as etiquetas dos Correios e montar a pré-lista de postagem', 'Sincronizar Dados Correios'],
                     '11' => ['alterar os vínculos dos cadastros com a Mercos e enviar a fila de envio à Mercos', 'Sincronizar Dados Mercos'],
                     '13' => ['sincronizar e reprocessar os pedidos da Mercos', 'Sincronizar Pedidos Mercos'],
                     '14' => ['descartar pendências dos pedidos e da fila de envio à Mercos', 'Excluir Pendências Mercos'],

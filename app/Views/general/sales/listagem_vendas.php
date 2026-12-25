@@ -107,6 +107,7 @@ $avisoExportar = has_permission($permPlanilha) || has_permission($permPdf) ? '' 
     <?php /* Solicitar / Cancelar solicitação de aprovação (menu da consulta de orçamentos do desktop) */ ?>
     <?= bloqueio_permissao('017.81', 'data-aviso-solicitar-aprovacao') ?>
     <?= bloqueio_permissao('017.82', 'data-aviso-cancelar-solicitacao') ?>
+    <?= bloqueio_permissao('464.11', 'data-aviso-conta-corrente') ?>
     <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
     <?= bloqueio_permissao('019.17', 'data-aviso-entrega') ?>
     <?= bloqueio_permissao('019.14', 'data-aviso-reabrir') ?>

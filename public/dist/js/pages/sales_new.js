@@ -1178,7 +1178,7 @@ async function Salvar(situacao = "EA", { faturar = false } = {}) {
         html: "<p>" + escapar(resposta.mensagem || "Salvo.") + "</p><ul class='text-left mb-0'>" + avisos.map((e) => "<li>" + escapar(e) + "</li>").join("") + "</ul>",
         confirmButtonText: "Entendido",
       });
-    } else if (/Atenção ao cliente:/.test(resposta.mensagem)) {
+    } else if (/Atenção ao cliente:/.test(resposta.mensagem) || result.credito_retirado > 0) {
       await Swal.fire({ icon: "warning", title: "Gravado", text: resposta.mensagem, confirmButtonText: "Entendido" });
     } else {
       toastr["success"](resposta.mensagem || "Salvo.", "Sucesso");
