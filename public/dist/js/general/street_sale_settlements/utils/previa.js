@@ -1,6 +1,7 @@
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, moeda, dataBr, base } from "../../../helpers/acoes_registro.js";
 import { consultarApi } from "../../../helpers/api/consulta.js";
+import { blocoHistorico } from "../../../helpers/historico.js";
 import { seloSituacao } from "./listagem.js";
 import { botoesAcoes } from "./acoes.js";
 
@@ -36,6 +37,7 @@ export function criarPrevia() {
                         + (vendidos.length > 15 ? `<div class="small text-muted">e mais ${vendidos.length - 15}</div>` : "")),
                     bloco("Outros dados", lancadas.map((d) => linha(`${escapar(d.descricao)} (${d.sinal === "N" ? "−" : "+"})`, moeda(d.valor))).join("")),
                     bloco("Observações", a.observacao ? `<div class="small" style="white-space:pre-line">${escapar(a.observacao)}</div>` : ""),
+                    blocoHistorico({ endpoint: "/log_alteracao/", parametros: { tabela: "acerto_venda_ambulante", registro_id: a.codigo } }),
                 ].join(""),
                 rodape: `<a href="${base()}/general/street_sale_settlements/edit/${a.codigo}" class="btn btn-primary"><i class="fas fa-pen mr-1"></i>${a.acoes.alterar ? "Alterar" : "Abrir"}</a>${botoesAcoes(a)}`,
             };

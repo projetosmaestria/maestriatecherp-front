@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
+import { blocoHistorico } from "../../../helpers/historico.js";
 import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
 import { configBuscaProjeto, textoProjeto, configBuscaAtividade, textoAtividade } from "../../../helpers/buscas/financeiro.js";
 import { configBuscaColaborador, textoColaborador } from "../../../helpers/buscas/colaborador.js";
@@ -269,7 +270,7 @@ export async function abrirLancamento({ id = null, padrao = {}, aoGravar = () =>
     if (registro) {
         const info = [`Lançado por ${escapar(r.nome_lancado_por || "")} em ${dataBr(r.data_cadastro)}`];
         if (p.custo && r.custo_hora !== undefined) info.push(r.custo_hora === null ? "sem custo/hora cadastrado na data" : `custo/hora ${moeda(r.custo_hora)} · custo ${moeda(r.custo)}`);
-        $("#lh_info").html(info.join(" · "));
+        $("#lh_info").html(info.join(" · ")).after(blocoHistorico({ endpoint: "/log_alteracao/", parametros: { tabela: "projeto_apontamento", registro_id: r.id } }));
     }
 
     // Colaborador: só com 1046.02 dá para trocar

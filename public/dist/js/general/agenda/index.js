@@ -137,11 +137,17 @@ function desenharEnvolvidos() {
         || '<span class="small text-muted d-block mb-1">Ninguém além do responsável.</span>');
 }
 
+/** Lead do compromisso e o atalho "Detalhes do lead" (abre o cadastro em outra aba, para não perder o que foi digitado). */
+function definirLead(codigo, nome = "") {
+    $("#c_lead").val(codigo || ""); $("#c_lead_nome").val(codigo ? `${codigo} - ${nome}` : "");
+    $("#btnDetalhesLead").toggleClass("d-none", !codigo).attr("href", codigo ? `${window.base_url}/crm/leads/view/${encodeURIComponent(codigo)}` : "#");
+}
+
 function preencher(c) {
     $("#c_assunto").val(c.assunto || ""); $("#c_local").val(c.local || ""); $("#c_descricao").val(c.descricao || "");
     $("#c_inicio").val(c.inicio); $("#c_fim").val(c.fim); $("#c_cor").val(c.cor || "#ffffff");
     $("#c_responsavel").val(c.responsavel || ""); $("#c_responsavel_nome").val(c.responsavel_nome || "");
-    $("#c_lead").val(c.lead || ""); $("#c_lead_nome").val(c.lead ? `${c.lead} - ${c.lead_nome}` : "");
+    definirLead(c.lead, c.lead_nome);
     $("#c_relativo").val(c.relativo || ""); $("#c_relativo_id").val(c.relativo_id || ""); $("#c_relativo_nome").val(c.relativo_id ? `${c.relativo_id} - ${c.relativo_nome}` : "");
     $("#btnRelativo").prop("disabled", !c.relativo);
     $("#c_lembrete").prop("checked", !!c.lembrete); $("#grupo_lembrete").prop("hidden", !c.lembrete);
@@ -263,9 +269,9 @@ function ligarModal() {
     $("#c_envolvidos").on("click", ".remover-envolvido", function () { envolvidos = envolvidos.filter((e) => e.codigo !== Number(this.dataset.codigo)); desenharEnvolvidos(); });
     $("#btnLead").on("click", () => abrirBusca({
         titulo: "Selecionar lead", endpoint: "/agenda/leads", placeholder: "Código ou descrição",
-        item: (r) => ({ codigo: r.codigo, titulo: r.nome }), aoSelecionar: (r) => { $("#c_lead").val(r.codigo); $("#c_lead_nome").val(`${r.codigo} - ${r.nome}`); },
+        item: (r) => ({ codigo: r.codigo, titulo: r.nome }), aoSelecionar: (r) => definirLead(r.codigo, r.nome),
     }));
-    $("#btnLimparLead").on("click", () => { $("#c_lead").val(""); $("#c_lead_nome").val(""); });
+    $("#btnLimparLead").on("click", () => definirLead(""));
     $("#btnGravar").on("click", gravar);
     $("#btnExcluir").on("click", excluir);
     $("#modal-compromisso").on("shown.bs.modal", () => { if (!$("#c_assunto").prop("disabled")) $("#c_assunto").trigger("focus"); });

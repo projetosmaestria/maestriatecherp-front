@@ -65,4 +65,6 @@
     </div>
 </div>
 
+<?= $this->include('includes/modelo_historico') ?>
+
 <?= $this->endSection() ?>

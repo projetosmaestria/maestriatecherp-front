@@ -120,6 +120,9 @@
                 </div>
             </div>
         </div>
+        <?php if ($codigo): ?>
+            <div class="secoes-recolhiveis"><?= $this->include('includes/historico_alteracoes') ?></div>
+        <?php endif ?>
     </div>
 </div>
 
