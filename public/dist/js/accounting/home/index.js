@@ -38,17 +38,25 @@ function desenharSituacao(d, cbs) {
 }
 
 function seloPrazo(p) {
-    if (p.feito) return selo("OK", "Transmitido");
+    if (p.feito) return selo("OK", p.guia ? "Paga" : "Transmitido");
     if (p.data === null) return "";
     // O SAX não sabe se a guia foi paga ou se o arquivo saiu por outro programa: passou o prazo é aviso, não erro
-    if (p.faltam < 0) return selo("NEUTRO", "Encerrado");
+    if (p.faltam < 0) return p.guia ? selo("PENDENTE", "Não paga") : selo("NEUTRO", "Encerrado");
     if (p.faltam === 0) return selo("ATENCAO", "É hoje");
     return selo(p.faltam <= 5 ? "PENDENTE" : "NEUTRO", p.faltam === 1 ? "Amanhã" : `Em ${inteiro(p.faltam)} dias`);
 }
 
+/** Guia do imposto no mês, com o link para Guias e impostos; vazio nos prazos sem guia ou sem a permissão. */
+function guiaDoPrazo(p) {
+    if (p.guia === undefined) return "";
+    if (!p.guia) return `<span class="ti-sub">Guia ainda não enviada</span>`;
+    const texto = p.guia.quantidade > 1 ? `${inteiro(p.guia.quantidade)} guias, a mais atrasada: ${p.guia.situacao_nome.toLowerCase()}` : `Guia: ${p.guia.situacao_nome.toLowerCase()}`;
+    return `<span class="ti-sub">${escapar(texto)}. ${link("guias", "Ver", `Ver a guia: ${p.titulo}`)}</span>`;
+}
+
 function desenharPrazos(d) {
     $("#ti_prazos").html(`<table class="table table-sm ti-tabela"><thead><tr><th>Obrigação</th><th>Data</th></tr></thead><tbody>${d.prazos.map((p) => `<tr>
-        <td>${escapar(p.titulo)}<span class="ti-sub">${escapar(p.detalhe)}</span></td>
+        <td>${escapar(p.titulo)}<span class="ti-sub">${escapar(p.detalhe)}</span>${guiaDoPrazo(p)}</td>
         <td>${p.data ? dataBr(p.data) : p.sem_parametro ? "Não informada" : "Confira no estado"}<span class="ti-sub">${seloPrazo(p)}</span></td></tr>`).join("")}</tbody></table>`);
 }
 
