@@ -5,6 +5,7 @@ import { consultarApi } from "../../helpers/api/consulta.js";
 import { avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarFiltroAvancado } from "../../helpers/filtro_lista.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
 import { itemColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
@@ -149,17 +150,19 @@ $(async function () {
     $('.btn-acao-lote[data-acao="verificar"], .btn-acao-lote[data-acao="estornar_verificacao"]').toggleClass("d-none", !pode.verificacao_financeira);
 
     let tabela = null;
+    const avancado = await ligarFiltroAvancado({ tela: "conta_corrente_vendedor", recurso: "/conta_corrente_vendedor", singular: "lançamento", plural: "lançamentos", filtros: lerFiltros, aoAplicar: () => recarregar() });
+    const filtrosDaGrid = () => ({ ...lerFiltros(), ...avancado.parametros() });
     const selecionados = () => (tabela && selecionavel ? tabela.column(0).checkboxes.selected().toArray().map(Number) : []);
     const atualizarSelecao = () => {
         const sel = selecionados();
         $("#barra_selecao").toggleClass("d-none", !sel.length).toggleClass("d-flex", !!sel.length);
         $("#resumo_selecao").text(`${sel.length} lançamento${sel.length === 1 ? "" : "s"} marcado${sel.length === 1 ? "" : "s"}`);
     };
-    const recarregar = () => { guardarFiltros(); contarMaisFiltros(); if (tabela) tabela.ajax.reload(null, false); };
+    const recarregar = () => { guardarFiltros(); avancado.guardar(); contarMaisFiltros(); if (tabela) tabela.ajax.reload(null, false); };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
         ({ tabela } = criarListagem({
-            getFiltros: lerFiltros, modoData: () => $("#filtro_data").val(), selecionavel, colunas: colunasEscolhidas(colunasGrid),
+            getFiltros: filtrosDaGrid, modoData: () => $("#filtro_data").val(), selecionavel, colunas: colunasEscolhidas(colunasGrid),
             aoCarregar: (r) => { mostrarResumo(r); atualizarSelecao(); }, aoFalhar: mostrarFalha, consultar: consultarApi,
         }));
         if (selecionavel) tabela.on("select deselect draw", atualizarSelecao);
@@ -206,6 +209,7 @@ $(async function () {
     $(".btn-limpar-busca").on("click", function () { const c = $(this).data("campo"); $(`#filtro_${c}`).val(""); $(`#filtro_${c}_texto`).val(""); recarregar(); });
     $("#btnLimparFiltros").on("click", () => {
         try { sessionStorage.removeItem(CHAVE_FILTROS); } catch (e) { /* armazenamento indisponível */ }
+        avancado.limpar();
         montarOpcoes({});
         recarregar();
     });
@@ -213,7 +217,7 @@ $(async function () {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [, direcao] = tabela.order()[0] || [0, "asc"];
-        const params = new URLSearchParams({ ...lerFiltros(), direcao, descricao_filtros: descreverFiltros() });
+        const params = new URLSearchParams({ ...lerFiltros(), ...avancado.parametros({ comTexto: true }), direcao, descricao_filtros: descreverFiltros() });
         abrirExportacao({ url: `${window.base_url || ""}/general/seller_current_account/exportar/${formato}?${params}`, formato, tabela, titulo: "Conta Corrente do Vendedor" });
     });
 });

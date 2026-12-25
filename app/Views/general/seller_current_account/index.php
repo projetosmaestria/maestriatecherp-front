@@ -101,6 +101,16 @@
                         <button type="button" id="btnMaisFiltros" class="btn btn-outline-secondary" data-toggle="collapse" data-target="#mais_filtros" aria-expanded="false" aria-controls="mais_filtros">
                             <i class="fas fa-filter mr-1"></i> Mais filtros <span class="badge badge-secondary d-none" id="qtd_mais_filtros"></span>
                         </button>
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com campos do lançamento, do vendedor, da situação e do faturamento">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)"><i class="fas fa-columns mr-1"></i> Colunas</button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros iniciais"><i class="fas fa-eraser mr-1"></i> Limpar</button>
                     </div>
@@ -156,6 +166,9 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
 
                 <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1" style="gap:.5rem">
                     <div><span class="text-muted">Saldo anterior</span> <span id="saldo_anterior_data"></span>: <b id="saldo_anterior">R$ 0,00</b></div>
