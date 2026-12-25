@@ -138,6 +138,8 @@ class UserLog extends BaseController
         'regras_contribprev' => ['nome' => 'Regras de contribuição previdenciária', 'tela' => 'general/social_security_rules/view/'],
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
+        'tagliari_planilha' => ['nome' => 'Emplacamentos', 'tela' => 'general/TagliariSheets/view/'],
+        'tagliari_planilha_importacao' => ['nome' => 'Importações de emplacamentos', 'tela' => 'general/TagliariSheets?mes='],
         // Editora > Cadastro
         'editora_tipoperiodico' => ['nome' => 'Tipos de periódico', 'tela' => 'general/periodical_types/view/'],
         'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],

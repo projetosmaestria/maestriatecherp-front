@@ -1,101 +1,124 @@
+import { criarListagem, mesBr } from "./utils/listagem.js";
+import { alterarLote, opcoesSubregiao } from "./utils/lote.js";
 import { api_get } from "../../helpers/api/get.js";
-import { baixarDaApi } from "../../helpers/api/baixar.js";
-import { datatable_html, datatable } from "./utils/datatable.js";
-import { filters } from "../../helpers/filters.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 
-var dataTable;
+/*
+ * Tagliari > Planilhas de emplacamento: busca, mês, sub-região, situação, filtro avançado, colunas, alteração em lote
+ * e exportação. Quem não é supervisor vê só os emplacamentos das suas sub-regiões (regra da API).
+ */
 
-async function ModalDownload(){
-    $('#mes').val('')
-    $('#mes_erro').hide()
-    $('#modal_download').modal('show')
+const CHAVE_FILTROS = "planilhas_emplacamento_filtros";
+const CHAVE_AVANCADO = "planilhas_emplacamento_filtro_avancado";
+const CAMPOS = ["texto", "mes", "subregiao", "situacao"];
+const numero = (v) => (Number(v) || 0).toLocaleString("pt-BR");
+let filtroAvancado = null;
 
-    let response = await api_get('/tagliari_planilha/meses', {})
-
-    let html = ''
-    response.map(r=>{
-        let mes = r.split('-')
-        html += '<option value="' + r + '">' + mes[1] + '/' + mes[0] + '</option>'
-    })
-    $('#mes').html(html)
+const lerCampos = () => Object.fromEntries(CAMPOS.map((c) => [c, String($(`#filtro_${c}`).val() || "").trim()]));
+function lerFiltrosRapidos() {
+    const { mes, ...f } = lerCampos();
+    if (mes) { f.mes_de = mes; f.mes_ate = mes; }
+    return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== ""));
+}
+function lerFiltros() {
+    const f = lerFiltrosRapidos();
+    const avancado = filtroAvancado && filtroAvancado.definicao();
+    if (avancado) f.avancado = JSON.stringify(avancado);
+    return f;
+}
+const lerSalvo = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
+function guardarFiltros() {
+    try {
+        sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerCampos()));
+        sessionStorage.setItem(CHAVE_AVANCADO, JSON.stringify(filtroAvancado ? filtroAvancado.estado() : null));
+    } catch (e) { /* armazenamento indisponível */ }
 }
 
-function Download() {
-    let filename = $('#mes').val() + '.xlsx';
-    let url = '/tagliari_planilha/planilha/' + filename;
-    if ($('#subregiao').val()) {
-        url += '/' + $('#subregiao').val();
+function mostrarResumo({ total, situacoes: s }) {
+    $("#resumo_filtros").text(`${numero(total)} emplacamento${total === 1 ? "" : "s"}${s && total ? ` · ${numero(s.pendentes)} pendente(s), ${numero(s.vendidos)} vendido(s), ${numero(s.perdidos)} perdido(s)` : ""}`);
+}
+
+function preencherListas(o) {
+    $("#filtro_mes").append((o.meses || []).map((m) => new Option(`${mesBr(m.mes)} (${numero(m.quantidade)})`, m.mes)));
+    $("#filtro_subregiao").append(opcoesSubregiao(o.subregioes || []));
+    if (o.ve_tudo === false) {
+        $("#aviso_vendedor").removeClass("d-none").text(o.tem_subregiao ? "Você vê os emplacamentos das sub-regiões em que é o vendedor."
+            : "Você não é o vendedor de nenhuma sub-região, por isso a lista está vazia. Peça a um supervisor para informar o vendedor em Cadastros > Sub-regiões.");
     }
-    // A API exige login no download: o arquivo vem com o token do usuário, e não por um link aberto
-    baixarDaApi(url, filename);
-    $('#modal_download').modal('hide');
 }
 
-async function SubRegiao() {
-    let subregioes = await api_get('/subregiao/', { limit: -1 });
-    let html = '<option value="">Selecione uma sub-região</option>';
-    subregioes.data.map(r => {
-        html += '<option value="' + r.codigo + '">' + r.nome + '</option>';
+/** Filtros da tela por extenso, para o relatório. */
+function descricaoFiltros() {
+    return [["mes", "Mês"], ["subregiao", "Sub-região"], ["situacao", "Situação"]]
+        .filter(([c]) => $(`#filtro_${c}`).val()).map(([c, r]) => `${r}: ${$(`#filtro_${c} option:selected`).text().replace(/ \(.*\)$/, "")}`).join(" · ");
+}
+
+$(async function () {
+    let tabela = null;
+    let ordenacao = {};
+    const recarregar = () => { guardarFiltros(); if (tabela) tabela.ajax.reload(null, true); };
+
+    filtroAvancado = criarFiltroAvancado({
+        tela: "planilhas_emplacamento", catalogo: "/tagliari_planilha/filtros", nomeSingular: "emplacamento", nomePlural: "emplacamentos",
+        painel: "#painel_filtro_avancado", botao: "#btnFiltroAvancado", menuSalvos: "#menu_filtros_salvos", etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => api_get("/tagliari_planilha/", { ...lerFiltrosRapidos(), avancado: JSON.stringify(definicao), somente_total: 1 }).then((r) => (r && r.total !== undefined ? Number(r.total) : null)),
+        aoAplicar: recarregar,
     });
-    $('#subregiao').html(html);
-}
+    const [, colunasGrid, resposta] = await Promise.all([
+        filtroAvancado.restaurar(lerSalvo(CHAVE_AVANCADO)), carregarColunasGrid("planilhas_emplacamento"), api_get("/tagliari_planilha/opcoes").catch(() => null),
+    ]);
+    const opcoes = { meses: [], subregioes: [], situacoes: [], motivos: [], ...(resposta && resposta.meses ? resposta : {}) };
+    preencherListas(opcoes);
+    // ?mes=AAAA-MM: vindo do Log de usuário (importação de um mês)
+    const mesPedido = new URLSearchParams(location.search).get("mes");
+    const salvo = mesPedido ? { mes: mesPedido } : lerSalvo(CHAVE_FILTROS) || {};
+    CAMPOS.forEach((c) => {
+        const $c = $(`#filtro_${c}`).val(salvo[c] || "");
+        if ($c.val() === null) $c.val("");
+    });
+    $("#filtro_situacao").trigger("change");
 
-async function Microrregiao() {
-    let microrregioes = await api_get('/microrregiao/', {limit: -1})
-    
-    let html = '<option value=""></option>'
-    microrregioes.data.map(r=>{
-        html += '<option value="' + r.codigo + '">' + r.descricao + '</option>'
-    })
-    $('#microrregiao').html(html)
-}
+    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray() : []);
+    const atualizarSelecionados = () => {
+        const n = selecionados().length;
+        const $b = $("#btnAlterarSelecionados");
+        $b.prop("disabled", n === 0 && !$b.is("[data-sem-permissao]")).find("span").text(n ? `Alterar (${n})` : "Alterar selecionados");
+    };
+    const montarGrid = () => {
+        if (tabela) tabela.destroy();
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar: mostrarResumo, colunas: colunasEscolhidas(colunasGrid) }));
+        tabela.on("select deselect draw", atualizarSelecionados);
+    };
+    montarGrid();
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "planilhas_emplacamento", estado: colunasGrid, aoAplicar: montarGrid }));
+    $("#grid-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarSelecionados));
+    $("#btnAlterarSelecionados").on("click", function () {
+        const chassis = selecionados();
+        if ($(this).is("[data-sem-permissao]") || !chassis.length) return;
+        alterarLote({ chassis, opcoes, aoConcluir: () => { tabela.column(0).checkboxes.deselectAll(); tabela.ajax.reload(null, false); } });
+    });
 
-function SubgruposInexistentes(){
-    api_get('/tagliari_planilha/', { offset: 0, limit: -1 }).then(response => {
-        const subgrupos = []
-
-        $.each(response.data, function (index, value) {
-            if (!value.subgrupo_id)
-            {
-                if (!subgrupos.includes(value.produto))
-                    subgrupos.push(value.produto)
-            }
-        })
-
-        if (subgrupos.length > 0)
-        {
-            $('#subgrupos_inexistentes').show()
-            $('#subgrupos_inexistentes div').append(subgrupos.join(', '))
-        }
-    })
-}
-
-$(document).ready(function() {
-    SubRegiao()
-    Microrregiao()
-    SubgruposInexistentes()
-
-    $("#datatable").html(datatable_html());
-    dataTable = datatable();
-    filters(dataTable, '/tagliarisheets/');
-    
-    $('#btn_filter_microrregiao').on('click',()=>{
-        dataTable.destroy()
-        dataTable = datatable();
-        $('#modalFiltroList').modal('hide')
-    })
-
-    // Upload
-    $('#btn_upload').on('click', ()=>{
-        $('#planilha').val('')
-        $('#planilha_erro').hide()
-        $('#modal_upload').modal('show')
-    })
-    
-    // Download
-    $('#btn_download').on('click', ()=>{ ModalDownload() })
-
-    $('#btn_download_enviar').on('click', ()=>{ Download() })
-
+    let temporizador = null;
+    $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
+    $("#filtro_mes, #filtro_subregiao, #filtro_situacao").on("change", recarregar);
+    $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
+        $("#filtro_texto, #filtro_mes, #filtro_subregiao").val("");
+        $("#filtro_situacao").val("").trigger("change");
+        $("#filtro_texto").trigger("focus");
+    });
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        if ($(this).is("[data-sem-permissao]")) return;
+        const formato = $(this).data("formato");
+        const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
+        const f = lerFiltros();
+        const extras = { colunas: colunasGrid.atuais.join(","), filtros_texto: descricaoFiltros() };
+        if (f.avancado) extras.avancado_texto = filtroAvancado.descricao();
+        const params = new URLSearchParams({ ...f, ...extras, ordem: ordenacao[coluna] || "mes", direcao });
+        abrirExportacao({ url: `${window.base_url || ""}/general/TagliariSheets/exportar/${formato}?${params}`, formato, tabela, titulo: "Planilhas de emplacamento" });
+    });
+    $("#filtro_texto").trigger("focus");
 });
-

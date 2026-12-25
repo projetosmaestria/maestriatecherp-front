@@ -2019,6 +2019,17 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar e exportar o relatório de pedidos por produto', 'Acessar'],
                 ],
             ],
+            // Tagliari > Planilhas de emplacamento (tela feita sob medida, sem equivalente no desktop)
+            '1075' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1075 - Planilhas de emplacamento',
+                'objeto' => 'as planilhas de emplacamento',
+                'funcoes' => [
+                    '01' => ['consultar as planilhas de emplacamento', 'Consultar'],
+                    '02' => ['importar planilhas de emplacamento', 'Importar'],
+                    '03' => ['alterar o acompanhamento dos emplacamentos', 'Alterar'],
+                    '05' => ['exportar os emplacamentos', 'Relatórios'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Produtos locados (desktop RelProdutosLocados.pas, que não tinha permissão)
             '1042' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1042 - Relatório de produtos locados',

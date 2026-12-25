@@ -308,6 +308,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
         $routes->get('sales_ranking/tempo_real', 'Sales_ranking::tempo_real');
         $routes->get('sales_ranking/tempo_real/exportar/(:alpha)', 'Sales_ranking::exportar_tempo_real/$1');
+        $routes->get('TagliariSheets', 'TagliariSheets::index');
+        $routes->get('TagliariSheets/importar', 'TagliariSheets::importar');
+        $routes->post('TagliariSheets/lerPlanilha', 'TagliariSheets::lerPlanilha');
+        $routes->get('TagliariSheets/view/(:segment)', 'TagliariSheets::view/$1');
+        $routes->get('TagliariSheets/edit/(:segment)', 'TagliariSheets::edit/$1');
+        $routes->get('TagliariSheets/exportar/(:alpha)', 'TagliariSheets::exportar/$1');
         $routes->get('vehicle_types', 'Vehicle_types::index');
         $routes->get('vehicle_types/create', 'Vehicle_types::create');
         $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');

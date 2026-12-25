@@ -123,6 +123,7 @@ const ROTAS = [
   { rota: 'general/transactions', modulo: 1, nome: 'Transações' },
   { rota: 'general/unit_measurement', modulo: 1, nome: 'Unidades de medida' },
   { rota: 'general/user_groups', modulo: 1, nome: 'Grupos de usuários' },
+  { rota: 'general/TagliariSheets', modulo: 1, nome: 'Planilhas de emplacamento' },
   { rota: 'general/vehicle_types', modulo: 1, nome: 'Tipos de veículo' },
   { rota: 'general/vehicles', modulo: 1, nome: 'Veículos' },
   { rota: 'general/vehicles_brands', modulo: 1, nome: 'Marcas de veículos' },

@@ -1114,15 +1114,12 @@
 		<?php if (empresa_recurso('planilhas_tagliari')): ?>
 			<!-- Tagliari -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\TagliariSheets",
-				"\App\Controllers\General\Microregions"
-			]);
+			$menu_open = $controller === "\App\Controllers\General\TagliariSheets";
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon">T</i>
-					<p>Tagliari</p>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('1075.01') ?> href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck-moving"></i>
+					<p>Planilhas de emplacamento</p>
 				</a>
 			</li>
 		<?php endif; ?>
