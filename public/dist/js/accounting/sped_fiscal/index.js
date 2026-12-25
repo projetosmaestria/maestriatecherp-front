@@ -1,5 +1,6 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { ligarAcoes, desenharPrevia } from "./utils/acoes.js";
+import { ligarRecibo } from "../utils/recibo.js";
 import { abrirGeracao } from "./utils/geracao.js";
 import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao } from "../../helpers/api/requisicao.js";
@@ -241,6 +242,7 @@ $(async function () {
     };
     ligarAcoes("#datatable-list-sped", acoes);
     ligarAcoes(painel.elemento, acoes);
+    ligarRecibo(painel.elemento, "/contabil_sped_fiscal", (id) => painel.abrir(id));
     $("#btnGerar").on("click", function () {
         if (this.hasAttribute("data-sem-permissao")) return;
         abrirJanela();

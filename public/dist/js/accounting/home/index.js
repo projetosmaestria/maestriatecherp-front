@@ -1,51 +1,22 @@
-import { base, escapar, brl, inteiro, dataBr, iso, carregarEmpresas, lerSalvos, guardarSalvos, consultar, avisar as avisarPermissao } from "../../helpers/tela_inicial.js";
+import { escapar, brl, inteiro, dataBr, iso, carregarEmpresas, lerSalvos, guardarSalvos, consultar, avisar as avisarPermissao } from "../../helpers/tela_inicial.js";
 import { abrirPacoteXml } from "../../helpers/pacote_xml.js";
+import { selo, criarLinks, mesBr } from "../utils/mes.js";
 
 /*
  * Contábil e Escrita > Tela inicial (área do contador): situação do mês, prazos e documentos emitidos de uma empresa
- * (GET /contabil_area_contador) e o semáforo da CBS (GET /painel_cbs, que é de hoje, não do mês). Os links gravam no
- * sessionStorage o filtro da tela de destino (mesma chave e formato que ela usa) e a abrem já no mês e na empresa.
+ * (GET /contabil_area_contador) e o semáforo da CBS (GET /painel_cbs, que é de hoje, não do mês). Os links para as
+ * telas de origem (../utils/mes.js) já abrem no mês e na empresa.
  */
 
 const CHAVE = "contabil_tela_inicial_filtros";
-const SELOS = {
-    OK: ["ti-selo-ok", "fa-check"], PENDENTE: ["ti-selo-aviso", "fa-clock"], ATENCAO: ["ti-selo-alerta", "fa-exclamation-triangle"],
-    ANDAMENTO: ["ti-selo-neutro", "fa-spinner"], NEUTRO: ["ti-selo-neutro", "fa-minus"],
-};
 const CBS = { CRITICO: "ATENCAO", ATENCAO: "PENDENTE", EM_DIA: "OK" };
 
 let pedido = 0;
-const mesBr = (m) => `${m.slice(5, 7)}/${m.slice(0, 4)}`;
 const aviso = (chave) => $(".tela-inicial").attr(`data-aviso-${chave}`) || "";
 const mesEscolhido = () => $("#ti_mes").val();
 const filial = () => $("#ti_filial").val();
-
-/** Telas de destino: rota, aviso de permissão, chave do filtro (e do avançado, limpo ao abrir) e o filtro do mês. */
-const DESTINOS = {
-    xml: {
-        rota: "general/batch_export", aviso: "xml", chave: "exportacao_lote_filtros",
-        filtro: () => {
-            const [ano, mes] = mesEscolhido().split("-").map(Number);
-            return { documento: "notas", empresa: filial(), movimento: "todos", origem: "propria", emissao_de: `${mesEscolhido()}-01`, emissao_ate: iso(new Date(ano, mes, 0)), autorizadas: "S", canceladas: "S", nao_exportadas: "N" };
-        },
-    },
-    sped_fiscal: { rota: "accounting/sped_fiscal", aviso: "sped", chave: "contabil_sped_fiscal_filtros", avancado: "contabil_sped_fiscal_filtro_avancado", filtro: () => ({ texto: "", filial: filial(), periodo_inicio: mesEscolhido(), periodo_fim: mesEscolhido() }) },
-    sped_contribuicoes: { rota: "accounting/sped_contributions", aviso: "sped", chave: "contabil_sped_contribuicoes_filtros", avancado: "contabil_sped_contribuicoes_filtro_avancado", filtro: () => ({ texto: "", filial: filial(), periodo_inicio: mesEscolhido(), periodo_fim: mesEscolhido() }) },
-    competencia: { rota: "accounting/competences", aviso: "competencia", chave: "competencias_contabeis_filtros", avancado: "competencias_contabeis_filtro_avancado", filtro: () => ({ texto: mesBr(mesEscolhido()), filial: filial() }) },
-    cbs: { rota: "accounting/cbs_panel", aviso: "cbs", chave: "painel_cbs_filtros", filtro: () => ({ empresa: filial(), semaforo: "" }) },
-};
-
-function link(destino, texto, rotulo = "") {
-    const d = DESTINOS[destino];
-    const bloqueio = aviso(d.aviso);
-    const attrs = bloqueio ? `href="#" data-sem-permissao="${escapar(bloqueio)}"` : `href="${base()}/${d.rota}" data-destino="${destino}"`;
-    return `<a ${attrs} class="ti-link-acao"${rotulo ? ` aria-label="${escapar(rotulo)}"` : ""}>${bloqueio ? '<i class="fas fa-lock mr-1" aria-hidden="true"></i>' : ""}${escapar(texto)}</a>`;
-}
-
-const selo = (situacao, nome) => {
-    const [classe, icone] = SELOS[situacao] || SELOS.NEUTRO;
-    return `<span class="ti-selo ${classe}"><i class="fas ${icone}" aria-hidden="true"></i>${escapar(nome)}</span>`;
-};
+const links = criarLinks({ mes: mesEscolhido, filial });
+const { link } = links;
 
 function linhaSituacao(titulo, bloco, destino) {
     const b = bloco.bloqueado ? { situacao: "NEUTRO", situacao_nome: "Sem permissão", texto: "Você não tem permissão para ver este item" } : bloco;
@@ -56,6 +27,7 @@ function linhaSituacao(titulo, bloco, destino) {
 
 function desenharSituacao(d, cbs) {
     const linhas = [
+        ["Conferência do mês", { situacao: "NEUTRO", situacao_nome: "Conferir", texto: "O que falta acertar antes dos SPEDs, num lugar só" }, "conferencia"],
         ["Documentos emitidos", d.blocos.documentos, "xml"],
         ["SPED Fiscal", d.blocos.sped_fiscal, "sped_fiscal"],
         ["SPED PIS/COFINS", d.blocos.sped_contribuicoes, "sped_contribuicoes"],
@@ -166,12 +138,6 @@ $(async function () {
     $("#btnPacoteXml").on("click", abrirPacote);
     $("#ti_mes, #ti_filial").on("change", carregar);
     $("#ti_atualizar").on("click", carregar);
-    $(document).on("click", "a[data-destino]", function () {
-        const d = DESTINOS[$(this).data("destino")];
-        try {
-            sessionStorage.setItem(d.chave, JSON.stringify(d.filtro()));
-            if (d.avancado) sessionStorage.removeItem(d.avancado);
-        } catch (e) { /* armazenamento indisponível: abre sem o filtro */ }
-    });
+    links.ligar();
     carregar();
 });
