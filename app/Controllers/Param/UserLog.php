@@ -385,6 +385,8 @@ class UserLog extends BaseController
         'integracao_helena' => ['nome' => 'Integração XKEYchat', 'tela' => 'param/integracoes/xkeychat/'],
         'integracao_magento2' => ['nome' => 'Integração Magento 2', 'tela' => 'param/integracoes/magento2/'],
         'integracao_magento2_pagamento' => ['nome' => 'Magento 2: métodos de pagamento', 'tela' => 'param/integracoes/magento2#'],
+        'loja_magento2' => ['nome' => 'Magento 2: lojas (sites)', 'tela' => 'param/integracoes/magento2#'],
+        'vendedores_sax_magento2' => ['nome' => 'Magento 2: vendedor da loja', 'tela' => 'param/integracoes/magento2#'],
         'pedido_magento2' => ['nome' => 'Magento 2: pedidos da loja', 'tela' => 'param/integracoes/magento2/pedidos#'],
         // Demander: configuração por empresa (registro = empresa) e pedidos lidos do portal
         'integracao_demander' => ['nome' => 'Integração Demander', 'tela' => 'param/integracoes/demander/'],
