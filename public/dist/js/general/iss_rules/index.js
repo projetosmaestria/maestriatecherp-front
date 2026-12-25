@@ -4,6 +4,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { iniciarAlteracoes } from "../../helpers/regra_imposto.js";
 
 const TELA = "regras_iss";
 const CHAVE_FILTROS = "regras_iss_filtros";
@@ -89,6 +90,7 @@ $(async function () {
         tabela.on("select deselect draw", atualizarBotaoRemover);
     };
     montarGrid();
+    iniciarAlteracoes({ imposto: "ISS", botao: "#btnAlteracoesRegra", aoMudar: () => tabela.ajax.reload(null, false) });
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
 
     let temporizador = null;

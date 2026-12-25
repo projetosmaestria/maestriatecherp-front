@@ -87,6 +87,23 @@
                             </div>
                         </div>
 
+                        <div class="card d-none" id="card_grafico">
+                            <div class="card-header"><h2 class="card-title">Gráfico</h2></div>
+                            <div class="card-body pb-1">
+                                <div class="form-row">
+                                    <div class="form-group col-12 col-sm-6">
+                                        <label for="grafico_tipo">Tipo</label>
+                                        <select id="grafico_tipo" class="form-control"></select>
+                                    </div>
+                                    <div class="form-group col-12 col-sm-6 d-none" id="cr_grafico_total">
+                                        <label for="grafico_total">Total mostrado</label>
+                                        <select id="grafico_total" class="form-control"></select>
+                                    </div>
+                                </div>
+                                <p class="ajuda" id="ajuda_grafico">Aparece acima da tabela, com um ponto para cada item do primeiro grupo.</p>
+                            </div>
+                        </div>
+
                         <div class="card">
                             <div class="card-header"><h2 class="card-title">Colunas das linhas</h2></div>
                             <div class="card-body">
@@ -115,10 +132,22 @@
                 </div>
 
                 <div class="col-12 col-xl-7">
-                    <div class="card cr-previa">
+                    <?php if (!$edicao): ?>
+                        <div class="card d-none" id="card_modelos">
+                            <div class="card-header"><h2 class="card-title">Modelos prontos</h2></div>
+                            <div class="card-body">
+                                <p class="ajuda">Comece por um modelo e ajuste o que quiser, ou escolha um assunto para montar do zero.</p>
+                                <div id="lista_modelos"></div>
+                            </div>
+                        </div>
+                    <?php endif ?>
+                    <div class="card cr-previa" id="card_previa">
                         <div class="card-header d-flex align-items-center justify-content-between">
                             <h2 class="card-title">Prévia</h2>
                             <small class="text-muted ml-auto" id="previa_estado" aria-live="polite"></small>
+                            <?php if (!$edicao): ?>
+                                <button type="button" class="btn btn-sm btn-link py-0 pr-0 ml-2" id="btn_modelos">Modelos prontos</button>
+                            <?php endif ?>
                         </div>
                         <div class="card-body" id="previa_relatorio">
                             <p class="cr-vazio"><i class="fas fa-chart-bar mr-1"></i>Escolha o assunto para ver os dados aqui.</p>

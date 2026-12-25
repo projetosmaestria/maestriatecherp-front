@@ -10,7 +10,9 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Monta as páginas e a exportação; o cadastro e a prévia são feitos pelo JS na API (/relatorios_personalizados), que
  * confere a 1071 e, a cada execução, a permissão e a visibilidade da tela de onde vêm os dados.
  *
- * Permissão 1071: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Exportar, .06 Compartilhar com todos.
+ * Permissão 1071: .01 Consultar, .02 Novo, .03 Alterar, .04 Excluir, .05 Exportar, .06 Compartilhar com todos, .07 Agendar envio.
+ * O arquivo do envio por e-mail é montado na API (services/relatorios/agendamento/arquivo.js e pdf.js) com o mesmo conteúdo
+ * da exportação daqui: ao mudar um, mude o outro.
  */
 class Custom_reports extends BaseController
 {
@@ -34,6 +36,15 @@ class Custom_reports extends BaseController
         table.lista tr.grupo.n1 td { background: #dfe6ee; }
         table.lista tr.grupo .rotulo { font-weight: normal; color: #4b5563; }
         table.lista tr.grupo .totais { font-weight: normal; float: right; }
+        table.grafico { width: 100%; margin: 0 0 10px; border-collapse: collapse; }
+        table.grafico td { padding: 2px 4px; border: 0; vertical-align: middle; font-size: 9px; }
+        table.grafico .nome { width: 32%; text-align: right; }
+        table.grafico .valor { width: 16%; text-align: right; white-space: nowrap; }
+        table.grafico .barra { height: 9px; background: #257de0; }
+        table.grafico .barra.outros { background: #8a94a0; }
+        table.grafico .barra.negativa { background: #c2603f; }
+        .grafico-titulo { font-weight: bold; margin: 0 0 4px; }
+        .grafico-nota { color: #4b5563; font-size: 9px; margin: 0 0 8px; }
         .geral { margin-top: 6px; padding: 6px 8px; background: #3d5170; color: #fff; font-weight: bold; }
     ';
 
@@ -59,8 +70,12 @@ class Custom_reports extends BaseController
         return redirect()->to($anterior && strpos($anterior, self::TELA) === false ? $anterior : base_url('modulos'));
     }
 
+    /** Bibliotecas da montagem e do relatório aberto. */
     private function select2(): void
     {
+        if (service('router')->methodName() !== 'index') {
+            $this->scripts[] = '/plugins/chart.js/Chart.min.js';
+        }
         $this->styles[] = '/plugins/select2/css/select2.min.css';
         $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
         array_unshift($this->scripts, '/plugins/select2/js/select2.full.min.js', '/plugins/select2/js/i18n/pt-BR.js');
