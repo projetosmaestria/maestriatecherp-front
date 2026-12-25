@@ -4,8 +4,8 @@ import { escapar } from "./acoes_registro.js";
 
 /*
  * Seção "Fotos" de um cadastro (galeria, ampliar, incluir com descrição, alterar a descrição e remover), igual em
- * todas as telas que têm fotos gravadas como no SAX desktop: Clientes (/cliente/:id/fotos) e Marcas de produto
- * (/marca/:id/fotos). A API é services/geral/fotos_cadastro.js; cada ação grava na hora, sem depender do Salvar.
+ * todas as telas que têm fotos gravadas como no SAX desktop: Clientes (/cliente/:id/fotos), Marcas
+ * (/marca/:id/fotos) e Grupos de produtos (/grupo/:id/fotos). A API é services/geral/fotos_cadastro.js; cada ação grava na hora, sem depender do Salvar.
  * Sem permissão os botões continuam visíveis e o clique mostra "Acesso Negado" (data-sem-permissao, com o texto
  * devolvido por avisoPermissao()).
  *
@@ -162,7 +162,7 @@ export function iniciarFotosCadastro({ caminho, ids, avisoPermissao = () => "", 
             return;
         }
         if (!url) return Swal.fire({ icon: "warning", title: Nome, text: "Imagem não encontrada." });
-        Swal.fire({ title: escapar(f.descricao || `${Nome} ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#758da6" });
+        Swal.fire({ title: escapar(f.descricao || `${Nome} ${f.seq}`), imageUrl: url, imageAlt: f.descricao || texto, footer: `<a href="${url}" download="${escapar((f.descricao || `${Nome} ${f.seq}`).replace(/[\\/:*?"<>|]/g, " ").trim())}.jpg"><i class="fas fa-download mr-1"></i>Baixar</a>`, width: "min(900px, 96vw)", confirmButtonText: "Fechar", confirmButtonColor: "#758da6" });
     });
     $(ids.lista).on("click", ".foto-editar", async function () {
         const f = daLinha(this);

@@ -4,7 +4,10 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
-import { escapar, base } from "../../helpers/acoes_registro.js";
+import { escapar, base, rodapePrevia } from "../../helpers/acoes_registro.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "../sales/utils/detalhe_vendas.js";
+import { ligarAcoesVenda } from "../sales/utils/mais_acoes_vendas.js";
 
 /*
  * Venda e Faturamento > Vendas > Impressão de pedidos em lote (Tfrm_impressaoPedidoLote do desktop): filtros do desktop
@@ -230,6 +233,16 @@ $(async function () {
     montarGrid();
     $("#grid-lista").on("change", "#datatable-impressao-lote input[type=checkbox]", () => setTimeout(atualizarSelecao));
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "pedidos_impressao_lote", estado: colunasGrid, aoAplicar: montarGrid }));
+
+    // Prévia do pedido, a mesma de Vendas; o rodapé só abre o pedido (as ações ficam na tela dele)
+    const urlPedido = (codigo) => `${base()}/sales/details_view/${encodeURIComponent(codigo)}`;
+    const previa = criarPainelDetalhe({
+        chave: "impressao_pedido_lote", carregar: carregarResumo,
+        desenhar: (d) => ({ ...desenharResumo(d), rodape: rodapePrevia({ abrir: urlPedido(d.codigo), rotuloAbrir: "Abrir" }) }),
+    });
+    ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-impressao-lote", tabela: () => tabela, abrir: (codigo) => { location.href = urlPedido(codigo); } });
+    // Links da prévia (todos os produtos e serviços, laudo, observações e anexos)
+    ligarAcoesVenda({ tela: "pedidos", regras: () => ({}), registro: (c) => registros.get(String(c)) || {}, aoConcluir: () => { if (previa.aberto()) previa.abrir(previa.atual()); } });
 
     // Filtros
     let temporizador = null;
