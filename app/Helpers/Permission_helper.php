@@ -2687,3 +2687,23 @@ if (!function_exists('url_anterior')) {
         return '';
     }
 }
+
+if (!function_exists('avisos_acoes_faturamento')) {
+    /**
+     * Atributos data-aviso-* da .tela das telas com o "Mais ações" do faturamento (Gerenciador de faturamentos e
+     * Impressão em lote): sem a permissão o item aparece e o clique mostra o aviso.
+     */
+    function avisos_acoes_faturamento(): string
+    {
+        $avisosAcoes = [
+            'correios' => '433.20', 'precode' => '433.01', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+            'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
+            'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
+            'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
+        ];
+        $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+        // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
+        if (!has_permission('112.01') && !has_permission('033.11')) $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
+        return $atributosAvisos;
+    }
+}

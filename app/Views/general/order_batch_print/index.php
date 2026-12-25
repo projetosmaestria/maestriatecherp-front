@@ -37,7 +37,17 @@
     </div>
 </div>
 
-<div class="content tela">
+<?php
+// Links da prévia: vale a permissão do orçamento (017) ou a do pedido (019)
+$avisosPrevia = [
+    'observacoes' => ['017.20', '019.15'], 'produtos' => ['017.17', '019.11'], 'servicos' => ['017.17', '019.11'], 'laudo' => ['017.44', '017.44'],
+];
+$atributosPrevia = implode(' ', array_filter(array_map(
+    fn($acao, $c) => has_permission($c[0]) || has_permission($c[1]) ? '' : bloqueio_permissao($c[0], 'data-aviso-' . $acao),
+    array_keys($avisosPrevia), $avisosPrevia
+)));
+?>
+<div class="content tela" <?= $atributosPrevia ?>>
     <div class="container-fluid">
         <div class="card mb-0">
             <div class="card-body pb-2">

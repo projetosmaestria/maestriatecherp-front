@@ -148,6 +148,8 @@ const ROTAS = [
   { rota: 'sales/products_without_movement', modulo: 1, nome: 'Produtos sem movimentação' },
   { rota: 'sales/billing_summary', modulo: 1, nome: 'Resumo de faturamentos' },
   { rota: 'general/billing_orders', modulo: 1, nome: 'Ordens de faturamento' },
+  { rota: 'general/order_batch_print', modulo: 1, nome: 'Impressão de pedidos em lote' },
+  { rota: 'general/billing_batch_print', modulo: 1, nome: 'Impressão de faturamentos em lote' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },

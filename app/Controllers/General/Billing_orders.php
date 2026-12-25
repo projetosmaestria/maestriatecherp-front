@@ -56,6 +56,7 @@ class Billing_orders extends BaseController
 
     private function comGrid(): void
     {
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         // select2: listas do filtro avançado
         $this->styles[] = '/plugins/select2/css/select2.min.css';
         $this->styles[] = '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css';
@@ -64,6 +65,7 @@ class Billing_orders extends BaseController
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
             '/plugins/select2/js/select2.full.min.js',
             '/plugins/select2/js/i18n/pt-BR.js'
         );
