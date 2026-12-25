@@ -521,6 +521,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('billing_batch_print/exportar/(:alpha)', 'Billing_batch_print::exportar/$1');
         $routes->get('batch_export', 'Batch_export::index');
         $routes->post('batch_export/planilha/(:alpha)', 'Batch_export::planilha/$1');
+        $routes->post('batch_export/pacote', 'Batch_export::pacoteAgendar');
+        $routes->post('batch_export/pacote/processar/(:num)', 'Batch_export::pacoteProcessar/$1');
         // Vendas > Gestão de Vendas > Parâmetros (TFRM_CadastroParametrosGestaoVendas do desktop)
         $routes->get('sales_management/parametros', 'Sales_management::parametros');
         $routes->get('sales_management/catalogos', 'Sales_management::catalogos');
@@ -1815,6 +1817,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
     $routes->group('accounting', ["namespace" => "App\Controllers\Accounting"], function($routes) {
         // Contábil e Escrita > Tela inicial (área do contador: situação do mês, prazos e atalhos)
         $routes->get('home', 'Home::index');
+        // Contábil e Escrita > SPED e arquivos > Conferência do mês
+        $routes->get('month_check', 'Month_check::index');
         // Contábil e Escrita > Cadastros > Plano contábil
         $routes->get('accounting_plan', 'Accounting_plan::index');
         $routes->get('accounting_plan/create', 'Accounting_plan::create');
@@ -1857,6 +1861,14 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         // Contábil > Balancete (mensal e anual, com a árvore de contas; permissão 167.01; só leitura)
         $routes->get('trial_balance', 'Trial_balance::index');
         $routes->get('trial_balance/exportar/(:alpha)', 'Trial_balance::exportar/$1');
+        // Contábil > Balanço patrimonial (posição no fim do mês e no fim do exercício anterior; permissão 167.04; só leitura)
+        $routes->get('balance_sheet', 'Balance_sheet::index');
+        $routes->get('balance_sheet/exportar/(:alpha)', 'Balance_sheet::exportar/$1');
+        // Contábil > DRE contábil (pelos lançamentos; 167.05, só leitura) e as linhas dele (167.06)
+        $routes->get('income_statement', 'Income_statement::index');
+        $routes->get('income_statement/exportar/(:alpha)', 'Income_statement::exportar/$1');
+        $routes->get('income_statement_lines', 'Income_statement_lines::index');
+        $routes->get('income_statement_lines/(:num)', 'Income_statement_lines::index/$1');
         // Contábil > Resumo do balancete (blocos com o saldo de cada empresa ou mês; 167.02) e os blocos (167.03)
         $routes->get('trial_balance_summary', 'Trial_balance_summary::index');
         $routes->get('trial_balance_summary/exportar/(:alpha)', 'Trial_balance_summary::exportar/$1');

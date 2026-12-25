@@ -156,6 +156,10 @@ $lista = fn(string $id, string $botao) => '<div class="lista-regra" id="parte_' 
                 </div>
             </div>
 
+            <?php if (!$leitura): ?>
+                <?= $this->include('includes/regra_imposto_vigencia') ?>
+            <?php endif ?>
+
             <?php if (!$novo): ?>
                 <div class="secoes-recolhiveis">
                     <?= $this->include('includes/historico_alteracoes') ?>
@@ -175,6 +179,7 @@ $lista = fn(string $id, string $botao) => '<div class="lista-regra" id="parte_' 
                         <button type="button" class="btn btn-outline-secondary mr-auto" id="btn_copiar_regra"><i class="fas fa-copy mr-1"></i> Copiar de outra regra</button>
                     <?php endif ?>
                     <a href="<?= base_url('general/social_security_rules' . ($novo ? '' : '/view/' . ($id ?? ''))) ?>" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="button" id="btn_simular_regra" class="btn btn-outline-primary d-none"><i class="fas fa-calculator mr-1"></i> Simular</button>
                     <button type="button" id="btn_salvar" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar</button>
                 <?php endif ?>
             </div>

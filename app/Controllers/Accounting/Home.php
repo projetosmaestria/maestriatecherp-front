@@ -39,6 +39,7 @@ class Home extends BaseController
         'Apurações e SPED' => [
             ['accounting/icms_assessment', 'Apuração do ICMS', 'Débitos e créditos do mês', 'fa-file-alt', '313.01'],
             ['accounting/pis_cofins_assessment', 'Apuração do PIS e da COFINS', 'Débitos e créditos do mês', 'fa-file-alt', '1051.01'],
+            ['accounting/month_check', 'Conferência do mês', 'O que falta acertar antes dos SPEDs', 'fa-tasks', '368.01|382.01|383.01'],
             ['accounting/sped_fiscal', 'SPED Fiscal', 'Gerar, conferir e baixar', 'fa-file-export', '383.01'],
             ['accounting/sped_contributions', 'SPED PIS/COFINS', 'Gerar, conferir e baixar', 'fa-file-export', '383.01'],
             ['accounting/cbs_panel', 'Painel da CBS', 'Situação na Receita', 'fa-traffic-light', '1064.01'],

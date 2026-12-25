@@ -3,6 +3,7 @@ import { baixarDaApi } from "../../../helpers/api/baixar.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { itensMenu as montarItens, escapar, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { campoRecibo, arquivoEscolhido, problemaArquivo, enviarRecibo, linhaRecibo } from "../../utils/recibo.js";
 import { API, mesBr, seloSituacao, seloFinalidade, tamanho, listaProblemas, quadroApuracao } from "./formato.js";
 
 /*
@@ -50,21 +51,23 @@ export async function marcarTransmitida(r) {
                 <label for="sped_recibo">Número do recibo</label>
                 <input type="text" id="sped_recibo" class="form-control" maxlength="60" autocomplete="off">
                 <div class="ajuda">São 41 letras e números. A retificadora do mês pede este número.</div>
-            </div>`,
+            </div>${campoRecibo()}`,
         showCancelButton: true, confirmButtonText: "Marcar como transmitido", cancelButtonText: "Cancelar", confirmButtonColor: COR, focusConfirm: false,
         didOpen: () => document.getElementById("sped_recibo").focus(),
         preConfirm: () => {
             const data = document.getElementById("sped_data_transmissao").value;
             const recibo = document.getElementById("sped_recibo").value.trim();
-            const erro = !data ? "Informe a data da transmissão." : recibo && recibo.replace(/[^0-9a-z]/gi, "").length !== 41 ? "O recibo tem 41 letras e números. Confira ou deixe em branco." : "";
+            const erro = !data ? "Informe a data da transmissão." : recibo && recibo.replace(/[^0-9a-z]/gi, "").length !== 41 ? "O recibo tem 41 letras e números. Confira ou deixe em branco." : problemaArquivo(arquivoEscolhido());
             if (erro) { Swal.showValidationMessage(erro); return false; }
-            return { data, recibo };
+            return { data, recibo, arquivo: arquivoEscolhido() };
         },
     });
     if (!resposta.isConfirmed) return false;
-    const resultado = await api_requisicao("PUT", `${API}/${encodeURIComponent(r.id)}/transmitida`, resposta.value);
+    const resultado = await api_requisicao("PUT", `${API}/${encodeURIComponent(r.id)}/transmitida`, { data: resposta.value.data, recibo: resposta.value.recibo });
     if (!resultado.ok) { avisarErroApi(resultado, "Não foi possível marcar como transmitido"); return false; }
     toastr["success"](escapar(resultado.dados.message));
+    // A marcação já valeu: se o arquivo do recibo falhar, o erro aparece e ele pode ser anexado depois pela prévia
+    if (resposta.value.arquivo) await enviarRecibo(API, r.id, resposta.value.arquivo);
     return true;
 }
 
@@ -117,6 +120,7 @@ export function desenharPrevia(d) {
         secao("Geração e transmissão", [
             linha("Gerado por", escapar(d.usuario_nome)), linha("Iniciado em", dataBr(d.data_inicio)), linha("Concluído em", dataBr(d.data_fim)), linha("Transmitido em", dataBr(d.data_transmissao)),
             linha("Recibo", d.recibo ? `<span class="text-break small">${escapar(d.recibo)}</span>` : ""),
+            linhaRecibo(d, d.situacao === "TRANSMITIDA"),
         ].join("")),
     ];
     if ($(".tela").attr("data-log") === "S") {

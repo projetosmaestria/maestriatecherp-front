@@ -693,6 +693,9 @@
 						['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', 'Accounting\Ledger'],
 						['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', 'Accounting\Journal'],
 						['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', 'Accounting\Trial_balance'],
+						['Balanço patrimonial', 'fa-landmark', 'accounting/balance_sheet', '167.04', 'Accounting\Balance_sheet'],
+						['DRE contábil', 'fa-chart-bar', 'accounting/income_statement', '167.05', 'Accounting\Income_statement'],
+						['Linhas do DRE contábil', 'fa-stream', 'accounting/income_statement_lines', '167.06', 'Accounting\Income_statement_lines'],
 						['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', 'Accounting\Trial_balance_summary'],
 						['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', 'Accounting\Trial_balance_blocks'],
 					]],
@@ -733,6 +736,7 @@
 				],
 				'SPED e arquivos' => [
 					['Gerar e conferir SPED', 'fa-file-code', [
+						['Conferência do mês', 'fa-tasks', 'accounting/month_check', '368.01|382.01|383.01', 'Accounting\Month_check'],
 						['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', 'Accounting\Sped_fiscal'],
 						['Gerar SPED PIS/COFINS', 'fa-file-export', 'accounting/sped_contributions', '383.01', 'Accounting\Sped_contributions'],
 						['Estoque de abertura da CBS', 'fa-boxes', 'accounting/sped_opening_stock', '383.01', 'Accounting\Sped_opening_stock'],
@@ -986,6 +990,7 @@
 					['Ordens de produção', 'fa-clipboard-list', [
 						['Ordens de produção', 'fa-clipboard-list', 'ppcp/production_orders', '424.01', 'Ppcp\ProductionOrders', !$relatorio_ordens],
 						['Relatório de ordens', 'fa-file-alt', 'ppcp/production_orders?periodo=mes', '424.04', 'Ppcp\ProductionOrders', $relatorio_ordens],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Ajuste de empenho', 'fa-balance-scale', 'ppcp/production_orders/empenho', '1038.01', 'Ppcp\AllocationAdjustment'],
 						['Gerador de OPs', 'fa-industry', 'ppcp/op_generator', '424.02', 'Ppcp\OpGenerator'],
 						...(empresa_recurso('previsao_carregamento') ? [['Previsão de carregamento', 'fa-truck-loading', 'ppcp/loading_forecast', '1028.01', 'Ppcp\LoadingForecast']] : []),

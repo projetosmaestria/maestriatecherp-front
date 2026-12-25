@@ -95,10 +95,32 @@ export function criarListas({ estado, aoMudar }) {
         $("#add_total").toggleClass("d-none", def.totais.length >= limites().totais);
     }
 
+    /* ---------------- gráfico */
+
+    const SOMAVEIS = ["soma", "contagem"];
+    const chaveTotal = (t) => `${t.campo || ""}|${t.funcao}`;
+
+    /** O gráfico precisa de um grupo e de um total; a pizza, de um total que se soma. */
+    function grafico() {
+        const pode = def.grupos.length && def.totais.length;
+        $("#card_grafico").toggleClass("d-none", !pode);
+        if (!pode) def.grafico = null;
+        const g = def.grafico;
+        const totais = g ? def.totais.filter((t) => g.tipo !== "pizza" || SOMAVEIS.includes(t.funcao)) : [];
+        if (g && !totais.some((t) => chaveTotal(t) === chaveTotal(g))) {
+            if (totais.length) Object.assign(g, { campo: totais[0].campo || null, funcao: totais[0].funcao });
+            else { def.grafico = null; if (pode) toastr["info"]("A pizza precisa de um total de soma ou da quantidade de registros."); }
+        }
+        const atual = def.grafico;
+        $("#grafico_tipo").html(opcao("", "Sem gráfico", atual ? atual.tipo : "") + estado.cat.graficos.map((x) => opcao(x.valor, x.texto, atual ? atual.tipo : "")).join(""));
+        $("#cr_grafico_total").toggleClass("d-none", !atual);
+        if (atual) $("#grafico_total").html(totais.map((t) => opcao(chaveTotal(t), nomeTotal(t), chaveTotal(atual))).join(""));
+    }
+
     function desenhar() {
         // O total que ordenava um grupo pode ter saído
         def.grupos.forEach((g) => { if (g.ordem === "total" && (def.detalhe === "S" || !(g.total < def.totais.length))) { g.ordem = "nome"; g.direcao = "asc"; delete g.total; } });
-        grupos(); totais(); colunas();
+        grupos(); totais(); colunas(); grafico();
     }
     const mudou = () => { desenhar(); aoMudar(); };
 
@@ -161,6 +183,17 @@ export function criarListas({ estado, aoMudar }) {
             mudou();
         });
         $("#detalhe").on("change", function () { def.detalhe = this.checked ? "S" : "N"; mudou(); });
+
+        $("#grafico_tipo").on("change", function () {
+            const antes = def.grafico || { campo: def.totais[0].campo || null, funcao: def.totais[0].funcao };
+            def.grafico = this.value ? { ...antes, tipo: this.value } : null;
+            mudou();
+        });
+        $("#grafico_total").on("change", function () {
+            const [c, funcao] = this.value.split("|");
+            Object.assign(def.grafico, { campo: c || null, funcao });
+            mudou();
+        });
 
         $("#add_total").on("click", () => {
             const contagem = def.totais.some((t) => t.funcao === "contagem");
