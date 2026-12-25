@@ -2426,6 +2426,7 @@ if (!function_exists('permissoes_grupos')) {
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
+                    '110' => ['configurar o contrato dos Correios do cliente', 'Cliente Correios API'],
                     '47' => ['enviar as notas fiscais à Datafrete (pendências de integração)', 'Integrar Objetos Datafrete'],
                     '48' => ['excluir pendências da integração Datafrete', 'Excluir Pendências Datafrete'],
                     '111' => ['abrir a cotação de frete por volumes', 'Cotação de Volumes DataFrete'],

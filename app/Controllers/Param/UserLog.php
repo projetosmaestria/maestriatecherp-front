@@ -369,6 +369,8 @@ class UserLog extends BaseController
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
+        'integracao_correios' => ['nome' => 'Integração Correios', 'tela' => 'param/integracoes/correios/'],
+        'integracao_cliente_correio_api' => ['nome' => 'Contrato dos Correios do cliente', 'tela' => 'general/clients/view/'],
         'integracao_datafrete' => ['nome' => 'Integração Datafrete', 'tela' => 'param/integracoes/datafrete/'],
         'integracao_increazy' => ['nome' => 'Integração XKEY Pagamentos', 'tela' => 'param/integracoes/xkey-pagamentos/'],
         'integracao_bbpay' => ['nome' => 'Integração BB Pay', 'tela' => 'param/integracoes/bb-pay/'],
