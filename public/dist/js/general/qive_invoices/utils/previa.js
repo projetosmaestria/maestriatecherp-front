@@ -1,10 +1,11 @@
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 import { consultarApi, seloSax } from "./listagem.js";
+import { botaoFaturar } from "./faturar.js";
 
 /*
  * Prévia da nota (GET /notas_qive/nota): dados da NF-e, a nota no SAX e a conferência para o faturamento como entrada
- * (o fornecedor do emitente e os produtos que o SAX desktop procura antes de faturar), com o DANFE e o XML.
+ * (o fornecedor do emitente e os produtos procurados pelo mesmo critério do SAX desktop), com o DANFE e o XML.
  */
 
 const MAX_PRODUTOS = 15;
@@ -29,8 +30,8 @@ function conferencia(d) {
         </div>`).join("");
     const resto = d.produtos.length > MAX_PRODUTOS ? `<small class="text-muted">e mais ${d.produtos.length - MAX_PRODUTOS} produto(s)</small>` : "";
     const situacao = d.pronta_para_faturar
-        ? '<div class="alert alert-success py-1 px-2 small mb-2"><i class="fas fa-check mr-1"></i>Pronta para faturar no SAX desktop.</div>'
-        : `<div class="alert alert-warning py-1 px-2 small mb-2">${d.pendencias.map(escapar).join("<br>")}<br>O SAX desktop não fatura a nota enquanto faltar o cadastro.</div>`;
+        ? '<div class="alert alert-success py-1 px-2 small mb-2"><i class="fas fa-check mr-1"></i>Pronta para faturar.</div>'
+        : `<div class="alert alert-warning py-1 px-2 small mb-2">${d.pendencias.map(escapar).join("<br>")}<br>O que falta pode ser cadastrado na conferência do XML, ao lançar a entrada.</div>`;
     return `${situacao}${forn}${produtos}${resto}`;
 }
 
@@ -52,7 +53,8 @@ function desenhar(d) {
             bloco(`Conferência para faturar (${d.produtos.length} produto${d.produtos.length === 1 ? "" : "s"})`, conferencia(d)),
         ].join(""),
         rodape: `
-            <a href="${base()}/general/qive_invoices/danfe?${nota}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-file-pdf mr-1"></i>DANFE</a>
+            ${botaoFaturar(r)}
+            <a href="${base()}/general/qive_invoices/danfe?${nota}" target="_blank" rel="noopener" class="btn ${r.nota_sax ? "btn-primary" : "btn-light border"}"><i class="fas fa-file-pdf mr-1"></i>DANFE</a>
             <a href="${base()}/general/qive_invoices/xml?${nota}" class="btn btn-light border"><i class="fas fa-file-code mr-1"></i>Baixar XML</a>`,
     };
 }

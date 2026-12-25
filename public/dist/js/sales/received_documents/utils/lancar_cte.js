@@ -2,7 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { janela, escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 
 /*
- * Janela "Lançar o frete" de Documentos fiscais recebidos: um ou vários CT-e da mesma empresa viram notas de frete
+ * Janela "Lançar o frete" de Documentos fiscais recebidos e de Conhecimentos de Transporte Qive: um ou vários CT-e da mesma empresa viram notas de frete
  * (api/docs/nota_entrada/04_documentos_recebidos.md). A API confere cada CT-e sem gravar (POST /dfe/documentos/cte/conferir)
  * e confere tudo de novo ao lançar (POST /dfe/documentos/cte/lancar). Os dados do lançamento valem para todos; o CT-e
  * com problema fica de fora e não impede os outros.
@@ -69,10 +69,17 @@ function resultado($m, r) {
     $m.find("#lc_lancar, #lc_resumo").remove();
 }
 
-/** Abre a janela para os CT-e (linhas da grid). aoConcluir() depois de fechar, quando algum foi lançado. */
-export async function lancarCte(docs, aoConcluir = () => {}) {
-    const ids = docs.map((d) => Number(d.id));
-    const primeira = await api_requisicao("POST", "/dfe/documentos/cte/conferir", { ids, dados: {} });
+/**
+ * Abre a janela para os CT-e (linhas da grid). aoConcluir() depois de fechar, quando algum foi lançado.
+ * origem: de onde vêm os CT-e. Conhecimentos Qive usa { rota: "/cte_qive/lancar", corpo: { consulta } } e a chave como id
+ * (44 dígitos: os ids são sempre texto aqui).
+ */
+export async function lancarCte(docs, aoConcluir = () => {}, origem = {}) {
+    const rotaConferir = origem.rota ? `${origem.rota}/conferir` : "/dfe/documentos/cte/conferir";
+    const rotaLancar = origem.rota || "/dfe/documentos/cte/lancar";
+    const extra = origem.corpo || {};
+    const ids = docs.map((d) => String(d.id));
+    const primeira = await api_requisicao("POST", rotaConferir, { ...extra, ids, dados: {} });
     if (!primeira.ok) { avisarErroApi(primeira, "Não foi possível conferir o CT-e"); return; }
 
     let r = primeira.dados;
@@ -97,11 +104,11 @@ export async function lancarCte(docs, aoConcluir = () => {}) {
         transacao: valor("#lc_transacao"), serie: valor("#lc_serie"), plano: valor("#lc_plano"), centro_custo: valor("#lc_centro_custo"), tipo_pagamento: valor("#lc_tipo_pagamento"),
         entrada: valor("#lc_entrada"), vencimento: valor("#lc_vencimento"), cfop: valor("#lc_cfop"),
     });
-    const prontos = () => r.documentos.filter((d) => !d.erros.length && (!d.confirmar || confirmados.has(Number(d.id))));
+    const prontos = () => r.documentos.filter((d) => !d.erros.length && (!d.confirmar || confirmados.has(String(d.id))));
 
     function rodape() {
         const lista = prontos();
-        const faltaConfirmar = r.documentos.filter((d) => !d.erros.length && d.confirmar && !confirmados.has(Number(d.id))).length;
+        const faltaConfirmar = r.documentos.filter((d) => !d.erros.length && d.confirmar && !confirmados.has(String(d.id))).length;
         const fora = r.documentos.filter((d) => d.erros.length).length;
         $m.find("#lc_resumo").text([
             lista.length ? moeda(lista.reduce((s, d) => s + Number(d.valor), 0)) : "", fora ? `${fora} fica${fora > 1 ? "m" : ""} de fora` : "", faltaConfirmar ? `${faltaConfirmar} a confirmar` : "",
@@ -118,11 +125,11 @@ export async function lancarCte(docs, aoConcluir = () => {}) {
         $m.find("#lc_tipo_pagamento, #lc_vencimento").prop("disabled", !!t && !gera);
         $m.find("#lc_financeiro").text(!t ? "" : gera ? "Cada CT-e gera uma conta a pagar de uma parcela para a transportadora." : "Esta transação não gera contas a pagar.");
     }
-    const desenharLista = () => { $m.find("#lc_lista").html(r.documentos.map((d) => cartao({ ...d, id: Number(d.id) }, confirmados)).join("")); rodape(); };
+    const desenharLista = () => { $m.find("#lc_lista").html(r.documentos.map((d) => cartao({ ...d, id: String(d.id) }, confirmados)).join("")); rodape(); };
 
     async function conferir() {
         const pedido = ++versao;
-        const nova = await api_requisicao("POST", "/dfe/documentos/cte/conferir", { ids, dados: dados() });
+        const nova = await api_requisicao("POST", rotaConferir, { ...extra, ids, dados: dados() });
         if (pedido !== versao || enviando || gravou) return;
         if (!nova.ok) { avisarErroApi(nova, "Não foi possível conferir o CT-e"); return; }
         r = nova.dados;
@@ -154,7 +161,7 @@ export async function lancarCte(docs, aoConcluir = () => {}) {
         }
         enviando = true;
         rodape();
-        const envio = await api_requisicao("POST", "/dfe/documentos/cte/lancar", { ids: prontos().map((d) => Number(d.id)), dados: dados(), confirmados: [...confirmados] });
+        const envio = await api_requisicao("POST", rotaLancar, { ...extra, ids: prontos().map((d) => String(d.id)), dados: dados(), confirmados: [...confirmados] });
         enviando = false;
         if (!envio.ok) {
             rodape();
@@ -182,7 +189,7 @@ export async function lancarCte(docs, aoConcluir = () => {}) {
     });
     $m.on("change", "#lc_cfop", conferir);
     $m.on("change", ".lc-confirmar", function () {
-        const id = Number($(this).data("id"));
+        const id = String($(this).attr("data-id"));
         if (this.checked) confirmados.add(id); else confirmados.delete(id);
         desenharLista();
         $m.find(`#lc_conf_${id}`).trigger("focus");
