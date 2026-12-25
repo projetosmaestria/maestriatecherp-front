@@ -27,7 +27,7 @@ function linhaSituacao(titulo, bloco, destino) {
 
 function desenharSituacao(d, cbs) {
     const linhas = [
-        ["Conferência do mês", { situacao: "NEUTRO", situacao_nome: "Conferir", texto: "O que falta acertar antes dos SPEDs, num lugar só" }, "conferencia"],
+        ["Conferência e fechamento do mês", d.blocos.fechamento && !d.blocos.fechamento.bloqueado ? d.blocos.fechamento : { situacao: "NEUTRO", situacao_nome: "Conferir", texto: "O que falta acertar antes dos SPEDs, num lugar só" }, "conferencia"],
         ["Documentos emitidos", d.blocos.documentos, "xml"],
         ["SPED Fiscal", d.blocos.sped_fiscal, "sped_fiscal"],
         ["SPED PIS/COFINS", d.blocos.sped_contribuicoes, "sped_contribuicoes"],
