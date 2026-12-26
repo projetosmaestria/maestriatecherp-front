@@ -6,6 +6,7 @@ import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, prioridadeServico, problemasAplicacao } from "./aplicacao.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade, seloVigencia } from "../utils/listagem.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Regra de contribuição previdenciária (Nova, Alterar e Ver), como o TCad_RegraContribPrev do desktop: descrição,
@@ -17,6 +18,7 @@ import { seloPrioridade, seloVigencia } from "../utils/listagem.js";
 let alterado = false;
 let registro = null;
 let tela = null;
+let seguranca = null; // simulação, data de início e aprovação (helpers/regra_imposto.js)
 const $tela = () => $(".tela").first();
 const opcoes = (pares, atual) => pares.map(([v, t]) => `<option value="${escapar(v)}"${String(v) === String(atual) ? " selected" : ""}>${escapar(t)}</option>`).join("");
 const num = (v, casas = 2) => (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -107,7 +109,8 @@ function validar(d) {
 
 async function salvar(modo) {
     const d = coletar();
-    if (!validar(d)) return;
+    if (!validar(d) || !seguranca.podeSalvar()) return;
+    Object.assign(d, seguranca.extras());
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
     const r = modo === "edit" ? await api_requisicao("PUT", `/regra_contribprev/${$tela().data("id")}`, d) : await api_requisicao("POST", "/regra_contribprev/", d);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
@@ -123,6 +126,7 @@ async function salvar(modo) {
         return avisarErroApi(r, "Não foi possível gravar a regra");
     }
     alterado = false;
+    if (await seguranca.concluir(r)) return;
     toastr["success"](r.dados.message, "Sucesso");
     setTimeout(() => (location.href = `${base()}/general/social_security_rules/view/${r.dados.codigo}`), 700);
 }
@@ -178,6 +182,7 @@ export function iniciarFormulario(modo) {
         atualizarPessoa();
         atualizarPrioridade();
 
+        if (modo !== "create") avisarPendente({ imposto: "CONTRIB_PREV", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {
             $("#menu_regra").html(menuAcoes(registro));
             ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/social_security_rules`; } });
@@ -189,6 +194,9 @@ export function iniciarFormulario(modo) {
             if (String($(this).val()).trim() && Number.isFinite(v)) $(this).val(num(v));
         });
         $("#btn_copiar_regra").on("click", copiarDeOutra);
+        seguranca = await iniciarRegraImposto({
+            imposto: "CONTRIB_PREV", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/social_security_rules", coletar, validar, salvar: () => salvar(modo),
+        });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
         window.addEventListener("beforeunload", (e) => { if (!alterado) return; e.preventDefault(); e.returnValue = ""; });

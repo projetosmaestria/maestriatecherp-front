@@ -103,23 +103,27 @@ export async function abrirDados(codigo, titulo, aoMudar) {
         $m.find(".modal-body").html(`<div class="alert alert-warning mb-0">${escapar(t.nota_bloqueada)}</div>`);
         return;
     }
-    const tObs = travado(t.observacoes, avisoPerm(p.observacoes));
-    const tSaida = travado(t.data_saida, avisoPerm(p.data_saida));
-    const tEmissao = travado(t.data_emissao, t.data_emissao_motivo || avisoPerm(p.data_emissao));
-    const tDemais = travado(t.demais, avisoPerm(p.demais));
-    const tEnd = travado(t.endereco, t.endereco_motivo || avisoPerm(p.demais));
+    // Mês fiscal fechado: só a classificação financeira (plano, centro de custo e projeto) continua liberada
+    const mes = t.mes_fechado || "";
+    const tObs = travado(t.observacoes && !mes, mes || avisoPerm(p.observacoes));
+    const tSaida = travado(t.data_saida && !mes, mes || avisoPerm(p.data_saida));
+    const tEmissao = travado(t.data_emissao && !mes, mes || t.data_emissao_motivo || avisoPerm(p.data_emissao));
+    const tFinanceiro = travado(t.demais, avisoPerm(p.demais));
+    const tDemais = travado(t.demais && !mes, mes || avisoPerm(p.demais));
+    const tEnd = travado(t.endereco && !mes, mes || t.endereco_motivo || avisoPerm(p.demais));
     $m.find(".modal-body").html(`
+        ${mes ? `<div class="alert alert-warning"><i class="fas fa-lock mr-1" aria-hidden="true"></i>${escapar(mes)}</div>` : ""}
         <div class="row">
             ${campo("rf_data_saida", "Data de saída/entrada", `<input type="date" id="rf_data_saida" class="form-control" value="${escapar(d.data_saida || "")}" ${tSaida}>`, "col-6 col-md-3")}
             ${campo("rf_data_emissao", "Data de emissão", `<input type="date" id="rf_data_emissao" class="form-control" value="${escapar(d.data_emissao || "")}" ${tEmissao}>`, "col-6 col-md-3")}
-            ${campo("rf_centro_custo", "Plano financeiro (código)", entrada("rf_centro_custo", d.centro_custo || "", `inputmode="numeric" ${tDemais}`) + (d.centro_custo_nome ? `<div class="ajuda">${escapar(d.centro_custo_nome)}</div>` : ""), "col-6 col-md-3")}
-            ${campo("rf_depart", "Centro de custo (código)", entrada("rf_depart", d.depart || "", `inputmode="numeric" ${tDemais}`) + (d.depart_nome ? `<div class="ajuda">${escapar(d.depart_nome)}</div>` : ""), "col-6 col-md-3")}
+            ${campo("rf_centro_custo", "Plano financeiro (código)", entrada("rf_centro_custo", d.centro_custo || "", `inputmode="numeric" ${tFinanceiro}`) + (d.centro_custo_nome ? `<div class="ajuda">${escapar(d.centro_custo_nome)}</div>` : ""), "col-6 col-md-3")}
+            ${campo("rf_depart", "Centro de custo (código)", entrada("rf_depart", d.depart || "", `inputmode="numeric" ${tFinanceiro}`) + (d.depart_nome ? `<div class="ajuda">${escapar(d.depart_nome)}</div>` : ""), "col-6 col-md-3")}
             ${campo("rf_observacoes", "Observações", `<textarea id="rf_observacoes" class="form-control" rows="3" ${tObs}>${escapar(d.observacoes)}</textarea>`, "col-12")}
             ${[1, 2, 3, 4, 5].map((i) => campo(`rf_dados${i}`, `Dados adicionais ${i}`, entrada(`rf_dados${i}`, d[`dados${i}`], `maxlength="300" ${tDemais}`), "col-12 col-md-6")).join("")}
             ${campo("rf_quantidade_volumes", "Volumes", entrada("rf_quantidade_volumes", d.quantidade_volumes || "", `inputmode="decimal" ${tDemais}`), "col-4 col-md-3")}
             ${campo("rf_peso_bruto", "Peso bruto (kg)", entrada("rf_peso_bruto", d.peso_bruto || "", `inputmode="decimal" ${tDemais}`), "col-4 col-md-3")}
             ${campo("rf_peso_liquido", "Peso líquido (kg)", entrada("rf_peso_liquido", d.peso_liquido || "", `inputmode="decimal" ${tDemais}`), "col-4 col-md-3")}
-            ${campo("rf_projeto", "Projeto (código)", entrada("rf_projeto", d.projeto || "", `inputmode="numeric" ${tDemais}`), "col-6 col-md-3")}
+            ${campo("rf_projeto", "Projeto (código)", entrada("rf_projeto", d.projeto || "", `inputmode="numeric" ${tFinanceiro}`), "col-6 col-md-3")}
         </div>
         <h6 class="mt-1">Endereço de entrega</h6>
         <div class="row">
@@ -177,7 +181,7 @@ export async function abrirRastreamento(codigo, titulo, aoMudar) {
             ${campo("rf_data_entrega", "Entrega", `<input type="datetime-local" id="rf_data_entrega" class="form-control" value="${escapar(x.data_entrega || "")}" ${trava}>`, "col-12 col-sm-4")}
         </div>
         <div class="form-group mb-0"><label for="rf_obs_rastreio">Observações</label><textarea id="rf_obs_rastreio" class="form-control" rows="2" ${trava}>${escapar(x.observacoes || "")}</textarea></div>
-        <p class="ajuda mt-2 mb-0">As integrações de rastreio com transportadoras (Skyhub, Intelipost, Correios) continuam no SAX desktop.</p>`);
+        <p class="ajuda mt-2 mb-0">O código da etiqueta dos Correios entra aqui sozinho quando a etiqueta é gerada. As integrações com a Skyhub e a Intelipost continuam no SAX desktop.</p>`);
     if (!r.dados.pode_alterar) {
         $m.find(".modal-body").prepend(`<div class="alert alert-light border small">Só consulta: para gravar é preciso a permissão ${escapar(r.dados.permissao.codigo)} (${escapar(r.dados.permissao.nome)}).</div>`);
         return;

@@ -63,6 +63,7 @@ $avisoEtiquetas = has_permission('322.01') || has_permission('017.27') ? '' : bl
     <?= bloqueio_permissao('019.07', 'data-aviso-exportar-itens') ?>
     <?= bloqueio_permissao('019.24', 'data-aviso-destacar') ?>
     <?= bloqueio_permissao('019.13', 'data-aviso-pronta-entrega') ?>
+    <?= bloqueio_permissao('464.11', 'data-aviso-conta-corrente') ?>
     <?= bloqueio_permissao('019.12', 'data-aviso-baixar') ?>
     <?= bloqueio_permissao('019.17', 'data-aviso-entrega') ?>
     <?= bloqueio_permissao('019.14', 'data-aviso-reabrir') ?>

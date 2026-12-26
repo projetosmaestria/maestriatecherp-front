@@ -103,7 +103,8 @@ class Integracoes extends BaseController
             return [];
         }
         $chaves = isset($dados['chaves']) && is_array($dados['chaves']) ? array_values(array_filter($dados['chaves'], 'is_string')) : null;
-        $sessao->set(self::CACHE_MENU, ['em' => time(), 'itens' => $itens, 'chaves' => $chaves]);
+        $empresas = isset($dados['empresas_chaves']) && is_array($dados['empresas_chaves']) ? $dados['empresas_chaves'] : null;
+        $sessao->set(self::CACHE_MENU, ['em' => time(), 'itens' => $itens, 'chaves' => $chaves, 'empresas' => $empresas]);
         return $itens;
     }
 
@@ -129,6 +130,17 @@ class Integracoes extends BaseController
             self::$chavesAtivas = $sessao->get(self::CACHE_MENU)['chaves'] ?? null;
         }
         return self::$chavesAtivas === null || in_array($chave, self::$chavesAtivas, true);
+    }
+
+    /**
+     * Empresas liberadas ao usuário com a integração ligada, para ações que dependem da empresa do registro
+     * (ex.: etiqueta dos Correios da nota). Sem a resposta da API, nenhuma.
+     * @return int[]
+     */
+    public static function empresasCom(string $chave): array
+    {
+        self::ativaNoMenu($chave);
+        return array_map('intval', (array) (session()->get(self::CACHE_MENU)['empresas'][$chave] ?? []));
     }
 
     /** Atributo de bloqueio do item do menu (sem nenhuma das permissões da tela). */

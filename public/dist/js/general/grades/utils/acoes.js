@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, qtd, base, itensMenu as montarItens, janela, consultar, falhou, tabela, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
 import { abrirVinculoCommerceplus, marcarItemMenuCommerceplus } from "../../../helpers/commerceplus_vinculo.js";
+import { abrirVinculoMagento2, marcarItemMenuMagento2 } from "../../../helpers/magento2_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
 import { abrirVinculoTray, marcarItemMenuTray } from "../../../helpers/tray_vinculo.js";
 import { abrirVinculoWapstore, marcarItemMenuWapstore } from "../../../helpers/wapstore_vinculo.js";
@@ -19,6 +20,8 @@ import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers
  *   Duplicar grade               300.02  abre o cadastro de grade nova preenchido com os dados desta (grava só ao salvar)
  *   Loja Integrada               1014/315  vínculo da grade com a loja por empresa e "Enviar agora" (433.65); só aparece com a
  *                                         integração ligada em alguma empresa liberada (helpers/lojaintegrada_vinculo.js)
+ *   Magento 2                    1014/315  marcação da grade para a loja por empresa (enviar, ativo, visibilidade, SKU e
+ *                                         lojas) e "Enviar agora" (433.68) (helpers/magento2_vinculo.js)
  *   Commerceplus                 1014/315  o mesmo para a Commerceplus (433.53): integrar, ativo na loja e SKU, com a opção de
  *                                         aplicar aos produtos da grade (helpers/commerceplus_vinculo.js)
  *   SIS eCommerce                1014/315  o mesmo para a SIS eCommerce (433.71), com a opção de aplicar aos produtos da
@@ -50,6 +53,7 @@ const GRUPOS = [
     ]],
     ["Ações", [
         ["duplicar", "fa-clone", "Duplicar grade"],
+        ["magento2", "fa-store", "Magento 2"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
         ["commerceplus", "fa-shopping-bag", "Commerceplus"],
         ["sisecommerce", "fa-shopping-basket", "SIS eCommerce"],
@@ -62,7 +66,7 @@ const GRUPOS = [
 
 export function itensMenu(g) {
     lembrar(g);
-    return marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo }))))))));
+    return marcarItemMenuMagento2(marcarItemMenuAnyMarket(marcarXkey(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuCommerceplus(marcarItemMenu(montarItens(GRUPOS, { atributo: "acao-grade", codigo: g.codigo })))))))));
 }
 
 const titulo = (g) => `Cód. ${escapar(g.codigo)}${g.descricao ? ` · ${escapar(g.descricao)}` : ""}`;
@@ -129,6 +133,7 @@ export function ligarAcoesGrade() {
             case "processos": processos(g); break;
             case "estrutura": estrutura(g); break;
             case "duplicar": duplicar(g); break;
+            case "magento2": abrirVinculoMagento2("grade", g.codigo, g.descricao); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("grade", g.codigo, g.descricao); break;
             case "commerceplus": abrirVinculoCommerceplus("grade", g.codigo, g.descricao); break;
             case "sisecommerce": abrirVinculoSisEcommerce("grade", g.codigo, g.descricao); break;

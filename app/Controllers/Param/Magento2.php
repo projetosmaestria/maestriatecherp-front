@@ -58,6 +58,10 @@ class Magento2 extends BaseController
         $this->context['pagetitle'] = 'Magento 2';
         $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
         $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        // Lojas (sites): a 490 do desktop também vale, mas não está na árvore de permissões; o aviso indica a 1014
+        $this->context['bloqueio_loja_nova'] = self::bloqueioAlguma(['1014.03', '315.03', '490.02']);
+        $this->context['bloqueio_loja_alterar'] = self::bloqueioAlguma(['1014.03', '315.03', '490.03'], 'data-aviso-loja-alterar');
+        $this->context['bloqueio_loja_excluir'] = self::bloqueioAlguma(['1014.03', '315.03', '490.04'], 'data-aviso-loja-excluir');
         $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
         $this->context['bloqueio_sincronizar'] = bloqueio_permissao('433.69');
         $this->context['bloqueio_dados'] = bloqueio_permissao('433.68');

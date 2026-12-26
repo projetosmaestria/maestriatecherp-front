@@ -7,6 +7,7 @@ import { imprimirComModelo } from "../../../helpers/documentos.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirAnexos } from "./anexos_venda.js";
 import { abrirAtualizacaoValores } from "./atualizar_valores.js";
+import { abrirAprovacaoContaCorrente } from "./conta_corrente_venda.js";
 import { laudoTecnico, itensVenda } from "./laudo_vendas.js";
 import { abrirLinkOnline, podeTerLink, enviarEmailVenda } from "./link_online_venda.js";
 import { abrirAssinatura, assinaturaAtiva, assinaturaLigada } from "../../../helpers/assinatura_eletronica.js";
@@ -22,6 +23,11 @@ datafreteAtiva().then((s) => { datafreteLigada = !!(s && s.ativa); });
 // "Link de pagamento" só com o MaestriaTech Pagamentos ligado e o tipo de recebimento do crédito de orçamento configurado em alguma empresa
 let linkLigado = false;
 linkDePagamentoAtivo().then((s) => { linkLigado = s.vendas.length > 0; });
+
+// "Aprovação da conta corrente" (464.11) só com a conta corrente do vendedor ligada em alguma empresa liberada
+let contaCorrenteLigada = false;
+/** Regras de /pedidos_venda/parametros que mudam o menu (a tela chama ao recebê-las). */
+export function definirRegrasMenu(regras) { contaCorrenteLigada = !!(regras && regras.conta_corrente_vendedor); }
 
 /*
  * Menu "Mais ações" de Vendas > Orçamentos, Ordens de serviço e Pedidos (linha da grid e rodapé da prévia).
@@ -99,6 +105,7 @@ function grupos(r, tela) {
     if (!["CA", "BM", "FI"].includes(r.situacao)) acoes.push(["vendedor", "fa-user-tie", "Alterar vendedor"]);
     // "Atualizar custos e valores" (017.70): orçamento/OS em aberto
     if (!pedido && r.situacao === "EA" && String(r.tipo) !== "4") acoes.push(["atualizar-valores", "fa-sync-alt", "Atualizar custos e valores"]);
+    if (contaCorrenteLigada && ["EA", "AI", "AP", "FP"].includes(r.situacao) && String(r.tipo) !== "4") acoes.push(["conta-corrente", "fa-balance-scale", "Aprovação da conta corrente"]);
     if (pedido && ["AI", "AP", "FP"].includes(r.situacao)) acoes.push(["baixar", "fa-check-double", "Baixar pedido"]);
     // Entregue (019.17), Reabrir (019.14) e montagem dos itens do pedido (063.02): entrega_venda.js
     if (pedido && r.situacao !== "CA") acoes.push(["entrega", "fa-people-carry", "Informar entrega"]);
@@ -500,6 +507,7 @@ export function ligarAcoesVenda({ tela, regras, registro, aoConcluir }) {
             case "observacoes": observacoes(codigo, aoConcluir); break;
             case "anexos": abrirAnexos(codigo, aoConcluir); break;
             case "atualizar-valores": abrirAtualizacaoValores([codigo], aoConcluir); break;
+            case "conta-corrente": abrirAprovacaoContaCorrente(codigo, aoConcluir); break;
             case "exportar-itens-xlsx": exportarItensRegistro(codigo, tela, "xlsx"); break;
             case "exportar-itens-csv": exportarItensRegistro(codigo, tela, "csv"); break;
             case "historico-status": historicoStatus(codigo); break;

@@ -612,3 +612,15 @@ table.grid-padrao tbody tr.linha-ativa > td:first-child { box-shadow: inset 3px 
 .sg-totalizador .sg-total { font-size: 1rem; }
 .sg-totalizador .sg-selos { flex: 1 1 auto; justify-content: flex-start; }
 .sg-totalizador .sg-acoes { margin-left: auto; white-space: nowrap; }
+
+/* Conversa de um registro (Contábil e Escrita > Pendências com o contador): mensagens dos dois lados, com anexos */
+.conversa { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem; }
+.conversa-mensagem { align-self: flex-start; max-width: 80%; min-width: 0; padding: 10px 14px; border: 1px solid var(--tn-borda, #dee2e6); border-radius: 10px; }
+.conversa-minha { align-self: flex-end; background: rgba(30, 29, 63, .06); }
+.conversa-autor { font-size: .8rem; color: #5f6b76; }
+.conversa-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversa-anexo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--tn-borda, #dee2e6); }
+.conversa-arquivo { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .conversa-mensagem { max-width: 95%; }
+}

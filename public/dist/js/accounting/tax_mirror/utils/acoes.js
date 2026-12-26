@@ -230,6 +230,10 @@ export async function verNota(codigo, { aoGravar, aoCorrigir }) {
         const ed = n.editavel || {};
         if (ed.pode && aoCorrigir) {
             $m.find(".modal-footer").prepend('<button type="button" class="btn btn-outline-primary" id="btnCorrigirNota"><i class="fas fa-edit mr-1"></i>Corrigir</button>');
+            $m.find(".modal-footer").prepend('<button type="button" class="btn btn-outline-primary" id="btnTributosNota"><i class="fas fa-percent mr-1"></i>Alterar tributos</button>');
+            $m.find("#btnTributosNota").on("click", () => {
+                if (!semPermissao("corrigir")) window.location.href = `${window.base_url}/financial/billings/mirror_taxes/${encodeURIComponent(n.codigo)}?origem=contabil`;
+            });
             $m.find("#btnCorrigirNota").on("click", () => {
                 $m.one("hidden.bs.modal", () => aoCorrigir(n));
                 $m.modal("hide");

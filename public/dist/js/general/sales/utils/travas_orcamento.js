@@ -5,7 +5,8 @@ import { pedirAutorizacaoDesconto } from "./autorizacao_desconto.js";
  * Travas comerciais do orçamento e da OS (API controllers/vendas/pedido_venda_travas.js), as mesmas no formulário do
  * computador e do celular, no "Finalizar" da grid e da visualização e no "Gerar orçamento" do CRM:
  *   gravarComConfirmacoes(enviar, opcoes)   grava; se a API pedir a autorização do desconto ou uma confirmação (cliente
- *                                           bloqueado, orçamento vencido, itens sem estoque, custo zerado, margem), pergunta e grava de novo
+ *                                           bloqueado, orçamento vencido, itens sem estoque, custo zerado, margem, conta corrente do
+ *                                           vendedor além do limite), pergunta e grava de novo
  *   conferirClienteEscolhido(cliente, filial)  carteira do vendedor, orçamento vencido e avisos do cliente; false = não pode usar
  */
 

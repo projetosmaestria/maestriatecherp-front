@@ -1,4 +1,5 @@
 import { escapar, dataBr } from "../../../helpers/acoes_registro.js";
+import { htmlGrafico, desenharGrafico } from "./grafico.js";
 
 /*
  * Resultado de um relatório do gerador (POST /relatorios_personalizados/executar) em tabela: usado na prévia da montagem
@@ -62,12 +63,18 @@ function soTotais(r) {
 /** Quantas linhas o arquivo terá (define se a exportação vai para segundo plano). */
 export const linhasDoArquivo = (r) => (r.detalhe ? r.geral.quantidade : r.subtotais.length);
 
-export function htmlResultado(r, { previa = false } = {}) {
+function htmlResultado(r, { previa = false } = {}) {
     const aviso = r.aviso ? `<div class="alert alert-info py-2 mb-2"><i class="fas fa-info-circle mr-1"></i>${escapar(r.aviso)}</div>` : "";
     const periodo = r.periodo ? `${escapar(r.periodo.data)} de ${dataBr(r.periodo.inicio)} a ${dataBr(r.periodo.fim)}` : "Posição atual";
     const resumo = `<p class="cr-resumo">${periodo} · ${plural(r.geral.quantidade)}</p>`;
     if (!r.geral.quantidade) return `${aviso}${resumo}<p class="cr-vazio">Nenhum registro no período com estes filtros.</p>`;
     const parcial = r.parcial
         ? `<p class="ajuda mt-2 mb-0">Mostrando ${r.detalhe ? "as primeiras linhas" : "os primeiros grupos"}. Os totais são do relatório inteiro${previa ? "" : "; exporte para ver tudo"}.</p>` : "";
-    return `${aviso}${resumo}<div class="table-responsive cr-rolagem">${r.detalhe ? comLinhas(r) : soTotais(r)}</div>${parcial}`;
+    return `${aviso}${resumo}${htmlGrafico(r.grafico)}<div class="table-responsive cr-rolagem">${r.detalhe ? comLinhas(r) : soTotais(r)}</div>${parcial}`;
+}
+
+/** Mostra o resultado em `$alvo`, com o gráfico quando o relatório tem um. */
+export function mostrarResultado($alvo, r, opcoes) {
+    $alvo.html(htmlResultado(r, opcoes));
+    desenharGrafico($alvo, r.grafico, formatar);
 }

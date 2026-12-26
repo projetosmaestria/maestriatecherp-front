@@ -36,4 +36,30 @@
 #filtro_relatorio .fa-param, #filtro_relatorio .fa-operador, #filtro_relatorio .fa-valor { grid-column: 1 / -1; }
 .fa-condicao.fa-fixa { display: block; padding: 0; background: none; border: 0; }
 .fa-condicao.fa-fixa.fa-pendente { padding: .4rem; background: #fff7ed; }
-#pergunta_filtro.filtro-avancado { border: 0; background: none; padding: 0; margin: 0; }
+#pergunta_filtro.filtro-avancado, #envio_filtro.filtro-avancado { border: 0; background: none; padding: 0; margin: 0; }
+.cr-grafico { margin: 0 0 1rem; }
+.cr-grafico figcaption { margin-bottom: .35rem; font-weight: 600; font-size: .9rem; }
+.cr-grafico > div { position: relative; }
+.cr-modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.cr-modelos-modulo { margin: 0 0 .4rem; font-size: .8rem; font-weight: 600; color: #5b6775; }
+.cr-modelo { display: flex; gap: .65rem; align-items: flex-start; padding: .65rem .75rem; text-align: left; background: #fff; border: 1px solid #d8dee5; border-radius: 8px; }
+.cr-modelo:hover { border-color: #1e1d3f; background: #f7f9fb; }
+.cr-modelo:focus-visible { outline: 2px solid #1e1d3f; outline-offset: 2px; }
+.cr-modelo > i { width: 1.1rem; margin-top: .2rem; text-align: center; color: #1e1d3f; }
+.cr-modelo b { display: block; font-weight: 600; font-size: .9rem; }
+.cr-modelo small { display: block; color: #5b6775; }
+/* Envio por e-mail: cartões dos agendamentos e dias da semana */
+.cr-envio { padding: .75rem .85rem; margin-bottom: .6rem; border: 1px solid #d8dee5; border-radius: 8px; }
+.cr-envio-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .25rem .75rem; }
+.cr-envio b { font-weight: 600; }
+.cr-envio-dados { margin: .25rem 0 0; color: #5b6775; font-size: .85rem; overflow-wrap: anywhere; }
+.cr-envio-botoes { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .6rem; }
+.cr-dias { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cr-dias label { margin: 0; cursor: pointer; }
+.cr-dias input { position: absolute; opacity: 0; }
+.cr-dias span { display: inline-block; min-width: 46px; padding: .5rem .45rem; text-align: center; font-size: .8125rem; border: 1px solid #d8dee5; border-radius: 8px; }
+.cr-dias input:checked + span { background: #1e1d3f; border-color: #1e1d3f; color: #fff; }
+.cr-dias input:focus-visible + span { outline: 2px solid #1e1d3f; outline-offset: 2px; }
+.cr-pessoas { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.cr-pessoa { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; padding: .2rem .3rem .2rem .65rem; background: #eef2f5; border-radius: 999px; font-size: .85rem; }
+.cr-pessoa button { border: 0; background: none; padding: .15rem .4rem; color: #5b6775; }

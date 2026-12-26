@@ -109,7 +109,7 @@ class Stock_movement extends BaseController
         'ipi' => '009.30', 'movimentacao' => '009.34', 'duplicar' => ['009.21', '009.02'],
         'estrutura' => '009.08', 'onde_usado' => '009.08', 'troca_componente' => '009.43', 'relatorios' => '009.05',
         'lotes' => '009.23', 'historico' => '009.27', 'obs_inserir' => '009.28', 'obs_excluir' => '009.29',
-        'magento2' => '433.68', 'enderecos' => '1039.01',
+        'enderecos' => '1039.01',
     ];
 
     // Tela de colunas configuráveis de cada visão (GET /grid_preferencia/:tela na API)

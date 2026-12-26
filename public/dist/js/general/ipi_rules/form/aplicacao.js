@@ -15,6 +15,9 @@ let aoAlterar = () => {};
 let filialDaRegra = () => 0;
 const estado = { local: null, trans: null, prod: null };
 
+/** "2 transações de empresas não liberadas para você" (a API manda só a quantidade). */
+export const textoOcultas = (n) => `${n} ${n === 1 ? "transação de empresa não liberada" : "transações de empresas não liberadas"} para você`;
+
 const chaveItem = (x) => `${x.codigo}/${x.filial || 0}`;
 const opcoes = (pares, atual) => pares.map(([v, t]) => `<option value="${escapar(v)}"${String(v) === String(atual) ? " selected" : ""}>${escapar(t)}</option>`).join("");
 const AJUDA_TRANS = {
@@ -63,6 +66,8 @@ export function mostrar() {
         $(`#lista_${chave}`).html(linhasItens(estado[chave].itens, def.vazio));
         $(`#qtd_${chave}`).text(def.contagem(estado[chave].itens.length));
     }
+    $("#aviso_trans_ocultas").toggle(trans.ocultas > 0)
+        .text(trans.ocultas ? `A regra também tem ${textoOcultas(trans.ocultas)}. ${trans.ocultas === 1 ? "Ela continua" : "Elas continuam"} na regra ao salvar.` : "");
 }
 
 /* ---------- condicional ---------- */
@@ -181,7 +186,7 @@ export async function iniciarAplicacao({ tela: t, dados, modo, aoAlterar: altero
     c.tipos = Array.isArray(c.tipos) ? c.tipos : tela.tipos_produto.map(() => false);
     c.origem = c.origem === undefined ? -1 : c.origem;
     estado.local = { tipo: (dados && dados.localidades.tipo) || "G", itens: ((dados && dados.localidades.itens) || []).map(copia) };
-    estado.trans = { tipo: (dados && dados.transacoes.tipo) || "G", itens: ((dados && dados.transacoes.itens) || []).map(copia) };
+    estado.trans = { tipo: (dados && dados.transacoes.tipo) || "G", itens: ((dados && dados.transacoes.itens) || []).map(copia), ocultas: modo === "create" ? 0 : Number(dados && dados.transacoes.ocultas) || 0 };
     estado.prod = { tipo: p.tipo || "G", lista: tela.listas_produto[p.lista] ? p.lista : "P", itens: (p.itens || []).map(copia), condicional: c };
 
     $("#aplic_local").html(opcoes(Object.entries(tela.aplicacoes_local), estado.local.tipo));
@@ -232,7 +237,10 @@ export function problemasAplicacao() {
     const p = [];
     const { local, trans, prod } = estado;
     if (local.tipo === "E" && !local.itens.length) p.push({ alvo: '[data-lista="local"]', texto: "Cidades: inclua ao menos uma cidade." });
-    if (trans.tipo === "E" && !trans.itens.length) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.tipo === "E" && !trans.itens.length && !trans.ocultas) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.ocultas && (trans.tipo !== "E" || filialDaRegra())) {
+        p.push({ alvo: trans.tipo !== "E" ? "#aplic_trans" : "#filial", texto: `A regra tem ${textoOcultas(trans.ocultas)}: mantenha "Todas as empresas" e as transações específicas.` });
+    }
     const outras = transacoesDeOutraEmpresa(filialDaRegra());
     if (trans.tipo === "E" && outras.length) p.push({ alvo: '[data-lista="trans"]', texto: `Transações: ${outras.map((x) => x.codigo).join(", ")} não são da empresa da regra.` });
     if (prod.tipo === "E" && !prod.itens.length) p.push({ alvo: '[data-lista="prod"]', texto: `Produtos: inclua ao menos um item em ${rotuloLista().toLowerCase()}.` });

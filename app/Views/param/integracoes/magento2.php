@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= $bloqueio_loja_alterar ?> <?= $bloqueio_loja_excluir ?>>
     <div class="container-fluid">
         <input type="hidden" id="empresa_inicial" value="<?= esc((string) ($empresa ?? '')) ?>">
 
@@ -156,7 +156,7 @@
                                 <input type="hidden" id="m2_vendedor" class="campo-m2">
                                 <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_vendedor" aria-label="Buscar vendedor"><i class="fas fa-search"></i></button></div>
                             </div>
-                            <p class="ajuda mb-0">Vale quando a loja não tem vendedor ligado no SAX desktop.</p>
+                            <p class="ajuda mb-0">Vale quando a loja do pedido não está em "Vendedor de cada loja".</p>
                         </div>
                         <div class="col-lg-4 col-6 form-group">
                             <label for="m2_setor" class="obrigatorio">Setor de estoque</label>
@@ -224,6 +224,36 @@
                             <tbody id="m2_metodos"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Vendedor de cada loja</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_vendedor_novo" <?= $bloqueio_alterar ?>><i class="fas fa-plus mr-1"></i> Adicionar vendedor</button>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda">O pedido importado entra com o vendedor da loja em que foi feito. Informe o nome da loja, como vem no pedido, ou o código dela. As lojas dos últimos pedidos aparecem como sugestão.</p>
+                    <table class="table table-sm grid-padrao mb-0">
+                        <thead><tr class="d-none d-md-table-row"><th>Loja</th><th>Vendedor</th><th style="width:50px"></th></tr></thead>
+                        <tbody id="m2_vendedores"><tr class="vazio"><td colspan="3" class="text-muted">Carregando...</td></tr></tbody>
+                    </table>
+                    <datalist id="m2_lojas_pedidos"></datalist>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem">
+                    <h3 class="card-title mb-0">Lojas do Magento (sites)</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary ml-auto" id="btn_loja_nova" <?= $bloqueio_loja_nova ?>><i class="fas fa-plus mr-1"></i> Adicionar loja</button>
+                </div>
+                <div class="card-body">
+                    <p class="ajuda">Os sites em que os produtos e as grades podem aparecer. Este cadastro é o mesmo para todas as empresas e é gravado na hora, sem o botão "Salvar". Produto sem loja escolhida vai para o site da integração.</p>
+                    <div class="alert alert-info small py-2 d-none" id="m2_sites_novos" role="status"></div>
+                    <table class="table table-sm grid-padrao mb-0">
+                        <thead><tr><th>Código</th><th>Loja</th><th class="d-none d-md-table-cell">Usada por</th><th class="d-none d-md-table-cell">Situação</th><th style="width:90px"></th></tr></thead>
+                        <tbody id="m2_lojas"><tr><td colspan="5" class="text-muted">Carregando...</td></tr></tbody>
+                    </table>
                 </div>
             </div>
 

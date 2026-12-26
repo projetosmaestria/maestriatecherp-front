@@ -11,6 +11,9 @@
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-cadastro-de-regras-de-fcp', 'o cadastro de regras de FCP') ?>
+                <button type="button" class="btn btn-outline-secondary" id="btnAlteracoesRegra" title="Regras com data de início futura ou aguardando aprovação">
+                    <i class="fas fa-calendar-alt mr-1"></i> Alterações programadas <span class="badge badge-primary d-none"></span>
+                </button>
                 <button type="button" class="btn btn-outline-danger" <?= $pode_excluir ? 'data-toggle="modal" data-target="#modalDelete" id="btnAbrirRemover" disabled' : bloqueio_permissao('391.04') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Remover selecionadas
                 </button>

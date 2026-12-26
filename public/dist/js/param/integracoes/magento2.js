@@ -3,6 +3,7 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
+import { carregarVendedores, iniciarLojas, salvarVendedores, sugerirSites, vendedoresAlterados, vendedoresDaTela } from "./magento2_lojas.js";
 
 /*
  * Parâmetros e Configurações > Integrações > Magento 2 — página única no padrão de formulário (molde: MaestriaTech Chat).
@@ -14,6 +15,7 @@ import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/forneced
  * opções); a fila de envio à loja vem de GET .../fila (reenviar e "Enviar agora" 433.68, excluir 433.70).
  * Catálogo (etapa 6) no mesmo PUT: conjunto de atributos (lista do "Testar conexão"), categoria raiz, fotos, códigos dos
  * atributos, características das medidas e o de-para característica da grade → atributo (atributos_grade).
+ * Lojas (sites) e vendedor de cada loja: magento2_lojas.js.
  * As datas da loja estão em UTC: a tela mostra e grava no horário local.
  */
 
@@ -233,6 +235,7 @@ async function testar() {
         const conj = $("#m2_conjunto").val();
         $("#m2_conjunto").html('<option value="">Escolha</option>' + t.conjuntos.map((c) => `<option value="${c.id}">${escapar(`${c.nome} (${c.id})`)}</option>`).join("")).val(conj || "");
     }
+    sugerirSites(t.websites);
     if (t.msi && $("#m2_modo_estoque").val() !== "MSI") t.avisos = [...(t.avisos || []), `A loja usa várias fontes de estoque (MSI): ${(t.fontes || []).map((f) => f.codigo).join(", ")}.`];
     mostrarResultado(t.avisos && t.avisos.length ? "warning" : "success", `<i class="fas fa-check-circle mr-1"></i> <b>Conectado.</b> ${(t.websites || []).length} site(s) e ${(t.lojas || []).length} loja(s) encontrados.`
         + (t.avisos || []).map((a) => `<br><small>${escapar(a)}</small>`).join("")
@@ -371,6 +374,8 @@ async function salvar() {
     const metodos = metodosDaTela();
     const semTipo = metodos.filter((m) => !m.tipo_recebimento_id || !m.metodo);
     if (semTipo.length) return Swal.fire({ icon: "warning", title: "Revise os métodos de pagamento", text: "Informe o método da loja e o tipo de recebimento em todas as linhas (ou remova a linha)." });
+    const vendedores = vendedoresDaTela();
+    if (!vendedores) return;
     if (d.processado_por === "WEB" && atual && atual.processado_por !== "WEB") {
         const c = await Swal.fire({
             icon: "warning", title: "Fazer a integração pelo Maestria ERP?", showCancelButton: true, confirmButtonText: "Sim, pelo Maestria ERP", cancelButtonText: "Voltar",
@@ -384,16 +389,22 @@ async function salvar() {
     if (metodosAlterados) {
         const p = await api_requisicao("PUT", `/integracao/magento2/empresa/${empresa}/pagamentos`, { metodos });
         if (!p.ok) { $b.prop("disabled", false); return avisarErroApi(p, "A conexão foi salva, mas os métodos de pagamento não"); }
+        metodosAlterados = false;
+    }
+    if (vendedoresAlterados()) {
+        const v = await salvarVendedores(vendedores);
+        if (!v.ok) { alterado = false; $b.prop("disabled", false); return avisarErroApi(v, "A integração foi salva, mas o vendedor de cada loja não"); }
     }
     $b.prop("disabled", false);
     toastr.success("Integração Magento 2 salva.");
     await carregar();
     carregarMetodos();
+    carregarVendedores();
     fetch(`${base()}/param/integracoes/menu/renovar`, { method: "POST", credentials: "same-origin" }).catch(() => null);
 }
 
 async function sincronizar() {
-    if (alterado || metodosAlterados) return Swal.fire({ icon: "info", title: "Salve antes", text: "Há alterações não salvas. Salve a integração antes de sincronizar os pedidos." });
+    if (alterado || metodosAlterados || vendedoresAlterados()) return Swal.fire({ icon: "info", title: "Salve antes", text: "Há alterações não salvas. Salve a integração antes de sincronizar os pedidos." });
     const $b = $("#btn_sincronizar").prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Sincronizando...');
     const r = await api_requisicao("POST", `/integracao/magento2/empresa/${empresa}/sincronizar`, {});
     $b.prop("disabled", false).html('<i class="fas fa-sync-alt mr-1"></i> Sincronizar pedidos');
@@ -518,11 +529,13 @@ async function iniciar() {
     $("#m2_log_erros").on("change", () => carregarLog(true));
     $("#btn_log_mais").on("click", () => carregarLog(false));
     $("#secao_log").one("show.bs.collapse", () => carregarLog(true));
-    window.addEventListener("beforeunload", (e) => { if (alterado || metodosAlterados) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("beforeunload", (e) => { if (alterado || metodosAlterados || vendedoresAlterados()) { e.preventDefault(); e.returnValue = ""; } });
 
+    iniciarLojas(empresa);
     await carregarListas();
     await carregar();
     carregarMetodos();
+    carregarVendedores();
     carregarFila(true);
     iniciarHistorico({ tabela: "integracao_magento2", registroId: empresa });
 }

@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { abrirVinculoLojaIntegrada, marcarItemMenu } from "../../../helpers/lojaintegrada_vinculo.js";
 import { abrirVinculoDistribuidor, marcarItemMenuDistribuidor } from "../../../helpers/distribuidor_vinculo.js";
 import { abrirVinculoCommerceplus, marcarItemMenuCommerceplus } from "../../../helpers/commerceplus_vinculo.js";
+import { abrirVinculoMagento2, marcarItemMenuMagento2 } from "../../../helpers/magento2_vinculo.js";
 import { abrirVinculoSisEcommerce, marcarItemMenuSis } from "../../../helpers/sisecommerce_vinculo.js";
 import { abrirVinculoTray, marcarItemMenuTray } from "../../../helpers/tray_vinculo.js";
 import { abrirVinculoWapstore, marcarItemMenuWapstore } from "../../../helpers/wapstore_vinculo.js";
@@ -26,8 +27,8 @@ import { executarAcaoComposicao } from "./composicao_inventario.js";
  * Histórico (observações do produto, ObsProduto.pas): consultar 009.27, gravar 009.28, excluir 009.29 (API
  * /produto/:id/observacoes). Distribuição em lotes e séries (LotesSeriesProd.pas, 009.23): saldo por lote e setor
  * (API /produto/:id/lotes), com o atalho para Compras > Estoque > Lotes e séries filtrada pelo produto.
- * Enviar à loja Magento 2 (433.68 - Sincronizar Dados Magento2): põe o produto, a grade dele e as fotos na fila da
- * integração (API POST /integracao/magento2/produto/:id/enviar); a marcação para a loja continua no SAX desktop.
+ * Magento 2: marcação por empresa (enviar, ativo, visibilidade, SKU e lojas) e "Enviar agora" (helpers/magento2_vinculo.js);
+ * o item só aparece com a integração ligada em alguma empresa liberada.
  * Loja Integrada: vínculo do produto com a loja por empresa (integrar, prazo adicional, códigos) e "Enviar agora"
  * (helpers/lojaintegrada_vinculo.js); o item só aparece com a integração ligada em alguma empresa liberada.
  * API Distribuidor: situação do produto no distribuidor por empresa e "Enviar agora" (helpers/distribuidor_vinculo.js), idem.
@@ -88,7 +89,7 @@ const GRUPOS = [
         ["duplicar", "fa-clone", "Duplicar produto"],
         ["ncm", "fa-file-invoice", "Alterar o NCM dos produtos com o mesmo NCM"],
         ["troca_componente", "fa-exchange-alt", "Alterar item na engenharia"],
-        ["magento2", "fa-store", "Enviar à loja Magento 2"],
+        ["magento2", "fa-store", "Magento 2"],
         ["lojaintegrada", "fa-shopping-bag", "Loja Integrada"],
         ["distribuidor", "fa-truck-loading", "API Distribuidor"],
         ["commerceplus", "fa-shopping-bag", "Commerceplus"],
@@ -110,7 +111,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))))))))));
+    const html = marcarItemMenuMagento2(marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))))))))))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -211,15 +212,6 @@ async function duplicar(p) {
     if (!r.ok) return avisarErroApi(r, "Não foi possível duplicar o produto");
     await Swal.fire({ icon: "success", title: "Produto duplicado", text: `${r.dados.message} Revise o cadastro do produto novo.`, confirmButtonColor: "#3d5170" });
     location.href = `${base()}/general/products/edit/${encodeURIComponent(r.dados.codigo)}`;
-}
-
-// ---------- Enviar à loja Magento 2 (433.68) ----------
-
-/** Põe o produto (e a grade dele, se marcada) com as fotos na fila da loja Magento 2 das empresas em que está marcado. */
-async function enviarMagento2(p) {
-    const r = await api_requisicao("POST", `/integracao/magento2/produto/${encodeURIComponent(p.codigo)}/enviar`, {});
-    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar o produto à loja Magento 2");
-    Swal.fire({ icon: "success", title: "Enviado à fila da loja", text: r.dados.message, confirmButtonColor: "#3d5170" });
 }
 
 // ---------- Histórico (observações) do produto ----------
@@ -380,7 +372,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "historico": historico(p); break;
             case "lotes": lotes(p); break;
             case "enderecos": enderecos(p); break;
-            case "magento2": enviarMagento2(p); break;
+            case "magento2": abrirVinculoMagento2("produto", p.codigo, p.descricao); break;
             case "lojaintegrada": abrirVinculoLojaIntegrada("produto", p.codigo, p.descricao); break;
             case "distribuidor": abrirVinculoDistribuidor(p.codigo, p.descricao); break;
             case "commerceplus": abrirVinculoCommerceplus("produto", p.codigo, p.descricao); break;

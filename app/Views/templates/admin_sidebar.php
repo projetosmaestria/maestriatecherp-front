@@ -693,6 +693,9 @@
 						['Relatório razão', 'fa-file-alt', 'accounting/ledger', '166.01', 'Accounting\Ledger'],
 						['Relatório diário', 'fa-file-alt', 'accounting/journal', '165.01', 'Accounting\Journal'],
 						['Balancete', 'fa-balance-scale', 'accounting/trial_balance', '167.01', 'Accounting\Trial_balance'],
+						['Balanço patrimonial', 'fa-landmark', 'accounting/balance_sheet', '167.04', 'Accounting\Balance_sheet'],
+						['DRE contábil', 'fa-chart-bar', 'accounting/income_statement', '167.05', 'Accounting\Income_statement'],
+						['Linhas do DRE contábil', 'fa-stream', 'accounting/income_statement_lines', '167.06', 'Accounting\Income_statement_lines'],
 						['Resumo do balancete', 'fa-file-alt', 'accounting/trial_balance_summary', '167.02', 'Accounting\Trial_balance_summary'],
 						['Blocos do resumo do balancete', 'fa-list', 'accounting/trial_balance_blocks', '167.03', 'Accounting\Trial_balance_blocks'],
 					]],
@@ -717,6 +720,7 @@
 						['Apuração do NCM', 'fa-file-alt', 'accounting/ncm_assessment', '1050.01', 'Accounting\Ncm_assessment'],
 						['Apuração do PIS/PASEP e da COFINS', 'fa-file-alt', 'accounting/pis_cofins_assessment', '1051.01', 'Accounting\Pis_cofins_assessment'],
 						['Faturamento detalhado', 'fa-file-alt', 'accounting/detailed_billing', '021.01', 'Accounting\Detailed_billing'],
+						['Guias e impostos', 'fa-file-invoice', 'accounting/tax_guides', '1076.01', 'Accounting\Tax_guides'],
 					]],
 					['CBS e IBS', 'fa-traffic-light', [
 						['Painel da CBS', 'fa-traffic-light', 'accounting/cbs_panel', '1064.01', 'Accounting\Cbs_panel'],
@@ -733,6 +737,7 @@
 				],
 				'SPED e arquivos' => [
 					['Gerar e conferir SPED', 'fa-file-code', [
+						['Conferência do mês', 'fa-tasks', 'accounting/month_check', '368.01|382.01|383.01', 'Accounting\Month_check'],
 						['Gerar SPED Fiscal', 'fa-file-export', 'accounting/sped_fiscal', '383.01', 'Accounting\Sped_fiscal'],
 						['Gerar SPED PIS/COFINS', 'fa-file-export', 'accounting/sped_contributions', '383.01', 'Accounting\Sped_contributions'],
 						['Estoque de abertura da CBS', 'fa-boxes', 'accounting/sped_opening_stock', '383.01', 'Accounting\Sped_opening_stock'],
@@ -746,6 +751,10 @@
 						['Estoque do bloco K', 'fa-boxes', 'accounting/estoque_sped', '1067.01', 'Accounting\Estoque_sped'],
 						['Ressarcimento de ST', 'fa-undo-alt', 'accounting/ressarcimento_st', '1066.01', 'Accounting\Ressarcimento_st'],
 						['Importação e antecipação (RS)', 'fa-ship', 'accounting/icms_rs', '1068.01', 'Accounting\Icms_rs'],
+					]],
+					['Contador', 'fa-comments', [
+						['Pendências com o contador', 'fa-comments', 'accounting/accountant_requests', '1077.01', 'Accounting\Accountant_requests'],
+						['Documentos com o contador', 'fa-folder-open', 'accounting/accountant_documents', '1077.01', 'Accounting\Accountant_documents'],
 					]],
 					['Outros arquivos', 'fa-file-export', [
 						['ADE COFIS 25/2010', 'fa-file-export', null, 'Contábil e Escrita > Exportação > ADE COFIS 25/2010'],
@@ -986,6 +995,7 @@
 					['Ordens de produção', 'fa-clipboard-list', [
 						['Ordens de produção', 'fa-clipboard-list', 'ppcp/production_orders', '424.01', 'Ppcp\ProductionOrders', !$relatorio_ordens],
 						['Relatório de ordens', 'fa-file-alt', 'ppcp/production_orders?periodo=mes', '424.04', 'Ppcp\ProductionOrders', $relatorio_ordens],
+						['Meus relatórios', 'fa-magic', 'general/custom_reports', '1071.01', 'General\Custom_reports'],
 						['Ajuste de empenho', 'fa-balance-scale', 'ppcp/production_orders/empenho', '1038.01', 'Ppcp\AllocationAdjustment'],
 						['Gerador de OPs', 'fa-industry', 'ppcp/op_generator', '424.02', 'Ppcp\OpGenerator'],
 						...(empresa_recurso('previsao_carregamento') ? [['Previsão de carregamento', 'fa-truck-loading', 'ppcp/loading_forecast', '1028.01', 'Ppcp\LoadingForecast']] : []),

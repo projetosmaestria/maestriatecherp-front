@@ -469,3 +469,13 @@
 .swal2-popup .pp-portal-botoes { gap: 0.4rem; }
 .swal2-popup .pp-portal-mensagem { max-height: 12rem; overflow: auto; }
 .swal2-popup .pp-portal-acessos { max-height: 60vh; overflow: auto; }
+/* Conferência do mês: cartão do fechamento */
+.tela-inicial .cm-fechamento { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.tela-inicial .cm-fechamento .ti-botao-criar, .tela-inicial .cm-fechamento .ti-link-acao { flex-shrink: 0; }
+.tela-inicial .cm-fechamento .ti-botao-criar { border: 0; }
+@media (max-width: 767.98px) {
+    .tela-inicial .cm-fechamento { flex-direction: column; align-items: stretch; }
+    .tela-inicial .cm-fechamento .ti-botao-criar, .tela-inicial .cm-fechamento .ti-link-acao { justify-content: center; }
+}
+.tela-inicial .cm-corpo { padding: 14px 18px 18px; }
+.tela-inicial .cm-corpo .ti-aviso, .tela-inicial .cm-corpo details { font-size: 0.8125rem; }

@@ -223,7 +223,7 @@ class Notificacoes extends BaseController
         if (pathinfo($nome, PATHINFO_EXTENSION) !== $extensao) {
             $nome .= '.' . $extensao;
         }
-        $tipos = ['pdf' => 'application/pdf', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'csv' => 'text/csv; charset=UTF-8'];
+        $tipos = ['pdf' => 'application/pdf', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'csv' => 'text/csv; charset=UTF-8', 'zip' => 'application/zip'];
         return $this->response->download($caminho, null)->setFileName($nome)->setContentType($tipos[$extensao])
             ->setHeader('Cache-Control', 'private, no-store');
     }

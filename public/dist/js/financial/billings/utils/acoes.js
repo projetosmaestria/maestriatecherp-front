@@ -5,6 +5,7 @@ import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirCh
 import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
 import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
 import { abrirGnre } from "./gnre.js";
+import { abrirCorreios, correiosNaEmpresa } from "./correios.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
@@ -54,7 +55,7 @@ export function itensMenu(f) {
             ["envio", "fa-box", "Declaração de conteúdo (envio)"],
             ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
         ]],
-        ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"]]],
+        ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["alterar-tributos", "fa-edit", "Alterar tributos", { permissao: "tributos" }], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"], ["alterar-tributos-espelho", "fa-edit", "Alterar tributos do espelho", { permissao: "tributos-espelho" }]]],
         // Guia GNRE (./gnre.js): só na saída, como no desktop
         ...(entrada ? [] : [["Guia GNRE", [["gnre-gerar", "fa-file-invoice", "Gerar guia GNRE", { indisponivel: f.cancelada === "S" ? "O faturamento está cancelado." : "" }], ["gnre-alterar", "fa-pen-square", "Alterar dados da GNRE"],
             ["gnre-transmitir", "fa-paper-plane", "Transmitir GNRE"], ["gnre-consultar", "fa-sync-alt", "Consultar situação da GNRE"], ["gnre-imprimir", "fa-print", "Imprimir GNRE"]]]]),
@@ -66,7 +67,9 @@ export function itensMenu(f) {
             ...(situacaoDa(f) === "N" ? [["chave", "fa-key", "Chave da NF-e"]] : []),
         ]],
         // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
-        ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"]]],
+        ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"],
+            // Pré-postagem dos Correios (./correios.js): saída, com a integração ligada na empresa da nota
+            ...(!entrada && correiosNaEmpresa(f.filial) ? [["correios", "fa-mail-bulk", "Etiqueta dos Correios"]] : [])]],
     ];
     // Cancelar o faturamento de saída (033.03), pelo mesmo serviço do Cancelar da ordem de faturamento
     if (!entrada) grupos.push(["Cancelar", [["cancelar", "fa-ban", "Cancelar o faturamento", { indisponivel: f.cancelada === "S" ? "O faturamento já está cancelado." : "" }]]]);
@@ -164,12 +167,15 @@ export function ligarAcoesFaturamento() {
             case "sefaz": abrirSituacaoSefaz((notas.get(String(codigo)) || {}).filial); break;
             case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
+            case "correios": abrirCorreios(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "imprimir": imprimirFaturamento(codigo); break;
             case "declaracao": imprimirDeclaracao(codigo); break;
             case "remessa": imprimirRemessa(codigo); break;
             case "envio": imprimirDeclaracaoEnvio(codigo); break;
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
+            case "alterar-tributos": window.location.href = `${window.base_url}/financial/billings/taxes/${encodeURIComponent(codigo)}`; break;
+            case "alterar-tributos-espelho": window.location.href = `${window.base_url}/financial/billings/mirror_taxes/${encodeURIComponent(codigo)}`; break;
             case "tributos-espelho": abrirTributos(codigo, true); break;
             // A mesma janela: cada guia da nota tem os próprios botões
             case "gnre-gerar":

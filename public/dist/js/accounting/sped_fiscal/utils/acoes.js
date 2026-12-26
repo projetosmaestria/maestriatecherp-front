@@ -4,6 +4,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { itensMenu as montarItens, escapar } from "../../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirPeriodo } from "../../ciap/utils/periodo.js";
+import { campoRecibo, arquivoEscolhido, problemaArquivo, enviarRecibo, linhaRecibo } from "../../utils/recibo.js";
 import { seloSituacao, seloFinalidade, dataHora, tamanho } from "./formato.js";
 
 /*
@@ -61,7 +62,7 @@ export async function marcarTransmitida(r) {
                 <label for="sped_recibo">Número do recibo</label>
                 <input type="text" id="sped_recibo" class="form-control" maxlength="60" autocomplete="off" placeholder="Recibo de entrega do PVA">
                 <div class="ajuda">Opcional, até 60 caracteres. Fica no histórico do arquivo.</div>
-            </div>`,
+            </div>${campoRecibo()}`,
         showCancelButton: true,
         confirmButtonText: "Marcar como transmitida",
         cancelButtonText: "Cancelar",
@@ -74,16 +75,24 @@ export async function marcarTransmitida(r) {
                 Swal.showValidationMessage("Informe a data da transmissão.");
                 return false;
             }
-            return { data, recibo: document.getElementById("sped_recibo").value.trim() };
+            const arquivo = arquivoEscolhido();
+            const problema = problemaArquivo(arquivo);
+            if (problema) {
+                Swal.showValidationMessage(problema);
+                return false;
+            }
+            return { data, recibo: document.getElementById("sped_recibo").value.trim(), arquivo };
         },
     });
     if (!resposta.isConfirmed) return false;
-    const resultado = await api_requisicao("PUT", `/contabil_sped_fiscal/${encodeURIComponent(r.id)}/transmitida`, resposta.value);
+    const resultado = await api_requisicao("PUT", `/contabil_sped_fiscal/${encodeURIComponent(r.id)}/transmitida`, { data: resposta.value.data, recibo: resposta.value.recibo });
     if (!resultado.ok) {
         avisarErroApi(resultado, "Não foi possível marcar como transmitida");
         return false;
     }
     toastr["success"](resultado.dados.message || "Arquivo marcado como transmitido.", "Sucesso");
+    // A marcação já valeu: se o arquivo do recibo falhar, o erro aparece e ele pode ser anexado depois pela prévia
+    if (resposta.value.arquivo) await enviarRecibo("/contabil_sped_fiscal", r.id, resposta.value.arquivo);
     return true;
 }
 
@@ -139,6 +148,7 @@ export function desenharPrevia(d) {
         ${linha("Concluído em", dataHora(d.data_fim))}
         ${linha("Transmitido em", dataHora(d.data_transmissao, false))}
         ${linha("Recibo", escapar(d.recibo || ""))}
+        ${linhaRecibo(d, d.situacao === "T")}
     </section>`);
     if (d.situacao === "E" && d.erro) {
         const bloqueios = Array.isArray(d.erro.bloqueios) ? d.erro.bloqueios : [];

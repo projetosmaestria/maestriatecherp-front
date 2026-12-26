@@ -36,7 +36,7 @@
 <?php
 // Sem a permissão, o item do menu continua visível e o clique mostra o caminho (data-aviso-* lidos pelo JS)
 $avisos = [bloqueio_permissao('1071.02', 'data-aviso-novo'), bloqueio_permissao('1071.03', 'data-aviso-alterar'),
-    bloqueio_permissao('1071.04', 'data-aviso-excluir'), bloqueio_permissao('1071.06', 'data-aviso-compartilhar')];
+    bloqueio_permissao('1071.04', 'data-aviso-excluir'), bloqueio_permissao('1071.06', 'data-aviso-compartilhar'), bloqueio_permissao('1071.07', 'data-aviso-agendar')];
 ?>
 <div class="content tela" <?= implode(' ', array_filter($avisos)) ?>>
     <div class="container-fluid">

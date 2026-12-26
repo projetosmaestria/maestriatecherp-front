@@ -4,6 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
+import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
 
 /*
  * Regra de ICMS do CT-e (Nova, Alterar e Ver), como o TFrmCadastroRegraICMSCTe do desktop: descrição, empresa,
@@ -14,6 +15,7 @@ import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 let alterado = false;
 let registro = null;
 let tela = null;
+let seguranca = null; // data de início, aprovação e, onde há, simulação (helpers/regra_imposto.js)
 const $tela = () => $(".tela").first();
 const leitura = () => $tela().data("modo") === "view";
 const opcoes = (pares, atual) => pares.map(([v, t]) => `<option value="${escapar(v)}"${String(v) === String(atual) ? " selected" : ""}>${escapar(t)}</option>`).join("");
@@ -95,7 +97,8 @@ function validar(d) {
 
 async function salvar(modo) {
     const d = coletar();
-    if (!validar(d)) return;
+    if (!validar(d) || !seguranca.podeSalvar()) return;
+    Object.assign(d, seguranca.extras());
     const $b = $("#btn_salvar").prop("disabled", true).html('<span class="spinner-border spinner-border-sm mr-1"></span> Gravando...');
     const r = modo === "edit" ? await api_requisicao("PUT", `/regra_icms_cte/${$tela().data("id")}`, d) : await api_requisicao("POST", "/regra_icms_cte/", d);
     $b.prop("disabled", false).html('<i class="fas fa-save mr-1"></i> Salvar');
@@ -111,6 +114,7 @@ async function salvar(modo) {
         return avisarErroApi(r, "Não foi possível gravar a regra");
     }
     alterado = false;
+    if (await seguranca.concluir(r)) return;
     toastr["success"](r.dados.message, "Sucesso");
     setTimeout(() => (location.href = `${base()}/general/cte_icms_rules/view/${r.dados.codigo}`), 700);
 }
@@ -163,6 +167,7 @@ export function iniciarFormulario(modo) {
         }
         contarUfs();
 
+        if (modo !== "create") avisarPendente({ imposto: "CTE_ICMS", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {
             $("#menu_regra").html(menuAcoes(registro));
             ligarAcoes({ registro: () => registro, aoConcluir: () => { location.href = `${base()}/general/cte_icms_rules`; } });
@@ -179,6 +184,9 @@ export function iniciarFormulario(modo) {
             if (String($(this).val()).trim() && Number.isFinite(v)) $(this).val(num(v));
         });
         $("#btn_copiar_regra").on("click", copiarDeOutra);
+        seguranca = await iniciarRegraImposto({
+            imposto: "CTE_ICMS", codigo: modo === "edit" ? $tela().data("id") : null, tela: "general/cte_icms_rules", coletar, validar, salvar: () => salvar(modo),
+        });
         $("#btn_salvar").on("click", () => salvar(modo));
         $("#form-cadastro").on("input change", "input, select, textarea", marcarAlterado);
         window.addEventListener("beforeunload", (e) => { if (!alterado) return; e.preventDefault(); e.returnValue = ""; });
