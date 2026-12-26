@@ -484,11 +484,14 @@ if (!function_exists('permissoes_grupos')) {
                 '03' => ['excluir ou cancelar guias de impostos', 'Excluir ou cancelar'],
                 '04' => ['gerar a conta a pagar das guias de impostos', 'Gerar conta a pagar'],
             ]],
-            // Contábil e Escrita > SPED e arquivos > Contador > Pendências
-            '1077' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1077 - Pendências e documentos', 'objeto' => 'as pendências com o contador', 'funcoes' => [
-                '01' => ['consultar as pendências com o contador', 'Consultar'],
+            // Contábil e Escrita > SPED e arquivos > Contador > Pendências e Documentos
+            '1077' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1077 - Pendências e documentos', 'objeto' => 'as pendências e os documentos com o contador', 'funcoes' => [
+                '01' => ['consultar as pendências e os documentos com o contador', 'Consultar'],
                 '02' => ['abrir e responder pendências com o contador', 'Abrir e responder pendências'],
                 '03' => ['excluir ou cancelar pendências com o contador', 'Excluir ou cancelar pendências'],
+                '04' => ['enviar ou alterar documentos com o contador', 'Enviar documentos'],
+                '05' => ['excluir documentos com o contador', 'Excluir documentos'],
+                '06' => ['ver ou enviar documentos de folha de pagamento', 'Documentos de folha'],
             ]],
             // Contábil e Escrita > SPED > Conferência do mês: fechamento do mês fiscal
             '1074' => ['caminho' => 'Aba Contábil e Escrita &gt; Escrita Fiscal &gt; Sped Fiscal/Pis e Cofins &gt; 1074 - Fechamento do mês fiscal', 'objeto' => 'o fechamento do mês fiscal', 'funcoes' => [
