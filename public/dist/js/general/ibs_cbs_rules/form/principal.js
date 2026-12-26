@@ -4,6 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, transacaoEspecifica, problemasAplicacao, transacoesDeOutraEmpresa } from "./aplicacao.js";
+import { copiaSemOcultas } from "../../../helpers/transacoes_ocultas.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade } from "../utils/listagem.js";
 import { iniciarRegraImposto, avisarPendente } from "../../../helpers/regra_imposto.js";
@@ -337,7 +338,7 @@ export function iniciarFormulario(modo) {
             if (origem && origem.ok) {
                 dados = origem.dados;
                 preencher(dados, { copia: true });
-                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem valer para as mesmas operações.`);
+                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as condições: duas regras não podem valer para as mesmas operações.${copiaSemOcultas(Number(dados.transacoes.ocultas) || 0)}`);
             } else {
                 preencherNova();
             }

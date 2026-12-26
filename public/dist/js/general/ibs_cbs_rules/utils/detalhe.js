@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { linhaOcultas } from "../../../helpers/transacoes_ocultas.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade } from "./listagem.js";
 
@@ -55,7 +56,7 @@ function desenhar(d, tela) {
             linha("Empresa", escapar(tx.empresa)), linha("Emitente", escapar(tx.emitente)), linha("Destinatário", escapar(tx.destinatario)),
             linha("Origens", d.origens.length ? escapar(d.origens.join(", ")) : "Todas"),
             linha("UFs e cidades", escapar(tx.destino) + (d.localidades.tipo === "E" ? `<br>${textoItens(d.localidades.itens)}` : "")),
-            linha("Transações", d.transacoes.tipo === "E" ? textoItens(d.transacoes.itens) : escapar(tx.transacoes)),
+            linha("Transações", d.transacoes.tipo === "E" ? textoItens(d.transacoes.itens) + linhaOcultas(Number(d.transacoes.ocultas) || 0, d.transacoes.itens.length > 0) : escapar(tx.transacoes)),
             linha("Produtos", textoProdutos(d.produtos, tela)),
             linha("Serviços", d.servicos.tipo === "C" ? textoItens(d.servicos.itens) : escapar(tx.servicos)),
             linha("Atividades (CNAE)", d.atividades.tipo === "E" ? textoItens(d.atividades.itens) : escapar(tx.atividades)),
