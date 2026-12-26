@@ -3,7 +3,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { escapar, dataBr, base } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
 import { API, ROTA, COR, LADOS, itensMenu, ligarAcoes, selo, aguardando, prazo, corPrazo, avisarSemDestinatario } from "../utils/acoes.js";
-import { prepararCampo, conferir, ler, abrirAnexo, abreNoNavegador, icone, tamanho } from "../utils/anexos.js";
+import { prepararCampo, conferir, ler, abrirAnexo, abreNoNavegador, icone, tamanho } from "../../utils/anexos.js";
 
 /*
  * Pendência com o contador: abertura e página com a conversa. As mensagens enviadas não são alteradas. A API confere tudo de

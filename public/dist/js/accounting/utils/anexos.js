@@ -1,6 +1,6 @@
-import { escapar } from "../../../helpers/acoes_registro.js";
+import { escapar } from "../../helpers/acoes_registro.js";
 
-/* Anexos das mensagens: leitura dos arquivos escolhidos e download. A API confere o tipo pelo conteúdo. */
+/* Arquivos das Pendências e dos Documentos com o contador: leitura dos escolhidos e download. A API confere o tipo pelo conteúdo. */
 
 const mb = (n) => `${Math.floor(n / 1048576)} MB`;
 export const tamanho = (n) => (n >= 1048576 ? `${(n / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024)).toLocaleString("pt-BR")} KB`);
@@ -12,9 +12,9 @@ const ICONES = { pdf: "fa-file-pdf", jpg: "fa-file-image", jpeg: "fa-file-image"
 export const icone = (nome) => ICONES[extensao(nome)] || "fa-file-alt";
 
 /** Prepara o campo de arquivo com os tipos e os limites da API. */
-export function prepararCampo($campo, $ajuda, o) {
+export function prepararCampo($campo, $ajuda, o, inicio = "Opcional. ") {
     $campo.attr("accept", o.extensoes.map((e) => `.${e}`).join(","));
-    $ajuda.text(`Opcional. Até ${o.max_arquivos} arquivos de ${mb(o.limite)}: PDF, imagem, Word, Excel, TXT, XML ou ZIP.`);
+    $ajuda.text(`${inicio}Até ${o.max_arquivos} arquivos de ${mb(o.limite)}: PDF, imagem, Word, Excel, TXT, XML ou ZIP.`);
 }
 
 /** Problemas dos arquivos escolhidos (lista de textos). */
@@ -26,7 +26,7 @@ export function conferir(arquivos, o) {
         else if (a.size > o.limite) erros.push(`${a.name}: passa de ${mb(o.limite)}`);
         else if (!a.size) erros.push(`${a.name}: está vazio`);
     });
-    if (!erros.length && arquivos.reduce((s, a) => s + a.size, 0) > o.limite_total) erros.push(`Os arquivos somam mais de ${mb(o.limite_total)}: envie em mais de uma mensagem`);
+    if (!erros.length && arquivos.reduce((s, a) => s + a.size, 0) > o.limite_total) erros.push(`Os arquivos somam mais de ${mb(o.limite_total)}: envie em partes`);
     return erros;
 }
 

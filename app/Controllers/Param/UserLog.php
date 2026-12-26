@@ -236,6 +236,7 @@ class UserLog extends BaseController
         'sped_contrib_estoque' => ['nome' => 'Estoque de abertura da CBS (Contábil e Escrita)', 'tela' => ''],
         'contador_guia' => ['nome' => 'Guia de imposto (Contábil e Escrita)', 'tela' => 'accounting/tax_guides/view/'],
         'contador_pendencia' => ['nome' => 'Pendência com o contador (Contábil e Escrita)', 'tela' => 'accounting/accountant_requests/view/'],
+        'contador_documento' => ['nome' => 'Documento com o contador (Contábil e Escrita)', 'tela' => 'accounting/accountant_documents/view/'],
         'prod_ciap' => ['nome' => 'Bem do CIAP (Contábil e Escrita)', 'tela' => 'accounting/ciap/view/'],
         'sped_estoque_apuracao' => ['nome' => 'Estoque do bloco K (Contábil e Escrita)', 'tela' => 'accounting/estoque_sped/view/'],
         'ressarcimento_st_apuracao' => ['nome' => 'Ressarcimento de ST (Contábil e Escrita)', 'tela' => 'accounting/ressarcimento_st/view/'],

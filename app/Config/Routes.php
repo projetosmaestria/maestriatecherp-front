@@ -1919,6 +1919,11 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('accountant_requests/create', 'Accountant_requests::create');
         $routes->get('accountant_requests/view/(:num)', 'Accountant_requests::view/$1');
         $routes->get('accountant_requests/exportar/(:alpha)', 'Accountant_requests::exportar/$1');
+        $routes->get('accountant_documents', 'Accountant_documents::index');
+        $routes->get('accountant_documents/create', 'Accountant_documents::create');
+        $routes->get('accountant_documents/edit/(:num)', 'Accountant_documents::edit/$1');
+        $routes->get('accountant_documents/view/(:num)', 'Accountant_documents::view/$1');
+        $routes->get('accountant_documents/exportar/(:alpha)', 'Accountant_documents::exportar/$1');
         // Contábil e Escrita > SPED > Gerar SPED PIS/COFINS: gerações, contas/naturezas/saldo e os lançamentos digitados
         // Contábil e Escrita > Escrita fiscal > Guias e impostos (guias do contador, até a conta a pagar)
         $routes->get('tax_guides', 'Tax_guides::index');
