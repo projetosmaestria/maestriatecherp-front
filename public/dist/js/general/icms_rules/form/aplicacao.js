@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
+import { avisoOcultas, textoOcultas } from "../../../helpers/transacoes_ocultas.js";
 
 /*
  * Aplicação da regra de ICMS (abas "Localidades", "Produtos", "Atividade" e "Transação" do TCad_RegraICMS): cidades do
@@ -77,6 +78,7 @@ export function mostrar() {
         $(`#lista_${chave}`).html(linhasItens(chave));
         $(`#qtd_${chave}`).text(def.contagem(estado[chave].itens.length));
     }
+    $("#aviso_trans_ocultas").toggle(trans.ocultas > 0).text(avisoOcultas(trans.ocultas));
 }
 
 /* ---------- condicional ---------- */
@@ -196,6 +198,8 @@ export async function iniciarAplicacao({ tela: t, dados, modo, aoAlterar: altero
     c.tipos = Array.isArray(c.tipos) ? c.tipos : tela.tipos_produto.map(() => false);
     estado.local = parte("localidades", "G");
     estado.trans = parte("transacoes", "G");
+    // A cópia nasce sem as transações que o usuário não vê
+    estado.trans.ocultas = modo === "create" ? 0 : Number(dados && dados.transacoes && dados.transacoes.ocultas) || 0;
     estado.prod = { tipo: p.tipo || "G", lista: tela.listas_produto[p.lista] ? p.lista : "P", itens: (p.itens || []).map(copia), condicional: c };
     estado.ativ = parte("atividades", "G");
 
@@ -260,7 +264,10 @@ export function problemasAplicacao() {
     const p = [];
     const { local, trans, prod, ativ } = estado;
     if (local.tipo === "E" && !local.itens.length) p.push({ alvo: '[data-lista="local"]', texto: "Cidades: inclua ao menos uma cidade." });
-    if (trans.tipo === "E" && !trans.itens.length) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.tipo === "E" && !trans.itens.length && !trans.ocultas) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.ocultas && (trans.tipo !== "E" || empresaDaRegra())) {
+        p.push({ alvo: trans.tipo !== "E" ? "#aplic_trans" : "#empresa", texto: `A regra tem ${textoOcultas(trans.ocultas)}: mantenha "Todas as empresas" e as transações específicas.` });
+    }
     const outras = transacoesDeOutraEmpresa(empresaDaRegra());
     if (trans.tipo === "E" && outras.length) p.push({ alvo: '[data-lista="trans"]', texto: `Transações: ${outras.map((x) => x.nome || x.codigo).join(", ")} não são da empresa da regra.` });
     if (prod.tipo === "E" && !prod.itens.length) p.push({ alvo: '[data-lista="prod"]', texto: `Produtos: inclua ao menos um item em ${rotuloLista().toLowerCase()}.` });
