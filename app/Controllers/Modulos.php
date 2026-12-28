@@ -47,8 +47,8 @@ class Modulos extends BaseController
                 session()->setFlashdata('error_permissao', 'O módulo Shopping não está disponível para a licença desta empresa.<br><br><b>Fale com a XKEY para contratar.</b>');
                 return redirect()->to(base_url('modulos'));
             }
-            //PARAMETROS, IMOBILIÁRIA, EDITORA, SHOPPING e CRM: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir; o CONTÁBIL abre a tela inicial dele
-            elseif($id == 11 || $id == 8 || $id == 4 || $id == 10 || $id == 6 || $id == \App\Libraries\MapaTelas::SHOPPING) {
+            //PARAMETROS, IMOBILIÁRIA, EDITORA e SHOPPING: sem painel próprio, abrem a primeira tela do menu que o usuário pode abrir; o CONTÁBIL abre a tela inicial dele
+            elseif($id == 11 || $id == 8 || $id == 4 || $id == 10 || $id == \App\Libraries\MapaTelas::SHOPPING) {
                 $inicio = tela_inicial_modulo($id);
                 if ($inicio === '') {
                     $nome = \App\Libraries\MapaTelas::MODULOS[$id][0];
@@ -57,6 +57,10 @@ class Modulos extends BaseController
                 }
                 session()->keepFlashdata('error_permissao');
                 return redirect()->to(base_url($inicio));
+            }
+            //CRM: abre no Painel do CRM
+            elseif($id == 6) {
+                return redirect()->to('/crm/painel');
             }
             //BI: abre no Dashboard de vendas
             elseif($id == \App\Libraries\MapaTelas::BI) {

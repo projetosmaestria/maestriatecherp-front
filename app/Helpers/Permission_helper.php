@@ -2683,7 +2683,7 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 7 => 'project/home', 9 => 'ppcp/home', \App\Libraries\MapaTelas::BI => 'crm/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/painel', 7 => 'project/home', 9 => 'ppcp/home', \App\Libraries\MapaTelas::BI => 'crm/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
@@ -2692,7 +2692,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === 6 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }
