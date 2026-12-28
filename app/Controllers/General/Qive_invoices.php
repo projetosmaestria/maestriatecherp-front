@@ -9,7 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Venda e Faturamento > Vendas > Notas Fiscais Qive (TFrmPesquisaNFeQive do desktop): consulta as NF-e da empresa na
  * Qive (antiga Arquivei) por período e tipo, mostra a nota já lançada no SAX e confere o que falta para faturar
- * (fornecedor e produtos). O "Faturar selecionados" continua no SAX desktop. Os dados e as regras ficam na API
+ * (fornecedor e produtos). "Faturar selecionadas" abre a nota de entrada com o XML (exige também a 032.01). Os dados e as regras ficam na API
  * /notas_qive; nada é gravado.
  *
  * Permissão: 433.109 (Notas Fiscais Qive), a do menu do desktop, para tudo (consulta, DANFE, XML e exportação).

@@ -67,7 +67,8 @@ async function carregarOpcoes() {
     const indices = r && Array.isArray(r.indices) ? r.indices : [];
     $("#filial").empty().append(new Option(empresas.length ? "Escolha a empresa" : "Nenhuma empresa liberada para você", ""));
     empresas.forEach((e) => $("#filial").append(new Option(`${e.filial} - ${e.nome}`, e.filial)));
-    if (empresas.length === 1) $("#filial").val(String(empresas[0].filial));
+    // Uma empresa só, ou a do login com "Exigir a empresa nos cadastros" (Parâmetros do sistema)
+    if (r && r.filial_inicial) $("#filial").val(String(r.filial_inicial));
     $("#indice").empty().append(new Option(indices.length ? "Escolha o índice" : "Nenhum índice cadastrado", ""));
     indices.forEach((i) => $("#indice").append(new Option(`${i.nome}${i.ativo === "N" ? " (inativo)" : ""}`, i.codigo)));
 }

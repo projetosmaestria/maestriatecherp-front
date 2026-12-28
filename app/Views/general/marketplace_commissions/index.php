@@ -93,6 +93,16 @@
                     <div class="tela-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
                         <button type="button" class="btn btn-outline-secondary" data-toggle="collapse" data-target="#mais_filtros" aria-expanded="false" aria-controls="mais_filtros" id="btnMaisFiltros"><i class="fas fa-sliders-h mr-1"></i> Mais datas</button>
+                        <div class="btn-group">
+                            <button type="button" id="btnFiltroAvancado" class="btn btn-outline-primary" aria-expanded="false" aria-controls="painel_filtro_avancado"
+                                title="Combine condições com campos da comissão, do pedido, do vendedor e da conciliação">
+                                <i class="fas fa-sliders-h mr-1"></i> Filtro avançado <span class="badge badge-primary fa-qtd d-none"></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" title="Filtros salvos e prontos">
+                                <span class="sr-only">Filtros salvos</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" id="menu_filtros_salvos"></div>
+                        </div>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)"><i class="fas fa-columns mr-1"></i> Colunas</button>
                         <button type="button" id="btnLimparFiltros" class="btn btn-light border" title="Voltar aos filtros iniciais"><i class="fas fa-eraser mr-1"></i> Limpar</button>
                     </div>
@@ -100,6 +110,8 @@
                         <div class="d-flex flex-wrap" style="gap:0 1rem" id="periodos_extras"></div>
                     </div>
                 </form>
+                <div id="painel_filtro_avancado" class="filtro-avancado"></div>
+                <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
                 <p class="ajuda mb-0 mt-1">As comissões calculadas pela <b>regra</b> são gravadas na importação do pedido e mudam pelo <b>recálculo</b>. Os lançamentos <b>manuais</b> são alterados e excluídos aqui; os da <b>conciliação</b>, na conciliação do marketplace.</p>
             </div>
             <div class="card-body pt-0">

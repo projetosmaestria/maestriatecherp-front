@@ -1,6 +1,7 @@
 import { consultarApi } from "../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { abrirBusca } from "../../helpers/modal_busca.js";
+import { iniciarHistorico } from "../../helpers/historico.js";
 import { itemColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { escapar, moeda, base } from "../../helpers/acoes_registro.js";
 import { calcular, numero } from "./utils/calculo.js";
@@ -177,6 +178,7 @@ $(async function () {
     });
     $("#total_produtos, #total_descontos").on("change", function () { const v = numero($(this).val()); $(this).val(Number.isFinite(v) ? n2(v) : ""); atualizarTotais(); });
     $("#btnGravar").on("click", gravar);
+    if (CODIGO) iniciarHistorico({ tabela: "acerto_venda_ambulante", registroId: CODIGO });
     $("#btnFinalizar, #btnEstornar").on("click", async function () {
         if (await executarAcao(this.id === "btnFinalizar" ? "finalizar" : "estornar", acerto)) await carregar();
     });

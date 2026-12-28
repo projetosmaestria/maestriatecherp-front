@@ -4,7 +4,8 @@ import { avisarErroApi } from "./api/requisicao.js";
  * Etiquetas do SAX Web (api/docs/etiquetas/02_fase1_api.md): PDF gerado na API (/etiquetas/gerar, /previa,
  * /calibracao), aberto num modal com "Imprimir", "Baixar" e o aviso de imprimir em tamanho real (100%).
  *
- *   abrirGeracaoEtiquetas({ origem: "PEDIDO"|"FATURAMENTO"|"CAIXA", ids: [..], titulo, modeloId? })
+ *   abrirGeracaoEtiquetas({ origem: "PEDIDO"|"FATURAMENTO"|"CAIXA"|"ORDEM_SERVICO"|"RECEBIMENTO"|"ENTRADA"|"APONTAMENTO"|
+ *     "ORDEM_PRODUCAO", ids: [..], titulo, modeloId? })
  *     escolha do modelo (o padrão já marcado), documentos com cópias/volumes/itens/caixas, textos F0–F2,
  *     posição inicial na folha, contagem antes de gerar e o PDF.
  *   pdfEtiquetas(rota, corpo) → { ok, blob, total, paginas, avisos } | { ok: false, status, dados, mensagem }
@@ -12,13 +13,20 @@ import { avisarErroApi } from "./api/requisicao.js";
  *   htmlPosicoes(midia, posicao) — "Começar na etiqueta" (folha já usada em parte), usado também pela tela de Endereços
  *   etiquetasAoFaturar(notaId) → abre o PDF quando a empresa da nota tem "Imprimir etiquetas ao faturar" (Promise<boolean>)
  * Permissões conferidas pela API: pedido e caixa 322.01 ou 017.27; faturamento 112.01 ou 033.11; endereço 1039.05
- * (tela de Endereços, purchase/addressing/utils/etiquetas.js); modelos 085.
+ * (tela de Endereços, purchase/addressing/utils/etiquetas.js); ordem de serviço 017.27; recebimento 151.01; produção
+ * (entrada, apontamento e ordem) 400.08; modelos 085.
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 const ORIGENS = { PEDIDO: "pedidos", FATURAMENTO: "faturamentos", CAIXA: "caixas da separação", ENDERECO: "endereços do estoque", CLIENTE: "clientes (mala direta)", PRODUTO: "produtos (mala direta)", GRADE: "grades (mala direta)", SERIE_LOTE: "séries/lotes (mala direta)", VEICULO: "veículos (mala direta)" };
-const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço", CLIENTE: "cliente", PRODUTO: "produto", GRADE: "grade", SERIE_LOTE: "série/lote", VEICULO: "veículo" };
+// Origens novas: nomes no plural e no singular
+Object.assign(ORIGENS, { ORDEM_SERVICO: "ordens de serviço", RECEBIMENTO: "recebimentos (títulos)", ENTRADA: "entradas da operação", APONTAMENTO: "apontamentos da operação", ORDEM_PRODUCAO: "ordens de produção" });
+const NOME_DOC = { PEDIDO: "pedido", FATURAMENTO: "nota", CAIXA: "pedido", ENDERECO: "endereço", CLIENTE: "cliente", PRODUTO: "produto", GRADE: "grade", SERIE_LOTE: "série/lote", VEICULO: "veículo", ORDEM_SERVICO: "ordem de serviço", RECEBIMENTO: "título", ENTRADA: "entrada", APONTAMENTO: "apontamento", ORDEM_PRODUCAO: "ordem de produção" };
+// Plural do registro e gênero das mensagens ("Nenhuma nota encontrada")
+const PLURAL_DOC = { FATURAMENTO: "notas", ENDERECO: "endereços", ORDEM_SERVICO: "ordens de serviço", RECEBIMENTO: "títulos", ENTRADA: "entradas", APONTAMENTO: "apontamentos", ORDEM_PRODUCAO: "ordens de produção" };
+const FEMININO = ["FATURAMENTO", "GRADE", "SERIE_LOTE", "ORDEM_SERVICO", "ENTRADA", "ORDEM_PRODUCAO"];
+const pluralDoc = (origem) => PLURAL_DOC[origem] || `${NOME_DOC[origem]}s`;
 
 function cabecalhos() {
     // `headers` (api_config.js) tem o token do usuário num getter: copiar a cada chamada
@@ -226,7 +234,7 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
     const lista = [...new Set((ids || []).map(String).filter(Boolean))];
     if (!lista.length) return toastr["info"]("Selecione ao menos um registro.");
     $("#modal-gerar-etiquetas").remove();
-    $("body").append(htmlModal(titulo || `Etiquetas de ${ORIGENS[origem]}`, `${lista.length} ${NOME_DOC[origem]}${lista.length === 1 ? "" : "s"}`));
+    $("body").append(htmlModal(titulo || `Etiquetas de ${ORIGENS[origem]}`, `${lista.length} ${lista.length === 1 ? NOME_DOC[origem] : pluralDoc(origem)}`));
     const $m = $("#modal-gerar-etiquetas");
     $m.on("hidden.bs.modal", () => $m.remove());
     $m.modal("show");
@@ -246,7 +254,7 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
     const emissoes = (rEmissoes.ok && rEmissoes.dados && rEmissoes.dados.data) || [];
     if (!documentos.length) {
         $m.modal("hide");
-        return Swal.fire({ icon: "warning", title: "Nada a imprimir", text: `Nenhum ${NOME_DOC[origem]} encontrado (ou de empresa não liberada para você).`, confirmButtonColor: "#375265" });
+        return Swal.fire({ icon: "warning", title: "Nada a imprimir", text: `${FEMININO.includes(origem) ? `Nenhuma ${NOME_DOC[origem]} encontrada` : `Nenhum ${NOME_DOC[origem]} encontrado`} (ou de empresa não liberada para você).`, confirmButtonColor: "#375265" });
     }
     if (!modelos.length) {
         $m.modal("hide");
@@ -275,7 +283,7 @@ export async function abrirGeracaoEtiquetas({ origem, ids, titulo = null, modelo
             </div>
         </div>
         <div id="ge_posicoes"></div>
-        <h6 class="mt-2 mb-2">${origem === "FATURAMENTO" ? "Notas" : "Pedidos"}</h6>
+        <h6 class="mt-2 mb-2">${pluralDoc(origem).replace(/^./, (l) => l.toUpperCase())}</h6>
         <div id="ge_documentos">${documentos.map((d) => htmlDocumento(d, origem, emissoes)).join("")}</div>
         <div class="secoes-recolhiveis mt-2" id="ge_extras_bloco">
             <div class="card mb-0">

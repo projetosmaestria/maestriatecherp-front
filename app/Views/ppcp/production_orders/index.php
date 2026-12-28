@@ -11,6 +11,9 @@
                 <button type="button" class="btn btn-outline-danger" id="btnAbrirRemover" <?= has_permission('424.11') ? 'disabled' : bloqueio_permissao('424.11') ?>>
                     <i class="fas fa-trash-alt mr-1"></i> Excluir selecionadas
                 </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= bloqueio_permissao('400.08') ?> title="Imprimir etiquetas das ordens marcadas (Parâmetros &gt; Configurações de etiquetas)">
+                    <i class="fas fa-tags mr-1"></i> Etiquetas
+                </button>
                 <div class="btn-group">
                     <button <?= bloqueio_permissao('424.04') ?> type="button" class="btn btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-file-export mr-1"></i> Exportar
@@ -40,7 +43,7 @@
 // Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
 $avisosAcoes = [
     'encerrar' => '424.06', 'parcial' => '424.08', 'estornar_parcial' => '424.09', 'estornar' => '424.07', 'separar' => '424.05',
-    'relatorio' => '424.04', 'imprimir_modelo' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
+    'relatorio' => '424.04', 'imprimir_modelo' => '424.04', 'etiquetas' => '400.08', 'etiquetas_operacao' => '400.08', 'etiquetas_modelo' => '400.08', 'operacoes' => '400.01', 'apontamentos' => '400.01', 'painel' => '400.01', 'excluir' => '424.11',
     'etiquetas_acima' => '703.01', 'saldo' => '424.02', 'editar' => '424.03', 'duplicar' => '424.02', 'ajuste_empenho' => '1038.01',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));

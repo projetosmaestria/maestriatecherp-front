@@ -5,17 +5,20 @@ import { iniciarHistorico } from "../helpers/historico.js";
  * Peças das telas de Parâmetros com uma empresa por vez (Grupos de produtos por empresa e Ativar ou atualizar empresa).
  */
 
-/** Enche o select com as empresas ativas liberadas ao usuário e escolhe a da URL (?filial=, vinda do Log de usuário). */
-export async function carregarEmpresas(seletor) {
+/**
+ * Enche o select com as empresas ativas liberadas ao usuário e escolhe a da URL (?filial=, vinda do Log de usuário), a
+ * inicial da tela ou, quando só há uma, ela.
+ */
+export async function carregarEmpresas(seletor, inicial = "") {
     const r = await api_get("/empresa/", { situacao: "A" }).catch(() => null);
     const empresas = r && Array.isArray(r.data) ? r.data : [];
     if (!empresas.length) toastr["error"]("Não foi possível carregar as empresas. Atualize a página e tente novamente.");
     empresas.sort((a, b) => a.codigo - b.codigo).forEach((e) => {
         $(seletor).append(new Option(`${e.codigo} - ${e.nome_fantasia || e.razao_social}${e.cnpj ? ` (${e.cnpj})` : ""}`, e.codigo));
     });
-    const daUrl = new URLSearchParams(location.search).get("filial");
     const unica = empresas.length === 1 ? String(empresas[0].codigo) : "";
-    $(seletor).val(empresas.some((e) => String(e.codigo) === daUrl) ? daUrl : unica);
+    const escolhida = [new URLSearchParams(location.search).get("filial"), String(inicial)].find((codigo) => empresas.some((e) => String(e.codigo) === codigo));
+    $(seletor).val(escolhida || unica);
     return $(seletor).val() || "";
 }
 

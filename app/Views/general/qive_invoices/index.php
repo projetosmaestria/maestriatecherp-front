@@ -36,7 +36,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('032.01', 'data-aviso-faturar') ?>>
     <div class="container-fluid">
         <div class="card d-none" id="sem_integracao">
             <div class="card-body">
@@ -93,6 +93,9 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
+                        <button <?= bloqueio_permissao('032.01') ?> type="button" id="btnFaturar" class="btn btn-outline-primary" disabled title="Lançar as notas selecionadas como entrada">
+                            <i class="fas fa-file-import mr-1"></i> <span>Faturar selecionadas</span>
+                        </button>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
                             <i class="fas fa-columns mr-1"></i> Colunas
                         </button>
@@ -103,7 +106,7 @@
                 </form>
 
                 <div class="alert alert-warning py-2 d-none" id="aviso_consulta" role="status"></div>
-                <p class="ajuda mb-0 mt-1">As notas vêm da Qive. A barra verde à esquerda marca as notas já lançadas no SAX. Clique numa nota para ver a conferência do faturamento, o DANFE e o XML. Para faturar as notas como entrada, use o SAX desktop (<b>Faturar selecionados</b>, em Vendas &gt; Notas Fiscais Qive).</p>
+                <p class="ajuda mb-0 mt-1">As notas vêm da Qive. A barra verde à esquerda marca as notas já lançadas no SAX. Clique numa nota para ver a conferência do faturamento, o DANFE e o XML. Para lançar no SAX, marque as notas e use <b>Faturar selecionadas</b>.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

@@ -39,6 +39,40 @@ function headersDownload() {
     return h;
 }
 
+/**
+ * Espelho da NF-e para conferência (menu Gerar Espelho XML / Imprimir Espelho do desktop): os dados atuais do faturamento, sem
+ * emitir. formato: "pdf" (DANFE com a faixa "ESPELHO - SEM VALOR FISCAL", em outra aba) ou "xml" (arquivo sem assinatura).
+ */
+export async function abrirEspelho(codigo, formato) {
+    const xml = formato === "xml";
+    // A aba é aberta no clique: depois da resposta da API o navegador a bloquearia
+    const aba = xml ? null : window.open("", "_blank");
+    if (aba) aba.document.write("<p style='font-family:sans-serif'>Gerando o espelho…</p>");
+    try {
+        const resposta = await fetch(`${window.api_url}/sysnf/nfe/${encodeURIComponent(codigo)}/espelho?formato=${formato}`, { headers: headersDownload() });
+        if (!resposta.ok) {
+            if (aba) aba.close();
+            const dados = await resposta.json().catch(() => null);
+            return avisarErroApi({ ok: false, status: resposta.status, dados, mensagem: (dados && dados.message) || "" }, "Não foi possível gerar o espelho");
+        }
+        const url = URL.createObjectURL(await resposta.blob());
+        if (aba) {
+            aba.location.href = url;
+        } else {
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = ((resposta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || `espelho-${codigo}.${formato}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+        if (aba) aba.close();
+        toastr["error"]("Não foi possível gerar o espelho agora. Tente novamente.");
+    }
+}
+
 export async function baixarXml(codigo, cancelamento = false) {
     try {
         const resposta = await fetch(`${window.api_url}${rota(codigo, "xml")}${cancelamento ? "?tipo=cancelamento" : ""}`, { headers: headersDownload() });

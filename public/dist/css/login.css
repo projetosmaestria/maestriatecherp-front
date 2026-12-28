@@ -376,3 +376,11 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     .modo-restrito #listaEmpresas { flex: 0 1 auto; min-height: 132px; }
     .modo-restrito .login-cartao > .atb-painel { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 }
+
+/* Autorização do assistente de IA (assistente/autorizar): só o cartão, sem o painel lateral */
+.login.login-so-cartao { grid-template-columns: 1fr; }
+.login-so-cartao .login-topo-logo { visibility: visible; }
+.login-so-cartao .empresa-login, .login-so-cartao .aviso, .autorizar-texto { margin: 14px 0; }
+.autorizar-texto { font-size: 0.875rem; line-height: 1.5; color: var(--texto); }
+.autorizar-texto ul { margin: 6px 0 10px; padding-left: 20px; }
+.login-so-cartao .ajuda { margin-top: 14px; }

@@ -315,6 +315,7 @@ function itensGestao(c) {
     const itens = [
         ["retorno", "fa-calendar-check", "Agendar retorno", outro],
         ["telefone-email", "fa-address-card", "Atualizar telefone/e-mail", avisoPermissao("telefone-email")],
+        ["observacoes", "fa-sticky-note", "Observações", avisoPermissao("observacoes")],
         ["contatos-efetuados", "fa-comments", "Contatos efetuados", avisoPermissao("contatos-efetuados")],
         ["email", "fa-envelope", "Enviar e-mail", avisoPermissao("email")],
         ["frotas-catalogos", "fa-book-open", "Frotas e catálogos", ""],
@@ -566,6 +567,66 @@ async function concluirRetorno(c) {
     atualizarCliente(c.codigo);
 }
 
+// Observações do cliente
+
+async function observacoesCliente(c) {
+    const $m = janela("Observações do cliente", nomeCliente(c), "modal-lg");
+    const caminho = `/cliente/${encodeURIComponent(c.codigo)}/observacoes`;
+    const negado = (acao) => {
+        const aviso = avisoPermissao(acao);
+        if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso });
+        return Boolean(aviso);
+    };
+    const item = (o) => `<div class="border-bottom py-2 gv-observacao">
+        <div class="d-flex justify-content-between align-items-start"><span class="grid-subtitulo">${o.data ? dataBr(o.data) : "Sem data"} ${escapar(o.hora || "")} · ${escapar(o.usuario_nome || (o.usuario ? `Usuário ${o.usuario}` : "Sem usuário"))}</span>
+            <button type="button" class="btn btn-sm btn-light border gv-excluir-obs" data-id="${o.id}" title="Excluir a observação" aria-label="Excluir a observação"><i class="fas fa-trash-alt"></i></button></div>
+        <div style="white-space:pre-line;overflow-wrap:anywhere">${escapar(o.texto)}</div></div>`;
+
+    async function carregar(offset = 0) {
+        const d = await consultar(caminho, { offset });
+        const $lista = $m.find("#gv_obs_lista");
+        if (!offset) $lista.html(d.total ? "" : '<p class="text-muted mb-0">Nenhuma observação gravada para este cliente.</p>');
+        $lista.append(d.data.map(item).join(""));
+        $m.find("#gv_obs_total").text(d.total === 1 ? "1 observação" : `${inteiro(d.total)} observações`);
+        $m.find("#gv_obs_mais").toggleClass("d-none", !d.proximo).data("offset", d.proximo || 0);
+    }
+    const recarregar = (offset) => carregar(offset).catch((e) => erroNoModal($m, e));
+
+    $m.find(".modal-body").html(`
+        <form id="gv_form_obs" onsubmit="return false">
+            <div class="form-group mb-2"><label for="gv_obs_texto">Nova observação</label>
+                <textarea id="gv_obs_texto" class="form-control" rows="3" maxlength="5000"></textarea></div>
+            <div class="text-right mb-3"><button type="button" class="btn btn-primary" id="gv_obs_gravar"><i class="fas fa-check mr-1"></i>Gravar</button></div>
+        </form>
+        <div class="tela-resumo mb-1" id="gv_obs_total"></div><div id="gv_obs_lista"><span class="spinner-border spinner-border-sm"></span></div>
+        <div class="text-center mt-2"><button type="button" class="btn btn-sm btn-light border d-none" id="gv_obs_mais">Carregar mais</button></div>`);
+    $m.on("shown.bs.modal", () => $("#gv_obs_texto").trigger("focus"));
+    $m.on("click", "#gv_obs_mais", function () { recarregar($(this).data("offset")); });
+    $m.on("click", "#gv_obs_gravar", async function () {
+        if (negado("observacoes-novo")) return;
+        const observacao = $("#gv_obs_texto").val().trim();
+        if (pendentes([["Observação", observacao, "#gv_obs_texto"]])) return;
+        $(this).prop("disabled", true);
+        const r = await api_requisicao("POST", `${API}${caminho}`, { observacao });
+        $(this).prop("disabled", false);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível gravar a observação"); return; }
+        toastr["success"](r.dados.message);
+        $("#gv_obs_texto").val("");
+        recarregar();
+    });
+    $m.on("click", ".gv-excluir-obs", async function () {
+        if (negado("observacoes-excluir")) return;
+        const id = $(this).data("id");
+        const ok = await Swal.fire({ icon: "warning", title: "Excluir a observação?", text: "Ela deixa de aparecer também no cadastro do cliente.", showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Cancelar" });
+        if (!ok.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `${API}${caminho}/${id}`);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível excluir a observação"); return; }
+        toastr["success"](r.dados.message);
+        recarregar();
+    });
+    recarregar();
+}
+
 // Atualizar telefone e e-mail
 
 function linhaEmail(valor = "") {
@@ -674,6 +735,7 @@ function ligarAcoesGestao() {
             case "contatos-efetuados": contatosEfetuados(linha); break;
             case "email": location.href = `${base()}/general/sales_management/email?${new URLSearchParams({ cliente: codigo, nome: linha.nome || "", apelido: linha.apelido || "" })}`; break;
             case "frotas-catalogos": frotasCatalogos(linha); break;
+            case "observacoes": observacoesCliente(linha); break;
             case "retorno": agendarRetorno(linha); break;
             case "concluir-retorno": concluirRetorno(linha); break;
             case "telefone-email": telefoneEmail(linha); break;

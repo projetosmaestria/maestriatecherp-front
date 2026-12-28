@@ -4,6 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, problemasAplicacao, mostrarDimensao } from "./aplicacao.js";
+import { copiaSemItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade, textoComissao } from "../utils/listagem.js";
 
@@ -208,7 +209,7 @@ export function iniciarFormulario(modo) {
             if (origem && origem.ok) {
                 dados = origem.dados;
                 preencher(dados, { copia: true });
-                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as listas ou as condições: duas regras não podem ser equivalentes.`);
+                toastr["info"](`Copiado da regra ${dados.codigo}. Ajuste as listas ou as condições: duas regras não podem ser equivalentes.${copiaSemItensOcultos(Object.fromEntries(["transacoes", "empresas", "series"].map((k) => [k, dados.aplicacao[k].ocultas])))}`);
             } else {
                 mostrarFaixas([]);
                 preencherCondicoes({});

@@ -2,6 +2,7 @@ import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base, dataBr } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { consultarApi } from "../../../helpers/api/consulta.js";
+import { linhaItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade, seloSituacao, textoComissao, validade } from "./listagem.js";
 
@@ -29,7 +30,7 @@ export function textoAplicacao(dim, a, opcoes) {
     const item = (x) => `${def.grupo ? `${x.grupo}/` : ""}${x.codigo} - ${x.nome}${def.valor && x.valor ? ` (${def.valor.rotulo.toLowerCase()} ${num(x.valor)})` : ""}`;
     const nomes = a.itens.slice(0, MAX_ITENS).map((x) => escapar(item(x))).join("<br>");
     const resto = a.itens.length > MAX_ITENS ? `<br><small class="text-muted">e mais ${a.itens.length - MAX_ITENS}</small>` : "";
-    return `<b>${escapar(def.rotulo)}</b><br><span class="pd-itens">${nomes}</span>${resto}`;
+    return `<b>${escapar(def.rotulo)}</b><br><span class="pd-itens">${nomes}</span>${resto}${linhaItensOcultos(Number(a.ocultas) || 0, dim.chave)}`;
 }
 
 export function textoUso(r) {

@@ -1086,6 +1086,7 @@
 					]],
 					['Usuários e eventos', 'fa-history', [
 						['Log de usuário', 'fa-history', 'param/user_log', '065.01', 'Param\UserLog'],
+						['Assistentes conectados', 'fa-robot', 'param/assistentes', '1073.01|1073.03', 'Param\Assistentes'],
 						['Usuários logados', 'fa-users', 'param/logged_users', '065.01', 'Param\Logged_users'],
 						['Eventos de impressão', 'fa-print', 'param/print_events', '065.01', 'Param\Print_events'],
 						['Eventos de custos e preços', 'fa-chart-line', 'param/cost_events', '338.01', 'Param\Cost_events'],
@@ -1136,15 +1137,12 @@
 		<?php if (empresa_recurso('planilhas_tagliari')): ?>
 			<!-- Tagliari -->
 			<?php
-			$menu_open = in_array($controller, [
-				"\App\Controllers\General\TagliariSheets",
-				"\App\Controllers\General\Microregions"
-			]);
+			$menu_open = $controller === "\App\Controllers\General\TagliariSheets";
 			?>
-			<li class="nav-item <?= $menu_open ? 'menu-open' : '' ?>">
-				<a href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
-					<i class="nav-icon">T</i>
-					<p>Tagliari</p>
+			<li class="nav-item">
+				<a <?= bloqueio_permissao('1075.01') ?> href="<?= base_url('general/TagliariSheets') ?>" class="nav-link <?= $menu_open ? 'active' : '' ?>">
+					<i class="nav-icon fas fa-truck-moving"></i>
+					<p>Planilhas de emplacamento</p>
 				</a>
 			</li>
 		<?php endif; ?>

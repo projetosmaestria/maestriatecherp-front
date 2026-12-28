@@ -1,10 +1,12 @@
 import { criarListagem, registros } from "./utils/listagem.js";
 import { ligarAcoes } from "./utils/acoes.js";
+import { criarPrevia } from "./utils/detalhe.js";
 import { api_get } from "../../helpers/api/get.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { escapar, base } from "../../helpers/acoes_registro.js";
+import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 
 /*
  * Vendas > Ordem de faturamento (TForm_OrdensFatur do desktop): ordens das mais novas para as mais antigas, com as
@@ -44,7 +46,7 @@ function montarSituacoes(marcadas) {
 }
 
 function mostrarResumo(total, resumo) {
-    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ordem${total === 1 ? "" : "s"}`);
+    $("#resumo_filtros").text(`${total.toLocaleString("pt-BR")} ${total === 1 ? "ordem" : "ordens"}`);
     Object.keys(SITUACOES).forEach((s) => $(`[data-qtd-situacao="${s}"]`).text(resumo[s] !== undefined ? `(${Number(resumo[s]).toLocaleString("pt-BR")})` : ""));
 }
 
@@ -77,14 +79,14 @@ $(async function () {
         if (!situacoesMarcadas().length) { $(this).prop("checked", true); toastr["info"]("Marque ao menos uma situação."); return; }
         recarregar();
     });
-    // Clique na linha abre a ordem (menos nos botões e links)
-    $("#grid-lista").on("click", "#datatable-ordens tbody tr", function (e) {
-        if ($(e.target).closest("a, button, .dropdown-menu, .dtr-control").length) return;
-        const dados = tabela.row(this).data();
-        const link = dados && $(dados[dados.length - 1]).find("a").attr("href");
-        if (link) location.href = link;
+    // Clique na linha abre a prévia; duplo clique, Enter ou "Abrir ordem" abre a tela
+    const previa = criarPrevia();
+    ligarPreviaGrid({
+        painel: previa, container: "#grid-lista", grid: "#datatable-ordens", tabela: () => tabela,
+        abrir: (codigo) => { location.href = `${base()}/general/billing_orders/view/${encodeURIComponent(codigo)}`; },
     });
-    ligarAcoes({ registro: (c) => registros.get(String(c)), aoExcluir: () => tabela.ajax.reload(null, false), aoProcessar: () => tabela.ajax.reload(null, false) });
+    const aoProcessar = () => { tabela.ajax.reload(null, false); if (previa.aberto()) previa.abrir(previa.atual()); };
+    ligarAcoes({ registro: (c) => registros.get(String(c)), aoExcluir: () => { previa.fechar(); tabela.ajax.reload(null, false); }, aoProcessar });
 
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });

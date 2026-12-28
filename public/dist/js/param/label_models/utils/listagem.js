@@ -8,9 +8,11 @@ import { menuModelo, lembrar } from "./acoes.js";
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mm = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 
-export const ORIGENS = { PEDIDO: "Pedido", FATURAMENTO: "Faturamento", CAIXA: "Caixa da separação", ENDERECO: "Endereço do estoque", CLIENTE: "Cliente (mala direta)", PRODUTO: "Produto (mala direta)", GRADE: "Grade (mala direta)", SERIE_LOTE: "Série/lote (mala direta)", VEICULO: "Veículo (mala direta)" };
+export const ORIGENS = { PEDIDO: "Pedido", FATURAMENTO: "Faturamento", CAIXA: "Caixa da separação", ENDERECO: "Endereço do estoque", CLIENTE: "Cliente (mala direta)", PRODUTO: "Produto (mala direta)", GRADE: "Grade (mala direta)", SERIE_LOTE: "Série/lote (mala direta)", VEICULO: "Veículo (mala direta)",
+    ORDEM_SERVICO: "Ordem de serviço", RECEBIMENTO: "Recebimento", ENTRADA: "Entrada da operação", APONTAMENTO: "Apontamento da operação", ORDEM_PRODUCAO: "Ordem / lote de produção" };
 export const UNIDADES = { DOCUMENTO: "Uma por documento", VOLUME: "Uma por volume", ITEM: "Uma por item", QUANTIDADE: "Uma por unidade" };
-const COR_ORIGEM = { PEDIDO: "primary", FATURAMENTO: "success", CAIXA: "info", ENDERECO: "warning", CLIENTE: "secondary", PRODUTO: "dark", GRADE: "dark", SERIE_LOTE: "dark", VEICULO: "secondary" };
+const COR_ORIGEM = { PEDIDO: "primary", FATURAMENTO: "success", CAIXA: "info", ENDERECO: "warning", CLIENTE: "secondary", PRODUTO: "dark", GRADE: "dark", SERIE_LOTE: "dark", VEICULO: "secondary",
+    ORDEM_SERVICO: "primary", RECEBIMENTO: "success", ENTRADA: "info", APONTAMENTO: "info", ORDEM_PRODUCAO: "info" };
 
 export function selos(m) {
     return [

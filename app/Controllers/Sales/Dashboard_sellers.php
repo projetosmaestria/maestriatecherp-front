@@ -47,10 +47,7 @@ class Dashboard_sellers extends BaseController
             return $negado;
         }
 
-        if(session()->get('mobile'))
-            $this->scripts_m[] = '/dist/js/financial/dashboards/m_dashboard_sellers.js';
-        else
-            $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_sellers.js';
+        $this->scripts_m[] = '/dist/js/financial/dashboards/dashboard_sellers.js';
 
         $this->context['scripts_m'] = $this->scripts_m;
 
@@ -73,9 +70,6 @@ class Dashboard_sellers extends BaseController
             }
         }
 
-        if (session()->get('mobile')) {
-            return view('sales/dashboards/m_dashboard_sellers', $this->context);
-        }
         return view('sales/dashboards/dashboard_sellers', $this->context);
     }
 

@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { SITUACOES_NFE } from "./listagem.js";
 import { cancelarFaturamento } from "./alteracoes.js";
+import { abrirCartaDaNota } from "./carta_correcao.js";
 import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
 import { baixarXml, enviarEmail } from "./nota_fiscal.js";
 
@@ -8,7 +9,7 @@ import { baixarXml, enviarEmail } from "./nota_fiscal.js";
  * Gerenciador de faturamentos > visualização > card "Documento fiscal" (NF-e, NFC-e e NFS-e pelo SysNF).
  * O card só aparece quando a empresa emite aquele documento pelo SysNF (GET /sysnf/faturamento/:id). A emissão é o botão
  * "Transmitir" da barra (POST /faturamentos/transmitir, que a API encaminha ao SysNF); aqui ficam conferir o cadastro, consultar
- * a SEFAZ, ver se ela está no ar (./situacao_sefaz.js), imprimir, baixar o XML, enviar por e-mail, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção. API:
+ * a SEFAZ, ver se ela está no ar (./situacao_sefaz.js), imprimir, baixar o XML, enviar por e-mail, cancelar (033.03, pelo cancelamento do faturamento) e carta de correção (./carta_correcao.js). API:
  * api/docs/sysnf/nfe.md e nfse.md (permissão 033.20).
  */
 
@@ -103,32 +104,10 @@ async function consultar() {
     return null;
 }
 
-async function pedirTexto({ titulo, rotulo, minimo, maximo, confirmar, cor }) {
-    const r = await Swal.fire({
-        icon: "warning", title: titulo, input: "textarea", inputLabel: rotulo, inputAttributes: { maxlength: maximo, rows: 4 },
-        showCancelButton: true, confirmButtonText: confirmar, cancelButtonText: "Voltar", confirmButtonColor: cor,
-        inputValidator: (v) => (String(v || "").trim().length < minimo ? `Escreva pelo menos ${minimo} caracteres.` : null),
-    });
-    return r.isConfirmed ? String(r.value).trim() : null;
-}
-
 // Cancelar: desde 20/12/2026 pelo cancelamento do faturamento (033.03), que cancela no órgão pelo SysNF e desfaz no SAX
 // (estoque, títulos, pedido), em vez de só marcar o documento como cancelado
 async function cancelar() {
     await cancelarFaturamento(codigoAtual, aoMudar);
-    return null;
-}
-
-async function cartaDeCorrecao() {
-    const correcao = await pedirTexto({
-        titulo: "Carta de correção", rotulo: "Texto da correção (15 a 1000 caracteres). Não corrige valores, impostos, dados do destinatário nem datas.",
-        minimo: 15, maximo: 1000, confirmar: "Enviar à SEFAZ", cor: "#375265",
-    });
-    if (correcao === null) return null;
-    const r = await api_requisicao("POST", caminho("cce"), { correcao });
-    if (!r.ok) return avisarErroApi(r, "Não foi possível enviar a carta de correção");
-    toastr.success(`Carta de correção ${r.dados && r.dados.sequencia ? "nº " + r.dados.sequencia + " " : ""}registrada.`);
-    aoMudar();
     return null;
 }
 
@@ -172,7 +151,7 @@ export function ligarSysnf() {
             else if (acao === "consultar") await consultar();
             else if (acao === "sefaz") await abrirSituacaoSefaz(doc.filial);
             else if (acao === "cancelar") await cancelar();
-            else if (acao === "cce") await cartaDeCorrecao();
+            else if (acao === "cce") await abrirCartaDaNota(codigoAtual, aoMudar);
             else if (acao === "email") await enviarEmail(codigoAtual);
             else if (acao === "xml" && doc.tipo === "nfse") await baixarXml(codigoAtual);
             else await arquivo(acao);

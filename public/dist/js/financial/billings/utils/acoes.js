@@ -2,10 +2,12 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, tabela, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirVendedores, abrirDados, abrirRastreamento, abrirAvaliacao, abrirChave, cancelarFaturamento } from "./alteracoes.js";
-import { documentoDa, baixarXml, recuperarXml, enviarEmail } from "./nota_fiscal.js";
+import { documentoDa, baixarXml, recuperarXml, enviarEmail, abrirEspelho } from "./nota_fiscal.js";
 import { abrirSituacaoSefaz } from "./situacao_sefaz.js";
+import { abrirDce } from "./dce.js";
 import { abrirGnre } from "./gnre.js";
 import { abrirCorreios, correiosNaEmpresa } from "./correios.js";
+import { abrirPrecode, precodeNaEmpresa } from "./precode.js";
 import { abrirTributos, imprimirFaturamento, imprimirDeclaracao, imprimirRemessa, imprimirDeclaracaoEnvio, enviarFaturamentoEmail } from "./documentos.js";
 
 /*
@@ -43,6 +45,10 @@ export function itensMenu(f) {
             ["xml", "fa-file-code", `Baixar o XML da ${doc.nome}`, fora],
             ...(doc.situacao === "C" ? [["xml-cancelamento", "fa-file-excel", "Baixar o XML do cancelamento"]] : []),
             ["recuperar-xml", "fa-file-import", "Recuperar XML", { ...fora, permissao: "xml" }],
+            ...(doc.tipo === "nfe" ? [
+                ["espelho-pdf", "fa-search", "Imprimir espelho da NF-e", { ...fora, permissao: "xml" }],
+                ["espelho-xml", "fa-file-alt", "Gerar espelho em XML", { ...fora, permissao: "xml" }],
+            ] : []),
             ["email", "fa-envelope", `Enviar a ${doc.nome} por e-mail`, fora],
             ...(entrada || doc.tipo === "nfse" ? [] : [["whatsapp", "fab fa-whatsapp", "Enviar o XML pelo WhatsApp (XKEYchat)"]]),
             ...(doc.tipo === "nfse" ? [] : [["sefaz", "fa-satellite-dish", "Situação da SEFAZ", { permissao: "xml" }]]),
@@ -53,6 +59,8 @@ export function itensMenu(f) {
             ["declaracao", "fa-file-signature", "Declaração de isenção de CSLL e PIS/Pasep"],
             ["remessa", "fa-dolly", "Formulário de remessa"],
             ["envio", "fa-box", "Declaração de conteúdo (envio)"],
+            // DC-e transmitida à SEFAZ (./dce.js): só na saída
+            ...(!entrada ? [["dce", "fa-file-contract", "Declaração de conteúdo eletrônica (DC-e)", { permissao: "xml" }]] : []),
             ["email-faturamento", "fa-paper-plane", "Enviar faturamento por e-mail"],
         ]],
         ["Tributos", [["tributos", "fa-percent", "Tributos do faturamento"], ["alterar-tributos", "fa-edit", "Alterar tributos", { permissao: "tributos" }], ["tributos-espelho", "fa-clone", "Tributos do faturamento espelho"], ["alterar-tributos-espelho", "fa-edit", "Alterar tributos do espelho", { permissao: "tributos-espelho" }]]],
@@ -69,7 +77,8 @@ export function itensMenu(f) {
         // Etiquetas (Parâmetros > Configurações de etiquetas): DANFE simplificado, Correios...
         ["Etiquetas", [["etiquetas", "fa-tags", "Imprimir etiquetas"],
             // Pré-postagem dos Correios (./correios.js): saída, com a integração ligada na empresa da nota
-            ...(!entrada && correiosNaEmpresa(f.filial) ? [["correios", "fa-mail-bulk", "Etiqueta dos Correios"]] : [])]],
+            ...(!entrada && correiosNaEmpresa(f.filial) ? [["correios", "fa-mail-bulk", "Etiqueta dos Correios"]] : []),
+            ...(!entrada && precodeNaEmpresa(f.filial) ? [["precode", "fa-shipping-fast", "Etiqueta da Precode"]] : [])]],
     ];
     // Cancelar o faturamento de saída (033.03), pelo mesmo serviço do Cancelar da ordem de faturamento
     if (!entrada) grupos.push(["Cancelar", [["cancelar", "fa-ban", "Cancelar o faturamento", { indisponivel: f.cancelada === "S" ? "O faturamento já está cancelado." : "" }]]]);
@@ -163,15 +172,19 @@ export function ligarAcoesFaturamento() {
             case "xml": baixarXml(codigo, false); break;
             case "xml-cancelamento": baixarXml(codigo, true); break;
             case "recuperar-xml": recuperarXml(codigo); break;
+            case "espelho-pdf": abrirEspelho(codigo, "pdf"); break;
+            case "espelho-xml": abrirEspelho(codigo, "xml"); break;
             case "email": enviarEmail(codigo); break;
             case "sefaz": abrirSituacaoSefaz((notas.get(String(codigo)) || {}).filial); break;
             case "whatsapp": enviarWhatsapp(codigo); break;
             case "etiquetas": abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: [codigo] }); break;
+            case "precode": abrirPrecode([codigo]); break;
             case "correios": abrirCorreios(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "imprimir": imprimirFaturamento(codigo); break;
             case "declaracao": imprimirDeclaracao(codigo); break;
             case "remessa": imprimirRemessa(codigo); break;
             case "envio": imprimirDeclaracaoEnvio(codigo); break;
+            case "dce": abrirDce(codigo, tituloDe(codigo), () => avisarMudanca(codigo)); break;
             case "email-faturamento": enviarFaturamentoEmail(codigo); break;
             case "tributos": abrirTributos(codigo, false); break;
             case "alterar-tributos": window.location.href = `${window.base_url}/financial/billings/taxes/${encodeURIComponent(codigo)}`; break;

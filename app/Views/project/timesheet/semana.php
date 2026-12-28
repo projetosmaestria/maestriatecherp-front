@@ -61,4 +61,6 @@
     <button type="button" class="btn btn-primary" id="btnSalvarSemana" disabled><i class="fas fa-check mr-1"></i> Salvar semana</button>
 </div>
 
+<?= $this->include('includes/modelo_historico') ?>
+
 <?= $this->endSection() ?>

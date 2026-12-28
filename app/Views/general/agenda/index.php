@@ -152,6 +152,7 @@
                                 <input type="text" id="c_lead_nome" class="form-control" readonly placeholder="Nenhum">
                                 <button type="button" class="btn btn-light border" id="btnLead" title="Escolher o lead"><i class="fas fa-search"></i></button>
                                 <button type="button" class="btn btn-light border" id="btnLimparLead" title="Remover o lead"><i class="fas fa-times"></i></button>
+                                <a class="btn btn-light border d-none" id="btnDetalhesLead" href="#" target="_blank" rel="noopener" title="Detalhes do lead" aria-label="Detalhes do lead" <?= bloqueio_permissao('191.01') ?>><i class="fas fa-external-link-alt"></i></a>
                             </div>
                         </div>
                         <div class="form-group col-md-6">

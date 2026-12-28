@@ -1,6 +1,7 @@
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, moeda, dataBr, tabela } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { blocoHistorico } from "../../../helpers/historico.js";
 import { seloAceite, quantidadeComSinal, valorComSinal, saldoFormatado, qtd } from "./listagem.js";
 
 /*
@@ -73,6 +74,7 @@ export function criarPrevia({ consultar }) {
                     bloco(`Faturamentos referenciados (${d.referenciados.length})`, d.referenciados.length ? d.referenciados.map(nota).join("") : ""),
                     bloco("Financeiro (contas a pagar/receber)", titulos(d)),
                     bloco("Observação", l.observacao ? `<div class="small" style="white-space:pre-line">${escapar(l.observacao)}</div>` : ""),
+                    blocoHistorico({ endpoint: "/log_alteracao/", parametros: { tabela: "lancamento_sucata", registro_id: l.id } }),
                 ].join(""),
                 rodape: rodape(l),
             };

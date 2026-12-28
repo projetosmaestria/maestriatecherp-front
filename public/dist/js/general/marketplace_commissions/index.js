@@ -6,6 +6,7 @@ import { consultarApi } from "../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarFiltroAvancado } from "../../helpers/filtro_lista.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
 import { escapar, moeda } from "../../helpers/acoes_registro.js";
@@ -56,8 +57,11 @@ $(async function () {
     };
 
     let tabela = null;
+    const avancado = await ligarFiltroAvancado({ tela: "gestao_comissao_marketplace", recurso: "/gestao_comissao_marketplace", singular: "lançamento", plural: "lançamentos", filtros: lerFiltros, aoAplicar: () => recarregar() });
+    const filtrosDaGrid = () => ({ ...lerFiltros(), ...avancado.parametros() });
     let ordenacao = {};
     const recarregar = () => {
+        avancado.guardar();
         try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify({ ...lerFiltros(), vendedor_texto: $("#filtro_vendedor_texto").val() })); } catch (e) { /* armazenamento indisponível */ }
         const extras = $("#periodos_extras [data-periodo]").toArray().filter((el) => el.value).length;
         $("#btnMaisFiltros").html(`<i class="fas fa-sliders-h mr-1"></i> Mais datas${extras ? ` (${extras})` : ""}`);
@@ -66,7 +70,7 @@ $(async function () {
     const aoCarregar = (r) => $("#resumo_filtros").html(r ? `${r.total.toLocaleString("pt-BR")} lançamento${r.total === 1 ? "" : "s"} · base ${moeda(r.totais.base)} · comissão <b>${moeda(r.totais.comissao)}</b>` : "");
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: filtrosDaGrid, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "gestao_comissao_marketplace", estado: colunasGrid, aoAplicar: montarGrid }));
@@ -127,13 +131,13 @@ $(async function () {
         aoSelecionar: (c) => { $("#filtro_vendedor").val(c.codigo); $("#filtro_vendedor_texto").val(textoColaborador(c)); recarregar(); },
     }));
     $("#btnTodosVendedores").on("click", () => { if (!$("#filtro_vendedor").val()) return; $("#filtro_vendedor, #filtro_vendedor_texto").val(""); recarregar(); });
-    $("#btnLimparFiltros").on("click", () => { aplicar({}); recarregar(); });
+    $("#btnLimparFiltros").on("click", () => { avancado.limpar(); aplicar({}); recarregar(); });
 
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [0, "asc"];
-        const params = new URLSearchParams({ ...lerFiltros(), ordem: ordenacao[coluna] || "", direcao, vendedor_texto: $("#filtro_vendedor_texto").val() });
+        const params = new URLSearchParams({ ...lerFiltros(), ...avancado.parametros({ comTexto: true }), ordem: ordenacao[coluna] || "", direcao, vendedor_texto: $("#filtro_vendedor_texto").val() });
         abrirExportacao({ url: `${window.base_url || ""}/general/marketplace_commissions/exportar/${formato}?${params}`, formato, tabela, titulo: "Comissões marketplace" });
     });
     $(document).on("show.bs.collapse hide.bs.collapse", "#mais_filtros", (e) => $("#btnMaisFiltros").attr("aria-expanded", e.type === "show"));
