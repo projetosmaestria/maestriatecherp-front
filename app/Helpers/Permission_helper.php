@@ -947,9 +947,9 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['exportar os status de oportunidades', 'Relatórios'],
                 ],
             ],
-            // BI > Planejamento estratégico (códigos do SAX Web; ficam ao lado da 1049 na aba CRM)
+            // BI > Planejamento estratégico (códigos do SAX Web; ficam ao lado da 1049 na aba "CRM e BI", que é o nome do módulo em Configurar Permissões)
             '1078' => [
-                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1078 - Planejamento estratégico',
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1078 - Planejamento estratégico',
                 'objeto' => 'planejamento estratégico',
                 'funcoes' => [
                     '01' => ['consultar o painel do planejamento estratégico', 'Consultar'],
@@ -957,7 +957,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '1079' => [
-                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1079 - Objetivos e planos de ação',
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1079 - Objetivos e planos de ação',
                 'objeto' => 'objetivos e planos de ação',
                 'funcoes' => [
                     '01' => ['consultar os objetivos e planos de ação', 'Consultar'],
@@ -968,7 +968,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '1080' => [
-                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1080 - Metas e indicadores',
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1080 - Metas e indicadores',
                 'objeto' => 'metas e indicadores',
                 'funcoes' => [
                     '01' => ['consultar as metas e os indicadores', 'Consultar'],
