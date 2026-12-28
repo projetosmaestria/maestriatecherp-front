@@ -605,6 +605,10 @@
 			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_bi = [
 				'Painéis' => [
+					['Planejamento estratégico', 'fa-chess-knight', [
+						['Painel de indicadores', 'fa-sitemap', 'bi/planejamento_estrategico', '1078.01', 'Bi\PlanejamentoEstrategico', '!metas'],
+						['Metas e indicadores', 'fa-bullseye', 'bi/planejamento_estrategico/metas', '1080.01', 'Bi\PlanejamentoEstrategico', 'metas'],
+					]],
 					['Vendas', 'fa-chart-line', [
 						['Dashboard de vendas', 'fa-tachometer-alt', 'crm/sales_dashboard', '394.01', 'Crm\Sales_dashboard'],
 						['Dashboard de vendedores', 'fa-users', 'crm/sellers_dashboard', '721.01', 'Crm\Sellers_dashboard'],
