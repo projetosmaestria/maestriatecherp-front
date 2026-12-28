@@ -161,6 +161,7 @@
 .pm-metas { display: grid; grid-template-columns: repeat(12, minmax(70px, 1fr)); gap: .35rem; min-width: 900px; }
 .pm-metas label { display: block; font-size: .6875rem; color: var(--tn-texto-3, #8796a5); margin: 0 0 2px; font-weight: 500; text-transform: none; }
 .pm-metas input { width: 100%; height: 2.25rem; padding: 0 .5rem; text-align: right; font-variant-numeric: tabular-nums; border: 1px solid var(--tn-borda-forte, #cfd8e2); border-radius: 8px; font-size: .8125rem; color: var(--tn-texto, #1f2a37); background: var(--tn-cartao, #fff); }
+.pm-metas input::placeholder { text-align: center; color: var(--tn-texto-3, #8796a5); opacity: 1; }
 .pm-metas input:focus { border-color: #06918b; box-shadow: var(--tn-foco, 0 0 0 3px rgba(6, 175, 168, .30)); outline: none; }
 .pm-metas input.alterado, .pm-peso input.alterado { border-color: var(--tn-principal, #1e1d3f); background: #f4f8fb; }
 .pm-metas input.invalido, .pm-peso input.invalido { border-color: var(--tn-erro, #b42318); background: #fdecea; }
