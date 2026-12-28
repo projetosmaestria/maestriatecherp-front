@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações, 14 BI
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -471,19 +471,19 @@ const FORA_DO_TESTE = [
   { rota: 'ppcp/op_generator', modulo: 9, nome: 'Gerador de OPs', motivo: 'tela de operação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/structure_importer', modulo: 9, nome: 'Importador de estruturas', motivo: 'utilitário de importação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
-  { rota: 'crm/cards', modulo: 6, nome: 'Cartões', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/cash_flow', modulo: 6, nome: 'Fluxo de caixa realizado', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/cross_sell', modulo: 6, nome: 'Cross-sell', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/customers', modulo: 6, nome: 'Segmentação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/reactivation', modulo: 6, nome: 'Reativação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a lista de clientes para reativar é o detalhe do painel)' },
-  { rota: 'crm/payables', modulo: 6, nome: 'Contas a pagar', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/products', modulo: 6, nome: 'Segmentação de produtos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/grades', modulo: 6, nome: 'Segmentação de grade', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/profitability', modulo: 6, nome: 'Lucratividade de pedidos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/purchase_orders', modulo: 6, nome: 'Pedidos de compra', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/receivables', modulo: 6, nome: 'Contas a receber', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/services', modulo: 6, nome: 'Serviços', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/stock_evolution', modulo: 6, nome: 'Evolução do estoque', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/cards', modulo: 14, nome: 'Cartões', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/cash_flow', modulo: 14, nome: 'Fluxo de caixa realizado', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/cross_sell', modulo: 14, nome: 'Cross-sell', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/customers', modulo: 14, nome: 'Segmentação de clientes', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/reactivation', modulo: 6, nome: 'Reativação de clientes', motivo: 'painel do CRM (indicadores e gráficos; a lista de clientes para reativar é o detalhe do painel)' },
+  { rota: 'crm/payables', modulo: 14, nome: 'Contas a pagar', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/products', modulo: 14, nome: 'Segmentação de produtos', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/grades', modulo: 14, nome: 'Segmentação de grade', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/profitability', modulo: 14, nome: 'Lucratividade de pedidos', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/purchase_orders', modulo: 14, nome: 'Pedidos de compra', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/receivables', modulo: 14, nome: 'Contas a receber', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/services', modulo: 14, nome: 'Serviços', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/stock_evolution', modulo: 14, nome: 'Evolução do estoque', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
 ];
 
 // Listagens dos módulos contratados à parte instalados ao lado do front (rotas_modulos.js): sem o módulo, nada muda

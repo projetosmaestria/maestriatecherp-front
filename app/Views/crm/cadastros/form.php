@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Cadastro de CRM e BI > Cadastros > Mídias, Campanhas ou Eventos (App\Controllers\Crm\CadastroCrm)
+// Cadastro de CRM > Cadastros > Mídias, Campanhas ou Eventos (App\Controllers\Crm\CadastroCrm)
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
 $a = $textos['artigo'];
@@ -193,7 +193,7 @@ $titulo = ['create' => $textos['novo'], 'edit' => 'Editar ' . $singular, 'view' 
                             </div>
                             <div id="secao_padroes_leads" class="collapse">
                                 <div class="card-body pb-1">
-                                    <p class="ajuda mb-3">Na importação de leads deste evento (CRM e BI &gt; Leads &gt; Importar), a estratégia, a fase e a situação já vêm escolhidas e só as colunas marcadas abaixo vêm ligadas. Sem estratégia, o evento fica sem padrões.</p>
+                                    <p class="ajuda mb-3">Na importação de leads deste evento (CRM &gt; Leads &gt; Importar), a estratégia, a fase e a situação já vêm escolhidas e só as colunas marcadas abaixo vêm ligadas. Sem estratégia, o evento fica sem padrões.</p>
                                     <div class="row">
                                         <div class="col-12 col-md-4">
                                             <div class="form-group">

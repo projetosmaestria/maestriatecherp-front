@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Reativação de clientes: carteira por dias sem comprar (ativos, em risco,
+ * CRM > Carteira de clientes > Reativação de clientes: carteira por dias sem comprar (ativos, em risco,
  * inativos, nunca compraram), valor que deixou de comprar, reativados, gráficos e a lista "Clientes para reativar"
  * (GET /clientes_reativacao, /clientes_reativacao/lista e /opcoes; regra de compra em utils/compras_cliente.js da API).
  * Permissões: 394.01 acessar; valores com 394.04; data de clientes de outros vendedores com 477.02 (conferidas na API).
@@ -56,7 +56,7 @@ class Reactivation extends BaseController
 
     public function index()
     {
-        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR, 'crm/home')) {
+        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR)) {
             return $negado;
         }
         $this->scripts_m[] = '/dist/js/crm/reativacao.js';
@@ -77,7 +77,7 @@ class Reactivation extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR, 'crm/home')) {
+        if ($negado = sem_permissao(self::PERMISSAO_ACESSAR)) {
             return $negado;
         }
 

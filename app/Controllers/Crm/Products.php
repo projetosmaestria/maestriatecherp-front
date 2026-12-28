@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Segmentação de produtos: faturamento por produto com Pareto e curva ABC,
+ * BI > Vendas e Faturamento > Segmentação de produtos: faturamento por produto com Pareto e curva ABC,
  * faturamento mensal × média, clientes que mais compraram e o quadro do produto escolhido (GET /produtos_vendas).
  * Permissões 394 - Dashboard de Vendas: .01 Acessar; .02/.03 ampliam o escopo; sem .05 o período é o mês atual.
  */

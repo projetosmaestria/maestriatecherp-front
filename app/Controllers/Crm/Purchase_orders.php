@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Compras e Estoque > Pedidos de compra: totais, evolução, valor por forma de pagamento, fornecedor,
+ * BI > Compras e Estoque > Pedidos de compra: totais, evolução, valor por forma de pagamento, fornecedor,
  * comprador e situação, produtos mais comprados e lista de pedidos (GET /analise_pedidos_compra).
  * Permissões 027 - Orçamentos (compra): .01 Consultar e .05 Relatórios (exportação).
  */

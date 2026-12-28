@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 
 <style>
-    /* Pedidos de compra (CRM e BI): só o que é exclusivo desta tela */
+    /* Pedidos de compra (BI): só o que é exclusivo desta tela */
     .pc-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
     .pc-linha > .card { margin-bottom: 0; min-width: 0; }
     .pc-grafico { position: relative; height: 300px; }

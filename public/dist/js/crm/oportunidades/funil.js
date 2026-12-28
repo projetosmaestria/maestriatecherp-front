@@ -9,7 +9,7 @@ import { seloProbabilidade, seloCor, moedaBr, rota, resumoTexto } from "./utils/
 import { corParaHex } from "../../general/status/utils/cores.js";
 
 /*
- * CRM e BI > Funil de vendas (190.07 - Exibir Funil de Vendas do desktop, TFRM_DashboardCRMPipeLine), refeito:
+ * CRM > Funil de vendas (190.07 - Exibir Funil de Vendas do desktop, TFRM_DashboardCRMPipeLine), refeito:
  * uma coluna por fase da estratégia (GET /crm_oportunidade/funil), com a quantidade, o valor e a parte do total;
  * cartões com cliente, valor, probabilidade, previsão (vencida em vermelho) e tarefas atrasadas. Os filtros valem
  * também nos totais (no desktop só a estratégia valia). Clique no cartão: prévia; duplo clique ou Enter: abre a
@@ -136,7 +136,7 @@ function coluna(c, maior) {
 function desenhar() {
     const $q = $("#funil_quadro");
     if (!dados || !dados.colunas.length) {
-        $q.html('<div class="alert alert-info w-100 mb-0">Esta estratégia não tem fases. Cadastre as fases em CRM e BI &gt; Cadastros &gt; Estratégias.</div>');
+        $q.html('<div class="alert alert-info w-100 mb-0">Esta estratégia não tem fases. Cadastre as fases em CRM &gt; Cadastros &gt; Estratégias.</div>');
         return;
     }
     const maior = Math.max(...dados.colunas.map((c) => (dados.total > 0 ? c.total : c.quantidade)), 0);
@@ -149,7 +149,7 @@ async function carregar() {
     const filtros = lerFiltros();
     if (!filtros.estrategia) {
         dados = null;
-        $("#funil_quadro").html('<div class="alert alert-info w-100 mb-0">Cadastre uma estratégia com fases em CRM e BI &gt; Cadastros &gt; Estratégias para ver o funil.</div>');
+        $("#funil_quadro").html('<div class="alert alert-info w-100 mb-0">Cadastre uma estratégia com fases em CRM &gt; Cadastros &gt; Estratégias para ver o funil.</div>');
         resumo();
         return;
     }

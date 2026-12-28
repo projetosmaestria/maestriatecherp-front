@@ -10,7 +10,7 @@ import { ligarAcoesLead, atribuir, definirOpcoes } from "./utils/acoes.js";
 import { rota, codigoFase, nomeOpcao, codigoOpcao } from "./utils/comum.js";
 
 /*
- * CRM e BI > Leads (191 - CRM Lista de Leads do desktop): listagem no padrão das telas, com filtros na barra (busca,
+ * CRM > Leads (191 - CRM Lista de Leads do desktop): listagem no padrão das telas, com filtros na barra (busca,
  * probabilidade, convertidos, evento, mídia, estratégia, fase, situação, vendedor/operador/captador com "todos" ou
  * "qualquer um", período, vencidos, possíveis duplicados e sem tarefas), filtro avançado, colunas escolhidas pelo
  * usuário, seleção múltipla (remover e atribuir vendedor ou operador/captador em lote), prévia com as fases, Mais ações

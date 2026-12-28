@@ -4,8 +4,8 @@ namespace App\Controllers\Crm;
 use App\Controllers\Sales\Dashboard_sellers;
 
 /**
- * CRM e BI > Vendas e Faturamento > Dashboard de vendedores: a mesma tela de Vendas > Dashboards > Dashboard
- * Vendedores (permissão 721.01), aberta no menu do CRM e BI.
+ * BI > Vendas e Faturamento > Dashboard de vendedores: a mesma tela de Vendas > Dashboards > Dashboard
+ * Vendedores (permissão 721.01), aberta no menu do BI.
  */
 class Sellers_dashboard extends Dashboard_sellers
 {

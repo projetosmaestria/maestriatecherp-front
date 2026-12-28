@@ -8,7 +8,7 @@ import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 
 /*
- * Listagem de CRM e BI > Mídias, Campanhas, Eventos, Estratégias e Status de oportunidades (mesmo módulo; o tipo vem
+ * Listagem de CRM > Mídias, Campanhas, Eventos, Estratégias e Status de oportunidades (mesmo módulo; o tipo vem
  * do data-tipo da .tela). Filtros: busca, situação (nos status: abertos/encerram), vigência (campanhas e eventos),
  * mídia e campanha (eventos), empresa (estratégias) e o filtro avançado.
  */

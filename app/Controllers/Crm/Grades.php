@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Segmentação de grade (formato da página "Grade" do Power BI comercial): faturamento
+ * BI > Vendas e Faturamento > Segmentação de grade (formato da página "Grade" do Power BI comercial): faturamento
  * por grade do produto com Pareto, curva ABC e a posição no ano anterior, faturamento mensal × média, clientes que mais
  * compraram e o quadro da grade escolhida com as variações mais vendidas (GET /grades_vendas). Base: Products.php.
  * Permissões 394 - Dashboard de Vendas: .01 Acessar; .02/.03 ampliam o escopo; sem .05 o período é o mês atual.

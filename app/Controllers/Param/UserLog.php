@@ -43,7 +43,7 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
         'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
-        // CRM e BI > Cadastros do CRM
+        // CRM > Cadastros do CRM
         'crm_midias' => ['nome' => 'Mídias do CRM', 'tela' => 'crm/midias/view/'],
         'crm_campanhas' => ['nome' => 'Campanhas do CRM', 'tela' => 'crm/campanhas/view/'],
         'crm_eventos' => ['nome' => 'Eventos do CRM', 'tela' => 'crm/eventos/view/'],

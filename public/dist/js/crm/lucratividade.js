@@ -5,7 +5,7 @@ import { avisoPermissao } from "../helpers/permissao.js";
 import { comissaoMarketplace } from "../general/sales/utils/mais_acoes_vendas.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Lucratividade de pedidos (GET /lucratividade_vendas).
+ * BI > Vendas e Faturamento > Lucratividade de pedidos (GET /lucratividade_vendas).
  * Filtros na tela (guardados na sessão do navegador), grid server-side recriada a cada troca de visão, clique na
  * linha detalha (marca/grupo → produtos, vendedor/cliente → notas, produto → itens) e exportação no servidor.
  * Nas visões "notas" e "itens" o clique abre a prévia da nota (painel lateral, GET /lucratividade_vendas/nota/:codigo)

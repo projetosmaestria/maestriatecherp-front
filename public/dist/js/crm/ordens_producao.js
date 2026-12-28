@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { abrirExportacao } from "../helpers/exportacao.js";
 
 /*
- * CRM e BI > PPCP > Ordens de produção (GET /analise_ordens_producao, /lista e /:id/operacoes).
+ * BI > PPCP > Ordens de produção (GET /analise_ordens_producao, /lista e /:id/operacoes).
  * OPs do período (pela data de início ou pela previsão de término): indicadores comparados com o período anterior,
  * operações por etapa e situação (barras empilhadas, com as finalizadas opcionais), abertas × encerradas e a lista
  * das OPs, que se expande nas operações (carregadas ao abrir), com "Carregar mais".

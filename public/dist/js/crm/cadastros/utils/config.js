@@ -1,5 +1,5 @@
 /*
- * CRM e BI: Mídias, Campanhas, Eventos, Estratégias e Status de oportunidades usam os mesmos módulos JS de listagem;
+ * CRM: Mídias, Campanhas, Eventos, Estratégias e Status de oportunidades usam os mesmos módulos JS de listagem;
  * o tipo vem do data-tipo da .tela. Aqui fica o que muda entre elas: endpoint da API, rota da tela, tela das
  * preferências, nomes, filtros padrão e a ordem inicial da grid. Estratégias e Status têm formulário próprio.
  */

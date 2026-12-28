@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Compras e Estoque > Evolução do estoque: saldo e valor do estoque no fim de cada mês (12 meses) e a
+ * BI > Compras e Estoque > Evolução do estoque: saldo e valor do estoque no fim de cada mês (12 meses) e a
  * distribuição por marca, fornecedor, setor e grupo (GET /evolucao_estoque). Permissões 051 - Produtos nos setores:
  * .01 Consultar e .02 Relatórios (exportação); valores só com 009.11 (Visualizar custos).
  */

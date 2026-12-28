@@ -925,15 +925,15 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
-            // CRM e BI > Cadastros do CRM
+            // CRM > Cadastros do CRM
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
-            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            // CRM > Cadastros > Estratégias: a .05 do desktop é "Inativar"
             '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
                 'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
             ]),
-            // CRM e BI > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
+            // CRM > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
             '1049' => [
                 'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
                 'objeto' => 'status de oportunidades',
@@ -2230,7 +2230,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
-            // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
+            // Tela inicial de Vendas (painel "Visão comercial") e BI > Lucratividade de pedidos
             '394' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas',
                 'funcoes' => [
@@ -2297,7 +2297,7 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'os parâmetros das integrações',
                 'funcoes' => ['03' => ['alterar os parâmetros das integrações', 'Alterar'], '06' => ['testar a conexão das integrações', 'Testar conexão']],
             ],
-            // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
+            // Contas a receber (Financeiro > Contas a receber e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
                 'objeto' => 'o contas a receber',
@@ -2389,7 +2389,7 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
                 ],
             ],
-            // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
+            // Financeiro > Movimento de contas > Fluxo de caixa e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
@@ -2651,7 +2651,7 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 7 => 'project/home', 9 => 'ppcp/home', \App\Libraries\MapaTelas::BI => 'crm/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
@@ -2660,7 +2660,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === 6 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }

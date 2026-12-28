@@ -9,7 +9,7 @@ import { avisoPermissao, linkPermitido } from "../../helpers/permissao.js";
 import { seloCor } from "../leads/utils/comum.js";
 
 /*
- * CRM e BI > Histórico de leads (443 - Histórico de Leads; TFRM_ConsultaAuditoriaLeads do desktop): consulta das notas
+ * CRM > Histórico de leads (443 - Histórico de Leads; TFRM_ConsultaAuditoriaLeads do desktop): consulta das notas
  * e do histórico automático de todos os leads, com filtros na barra (busca, período do registro, origem, contato
  * telefônico, usuário, evento, mídia e estratégia), filtro avançado, colunas escolhidas pelo usuário, exportação e a
  * prévia com a mensagem completa (clique na linha). Duplo clique, Enter ou "Abrir lead" abre o lead (191.01).

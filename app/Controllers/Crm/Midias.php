@@ -2,7 +2,7 @@
 
 namespace App\Controllers\Crm;
 
-/** CRM e BI > Cadastros do CRM > Midias — Aba CRM > Cadastro > 197 - Lista de Mídias (TFRM_ConsultaMidia do desktop). */
+/** CRM > Cadastros do CRM > Midias — Aba CRM > Cadastro > 197 - Lista de Mídias (TFRM_ConsultaMidia do desktop). */
 class Midias extends CadastroCrm
 {
     protected const TIPO = 'midia';

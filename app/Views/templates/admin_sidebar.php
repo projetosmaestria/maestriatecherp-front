@@ -10,7 +10,7 @@
 
 <!-- Sidebar Menu -->
 <nav class="mt-2">
-	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [...range(1, 11), \App\Libraries\MapaTelas::SHOPPING], true) ? 'true' : 'false' ?>">
+	<ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu" data-accordion="<?= in_array((int) session()->get('modulo'), [...range(1, 11), \App\Libraries\MapaTelas::SHOPPING, \App\Libraries\MapaTelas::BI], true) ? 'true' : 'false' ?>">
 		<!-- Módulo principal -->
 		<li class="nav-item <?= ($controller == "\App\Controllers\Modulos") ? 'menu-open' : '' ?>">
 			<a href="<?= base_url('modulos') ?>" class="nav-link <?= ($controller == "\App\Controllers\Modulos") ? 'active' : '' ?>">
@@ -552,43 +552,14 @@
 			echo view('templates/menu_secoes', ['secoes_menu' => $menu_pedagogia, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
 
-		<?php elseif (session()->get('modulo') == 6): // CRM E BI
+		<?php elseif (session()->get('modulo') == 6): // CRM
 		?>
 			<?php
-			// Lucratividade exige as duas permissões: o aviso mostra a primeira que falta
-			$lucratividade_falta = current(array_filter(['394.01', '394.04'], static fn (string $codigo): bool => !has_permission($codigo))) ?: '';
-
-			// Menu do CRM e BI: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
-			// O módulo abre no Dashboard de vendas (crm/home).
+			// Menu do CRM: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// Sem painel próprio: o módulo abre na primeira tela do menu que o usuário pode abrir (tela_inicial_modulo()).
+			// Os painéis de análise ficam no módulo BI (logo abaixo); aqui só o que se opera no relacionamento com o cliente.
 			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_crm = [
-				'Painéis' => [
-					['Vendas', 'fa-chart-line', [
-						['Dashboard de vendas', 'fa-tachometer-alt', 'crm/sales_dashboard', '394.01', 'Crm\Sales_dashboard'],
-						['Dashboard de vendedores', 'fa-users', 'crm/sellers_dashboard', '721.01', 'Crm\Sellers_dashboard'],
-						['Lucratividade de pedidos', 'fa-percentage', 'crm/profitability', $lucratividade_falta, 'Crm\Profitability'],
-						['Vendas por região', 'fa-map-marked-alt', 'crm/regions', '394.01', 'Crm\Regions'],
-						['Serviços', 'fa-tools', 'crm/services', '394.01', 'Crm\Services'],
-					]],
-					['Clientes e produtos', 'fa-user-tag', [
-						['Segmentação de clientes', 'fa-user-tag', 'crm/customers', '394.01', 'Crm\Customers'],
-						['Reativação de clientes', 'fa-user-clock', 'crm/reactivation', '394.01', 'Crm\Reactivation'],
-						['Segmentação de produtos', 'fa-boxes', 'crm/products', '394.01', 'Crm\Products'],
-						['Segmentação de grade', 'fa-th', 'crm/grades', '394.01', 'Crm\Grades'],
-						['Cross-sell', 'fa-shopping-basket', 'crm/cross_sell', '394.01', 'Crm\Cross_sell'],
-					]],
-					['Estoque e produção', 'fa-warehouse', [
-						['Evolução do estoque', 'fa-chart-area', 'crm/stock_evolution', '051.01', 'Crm\Stock_evolution'],
-						['Pedidos de compra', 'fa-file-invoice-dollar', 'crm/purchase_orders', '027.01', 'Crm\Purchase_orders'],
-						['Ordens de produção', 'fa-clipboard-list', 'crm/production_orders', '424.01', 'Crm\Production_orders'],
-					]],
-					['Financeiro', 'fa-coins', [
-						['Fluxo de caixa realizado', 'fa-exchange-alt', 'crm/cash_flow', '150.01', 'Crm\Cash_flow'],
-						['Contas a receber', 'fa-file-invoice-dollar', 'crm/receivables', '102.01', 'Crm\Receivables'],
-						['Contas a pagar', 'fa-file-invoice', 'crm/payables', '115.01', 'Crm\Payables'],
-						['Cartões', 'fa-credit-card', 'crm/cards', '158.01', 'Crm\Cards'],
-					]],
-				],
 				'Relacionamento' => [
 					['Leads', 'fa-user-plus', [
 						['Leads', 'fa-user-plus', 'crm/leads', '191.01', 'Crm\Leads', '!funil'],
@@ -599,6 +570,9 @@
 						['Oportunidades', 'fa-handshake', 'crm/oportunidades', '190.01', 'Crm\Oportunidades', '!funil'],
 						['Funil de vendas', 'fa-filter', 'crm/oportunidades/funil', '190.07', 'Crm\Oportunidades', 'funil'],
 						['Minhas tarefas', 'fa-tasks', 'project/my_tasks', '', 'Project\Tasks', 'minhas'],
+					]],
+					['Carteira de clientes', 'fa-user-clock', [
+						['Reativação de clientes', 'fa-user-clock', 'crm/reactivation', '394.01', 'Crm\Reactivation'],
 					]],
 				],
 				'Cadastros' => [
@@ -615,6 +589,46 @@
 				],
 			];
 			echo view('templates/menu_secoes', ['secoes_menu' => $menu_crm, 'controller' => $controller, 'metodo' => $method ?? '']);
+			?>
+
+		<?php elseif (session()->get('modulo') == \App\Libraries\MapaTelas::BI): // BI
+		?>
+			<?php
+			// Lucratividade exige as duas permissões: o aviso mostra a primeira que falta
+			$lucratividade_falta = current(array_filter(['394.01', '394.04'], static fn (string $codigo): bool => !has_permission($codigo))) ?: '';
+
+			// Menu do BI: seção => grupos [título, ícone, telas]. Formato das telas em templates/menu_secoes.php.
+			// O módulo abre no Dashboard de vendas (crm/home). As rotas continuam em crm/* (o CRM e o BI eram um módulo só).
+			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
+			$menu_bi = [
+				'Painéis' => [
+					['Vendas', 'fa-chart-line', [
+						['Dashboard de vendas', 'fa-tachometer-alt', 'crm/sales_dashboard', '394.01', 'Crm\Sales_dashboard'],
+						['Dashboard de vendedores', 'fa-users', 'crm/sellers_dashboard', '721.01', 'Crm\Sellers_dashboard'],
+						['Lucratividade de pedidos', 'fa-percentage', 'crm/profitability', $lucratividade_falta, 'Crm\Profitability'],
+						['Vendas por região', 'fa-map-marked-alt', 'crm/regions', '394.01', 'Crm\Regions'],
+						['Serviços', 'fa-tools', 'crm/services', '394.01', 'Crm\Services'],
+					]],
+					['Clientes e produtos', 'fa-user-tag', [
+						['Segmentação de clientes', 'fa-user-tag', 'crm/customers', '394.01', 'Crm\Customers'],
+						['Segmentação de produtos', 'fa-boxes', 'crm/products', '394.01', 'Crm\Products'],
+						['Segmentação de grade', 'fa-th', 'crm/grades', '394.01', 'Crm\Grades'],
+						['Cross-sell', 'fa-shopping-basket', 'crm/cross_sell', '394.01', 'Crm\Cross_sell'],
+					]],
+					['Estoque e produção', 'fa-warehouse', [
+						['Evolução do estoque', 'fa-chart-area', 'crm/stock_evolution', '051.01', 'Crm\Stock_evolution'],
+						['Pedidos de compra', 'fa-file-invoice-dollar', 'crm/purchase_orders', '027.01', 'Crm\Purchase_orders'],
+						['Ordens de produção', 'fa-clipboard-list', 'crm/production_orders', '424.01', 'Crm\Production_orders'],
+					]],
+					['Financeiro', 'fa-coins', [
+						['Fluxo de caixa realizado', 'fa-exchange-alt', 'crm/cash_flow', '150.01', 'Crm\Cash_flow'],
+						['Contas a receber', 'fa-file-invoice-dollar', 'crm/receivables', '102.01', 'Crm\Receivables'],
+						['Contas a pagar', 'fa-file-invoice', 'crm/payables', '115.01', 'Crm\Payables'],
+						['Cartões', 'fa-credit-card', 'crm/cards', '158.01', 'Crm\Cards'],
+					]],
+				],
+			];
+			echo view('templates/menu_secoes', ['secoes_menu' => $menu_bi, 'controller' => $controller, 'metodo' => $method ?? '']);
 			?>
 
 		<?php elseif (session()->get('modulo') == 7): // Gerenciamento de Projetos
