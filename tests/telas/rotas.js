@@ -485,6 +485,8 @@ const FORA_DO_TESTE = [
   { rota: 'ppcp/op_generator', modulo: 9, nome: 'Gerador de OPs', motivo: 'tela de operação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/structure_importer', modulo: 9, nome: 'Importador de estruturas', motivo: 'utilitário de importação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
+  { rota: 'bi/planejamento_estrategico', modulo: 14, nome: 'Planejamento estratégico', motivo: 'painel do BI (mapa de indicadores por nível de gestão, sem grid de listagem)' },
+  { rota: 'bi/planejamento_estrategico/metas', modulo: 14, nome: 'Metas e indicadores', motivo: 'tela de configuração (indicadores, responsáveis, metas do ano e pesos), sem grid de listagem' },
   { rota: 'crm/cards', modulo: 14, nome: 'Cartões', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/cash_flow', modulo: 14, nome: 'Fluxo de caixa realizado', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
   { rota: 'crm/cross_sell', modulo: 14, nome: 'Cross-sell', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
