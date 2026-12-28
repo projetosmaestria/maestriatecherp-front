@@ -24,8 +24,8 @@
                 <button type="button" id="btnCancelar" class="btn btn-outline-danger" disabled>
                     <i class="fas fa-unlink mr-1"></i> <span>Cancelar conexão</span>
                 </button>
-                <button type="button" id="btnComoConectar" class="btn btn-primary tn-novo">
-                    <i class="fas fa-plug mr-1"></i> Como conectar
+                <button type="button" id="btnComoConectar" class="btn btn-primary tn-novo" data-usuario="<?= esc((string) (session()->get('user_data')['id'] ?? ''), 'attr') ?>">
+                    <i class="fas fa-robot mr-1"></i> Configurar IA
                 </button>
             </div>
         </header>

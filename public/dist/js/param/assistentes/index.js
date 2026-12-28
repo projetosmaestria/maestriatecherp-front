@@ -4,8 +4,8 @@ import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../helpers/colunas_grid.js";
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
-import { escapar, base, dataBr, janela, listaPaginada } from "../../helpers/acoes_registro.js";
-import { passosConectar } from "../../helpers/assistente_ia.js";
+import { escapar, base, dataBr, listaPaginada } from "../../helpers/acoes_registro.js";
+import { configurarIa } from "../../helpers/configurar_ia.js";
 
 /*
  * Parâmetros > Assistentes conectados: os assistentes de IA (Claude, ChatGPT) que consultam o SAX Web, o que cada um
@@ -45,17 +45,6 @@ function abrirConsultas(r) {
             <td class="text-right grid-numero">${c.registros ?? "—"}</td>
         </tr>`,
     });
-}
-
-async function comoConectar() {
-    const r = await api_requisicao("GET", "/assistentes/filtros");
-    if (!r.ok) return void avisarErroApi(r, "Não foi possível abrir");
-    const { endereco } = r.dados;
-    if (!endereco) return void Swal.fire({ icon: "info", title: "Ainda não disponível", text: "Os assistentes de IA não estão disponíveis neste servidor. Fale com o suporte.", confirmButtonColor: "#758da6" });
-    const $m = janela("Como conectar um assistente", "Claude ou ChatGPT", "modal-lg");
-    $m.find(".modal-body").html(`${passosConectar(endereco)}
-        <div class="alert alert-light border mt-3 mb-0">A empresa precisa estar com "Permitir assistentes de IA" ligado em Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Assistentes de IA.
-            O resultado das consultas é enviado ao provedor do assistente e segue as regras da sua conta nele.</div>`);
 }
 
 $(async () => {
@@ -182,7 +171,7 @@ $(async () => {
         $("#filtro_texto").trigger("focus");
     });
     $("#btnCancelar").on("click", () => cancelar(selecionados()));
-    $("#btnComoConectar").on("click", comoConectar);
+    $("#btnComoConectar").on("click", function () { configurarIa($(this).data("usuario")); });
 
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
