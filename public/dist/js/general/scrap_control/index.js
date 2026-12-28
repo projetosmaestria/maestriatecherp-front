@@ -210,6 +210,8 @@ $(async function () {
         const filtros = lerFiltros();
         const params = new URLSearchParams({ ...filtros, direcao, descricao_filtros: descreverFiltros() });
         if (filtros.avancado) params.set("avancado_texto", filtroAvancado.descricao());
+        // Relatório por cliente: clientes em ordem alfabética, cada um com o seu saldo
+        if ($(this).data("agrupar")) params.set("agrupar", $(this).data("agrupar"));
         abrirExportacao({ url: `${window.base_url || ""}/general/scrap_control/exportar/${formato}?${params}`, formato, tabela, titulo: "Controle de Sucata" });
     });
 });
