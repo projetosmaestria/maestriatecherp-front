@@ -107,6 +107,8 @@ function marcarAlterados() {
             const vt = t.metas[this.dataset.mes] === undefined ? null : t.metas[this.dataset.mes];
             const vo = o.metas[this.dataset.mes] === undefined ? null : o.metas[this.dataset.mes];
             $(this).toggleClass("invalido", Number.isNaN(vt)).toggleClass("alterado", !Number.isNaN(vt) && !igual(vt, vo));
+            // Mês sem meta mostra só um traço (o texto "sem meta" não cabia no campo): a explicação fica na dica
+            if (vt === null) this.title = "Sem meta"; else this.removeAttribute("title");
         });
         $(this).find("[data-peso]").each(function () {
             const k = Number(this.dataset.peso);
@@ -145,7 +147,7 @@ function blocoIndicador(t) {
             </div>
         </div>
         <div class="pm-metas-caixa" tabindex="-1"><div class="pm-metas" role="group" aria-label="Metas de ${E.ano} de ${escapar(t.nome)}">
-            ${meses().map((mes, k) => `<div><label for="${id}_${k}">${MESES_CURTOS[k]}</label><input type="text" inputmode="decimal" autocomplete="off" id="${id}_${k}" data-mes="${mes}" value="${escapar(textoNumero(t.metas[mes]))}" placeholder="sem meta" aria-label="Meta de ${MESES_CURTOS[k]}/${E.ano}"${aviso("metas") ? ` readonly${bloqueio("metas")}` : ""}></div>`).join("")}
+            ${meses().map((mes, k) => `<div><label for="${id}_${k}">${MESES_CURTOS[k]}</label><input type="text" inputmode="decimal" autocomplete="off" id="${id}_${k}" data-mes="${mes}" value="${escapar(textoNumero(t.metas[mes]))}" placeholder="—" aria-label="Meta de ${MESES_CURTOS[k]}/${E.ano}"${aviso("metas") ? ` readonly${bloqueio("metas")}` : ""}></div>`).join("")}
         </div></div>
         <div class="pm-rodape">
             <button type="button" class="btn btn-light border" data-repetir title="Copia a meta do mês em que você está (ou do primeiro mês preenchido) para os meses seguintes"${bloqueio("metas")}><i class="fas fa-angle-double-right mr-1"></i> Repetir para os meses seguintes</button>
