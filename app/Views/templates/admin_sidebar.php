@@ -561,6 +561,9 @@
 			// Tela nova: no grupo do assunto (até umas 12 por grupo), nunca solta no primeiro nível.
 			$menu_crm = [
 				'Relacionamento' => [
+					['Painel', 'fa-tachometer-alt', [
+						['Painel do CRM', 'fa-tachometer-alt', 'crm/painel', '', 'Crm\Painel'],
+					]],
 					['Leads', 'fa-user-plus', [
 						['Leads', 'fa-user-plus', 'crm/leads', '191.01', 'Crm\Leads', '!funil'],
 						['Funil de leads', 'fa-funnel-dollar', 'crm/leads/funil', '191.01', 'Crm\Leads', 'funil'],

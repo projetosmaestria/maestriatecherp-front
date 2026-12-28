@@ -1587,6 +1587,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
 
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
+        // Painel do CRM: tela inicial do módulo CRM (indicadores de leads, oportunidades e tarefas)
+        $routes->get('painel', 'Painel::index');
         // Cadastros do CRM (Aba CRM > Cadastro do desktop): Mídias 197, Campanhas 196 e Eventos 195
         $routes->get('midias', 'Midias::index');
         $routes->get('midias/create', 'Midias::create');
