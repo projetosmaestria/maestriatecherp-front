@@ -34,7 +34,7 @@ async function carregarCatalogo() {
     if (atual) $s.val(atual);
 }
 
-/** Transações de saída de venda, prestação, devolução de compra e outra das empresas liberadas (GET /dre_variavel/transacoes). */
+/** Transações de saída de venda, prestação, devolução de compra e outra e as de devolução de venda das empresas liberadas (GET /dre_variavel/transacoes). */
 async function carregarTransacoes() {
     const r = await api_requisicao("GET", "/dre_variavel/transacoes").catch(() => null);
     const lista = r && r.ok && Array.isArray(r.dados) ? r.dados : [];
@@ -90,7 +90,7 @@ function explicar() {
     }
     $("#ajuda_calculo").text(ajuda);
     $("#ajuda_transacoes_modo").text(porLista()
-        ? "Só as transações escolhidas abaixo, com ou sem \"Gerar BI\"; o filtro de transações de \"Opções do CMV\" no DRE Gerencial não muda esta variável. Devoluções: só as feitas a partir de uma nota de venda destas transações."
+        ? "Só as transações escolhidas abaixo, com ou sem \"Gerar BI\"; o filtro de transações de \"Opções do CMV\" no DRE Gerencial não muda esta variável. Devoluções: só as feitas a partir de uma nota de venda destas transações; a transação de devolução escolhida na lista soma as notas dela."
         : "As notas das transações de saída marcadas com \"Gerar BI\" no cadastro de transações (as mesmas dos painéis de vendas). No DRE Gerencial vale também o filtro de transações de \"Opções do CMV\". Devoluções: todas as de venda, menos as feitas a partir de uma nota de venda que não entra (ex.: venda entre lojas sem \"Gerar BI\").");
 }
 
