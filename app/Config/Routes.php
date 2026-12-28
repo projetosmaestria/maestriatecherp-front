@@ -13,6 +13,7 @@ $routes->group('', ['filter'=>'auth'], function($routes) {
     // Autorização do assistente de IA (Claude, ChatGPT), aberta por ele no navegador
     $routes->get('assistente/autorizar', 'Assistente::autorizar');
     $routes->post('assistente/responder', 'Assistente::responder');
+    $routes->get('assistente/endereco', 'Assistente::endereco');
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
     // Tela inicial (busca de telas, banner MaestriaTech e notificações): ir/ entra no módulo e abre a tela

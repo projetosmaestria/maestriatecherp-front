@@ -3,6 +3,7 @@ import { avisoPermissao } from "../../../helpers/permissao.js";
 import { buscarFornecedor, nomeFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { escapar, moeda, dataBr, base, janela, consultar, falhou, tabela, listaPaginada, abrirTelaFiltrada, condicaoEm } from "../../../helpers/acoes_registro.js";
 import { abrirVinculoColaboradorMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
+import { configurarIa } from "../../../helpers/configurar_ia.js";
 
 /*
  * Menu "Mais ações" do colaborador (linha da listagem e prévia), com as ações do menu de contexto da consulta de
@@ -28,6 +29,8 @@ const GRUPOS = [
         ["desbloquear-senha", "fa-unlock", "Desbloquear senha incorreta", "supervisor"],
         ["usuario-xkey", "fa-envelope", "Usuário MaestriaTech (login com e-mail)", "supervisor"],
         ["acesso-contador", "fa-calculator", "Acesso do contador", "supervisor"],
+        // O próprio usuário configura a dele; a de outro colaborador exige a 1073.03
+        ["configurar-ia", "fa-robot", "Configurar IA", "configurar-ia"],
     ]],
     ["Vendas e financeiro", [
         ["setores", "fa-warehouse", "Setores", "supervisor"],
@@ -61,7 +64,8 @@ export function itensMenu(c) {
             ? [["acessar-como", "fa-user-secret", "Acessar como este colaborador", ""], ...itens]
             : itens;
         return `${g ? '<div class="dropdown-divider"></div>' : ""}<h6 class="dropdown-header">${titulo}</h6>${lista.map(([acao, icone, texto, aviso]) => {
-            const msg = aviso ? avisoPermissao(aviso) : "";
+            const dele = acao === "configurar-ia" && String(c.codigo) === usuarioAtual;
+            const msg = aviso && !dele ? avisoPermissao(aviso) : "";
             const atributos = msg ? `data-sem-permissao="${escapar(msg)}"` : `data-acao-colaborador="${acao}" data-codigo="${escapar(c.codigo)}"`;
             return `<a class="dropdown-item" href="#" ${atributos}><i class="fas ${icone} fa-fw mr-2 text-muted"></i>${texto}</a>`;
         }).join("")}`;
@@ -486,6 +490,7 @@ export function ligarAcoesColaborador({ aoAlterar } = {}) {
             case "desbloquear-senha": desbloquearSenha(c, aoAlterar); break;
             case "usuario-xkey": usuarioXkey(c, aoAlterar); break;
             case "acesso-contador": acessoContador(c, aoAlterar); break;
+            case "configurar-ia": configurarIa(c.codigo); break;
             case "transacoes": transacoes(c); break;
             case "fornecedores": fornecedores(c); break;
             case "copiar": copiarFornecedor(c); break;

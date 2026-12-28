@@ -7,6 +7,9 @@ namespace App\Controllers;
  * assistente/autorizar?client_id=...&redirect_uri=... no navegador do usuário, que entra com o login de sempre e escolhe
  * autorizar ou recusar. Quem confere o pedido, grava a conexão e monta o endereço de volta é a API (/assistentes/pedido e
  * /assistentes/autorizacao; docs/mcp/decisoes.md da API). As conexões ficam em Param\Assistentes.
+ *
+ * Empresa com servidor próprio: o assistente conecta na API central (API_URL), que confere o pedido e monta o endereço de
+ * volta (mcp/central/*); a API do cliente confere o usuário e grava a conexão no banco dela.
  */
 class Assistente extends BaseController
 {
@@ -18,15 +21,22 @@ class Assistente extends BaseController
     /** GET assistente/autorizar */
     public function autorizar()
     {
-        if (!empty(empresa_atual()['api'])) {
-            return $this->tela(['erro' => 'Os assistentes de IA ainda não estão disponíveis para empresas com servidor próprio.']);
-        }
         $pedido = [];
         foreach (self::PARAMETROS as $nome) {
             $valor = $this->request->getGet($nome);
             $pedido[$nome] = is_string($valor) ? $valor : '';
         }
-        [$status, $dados] = $this->api('assistentes/pedido', ['pedido' => $pedido]);
+        if ($this->servidorProprio()) {
+            [$status, $dados] = $this->central('pedido', ['pedido' => $pedido, 'cnpj' => empresa_cnpj()]);
+            $erro = $status !== 200 ? $this->mensagem($status, $dados) : (string) ($dados['erro'] ?? $dados['falha'] ?? '');
+            if ($erro !== '') {
+                return $this->tela(['erro' => $erro]);
+            }
+            if (!empty($dados['recusa'])) {
+                return $this->voltarAoAssistente($dados['recusa']);
+            }
+        }
+        [$status, $dados] = $this->api('assistentes/pedido', ['pedido' => $pedido] + $this->daCentral());
         if ($status !== 200) {
             return $this->tela(['erro' => $this->mensagem($status, $dados)]);
         }
@@ -53,11 +63,51 @@ class Assistente extends BaseController
             return $this->tela(['erro' => 'Este pedido já foi respondido ou venceu. Volte ao assistente e conecte de novo.']);
         }
         $autorizar = $this->request->getPost('autorizar') === 'S' ? 'S' : 'N';
-        [$status, $dados] = $this->api('assistentes/autorizacao', ['pedido' => $guardado['pedido'], 'autorizar' => $autorizar]);
+        if ($this->servidorProprio()) {
+            $codigo = null;
+            if ($autorizar === 'S') {
+                [$status, $dados] = $this->api('assistentes/autorizacao', ['pedido' => $guardado['pedido'], 'autorizar' => 'S'] + $this->daCentral());
+                if ($status !== 200 || empty($dados['codigo'])) {
+                    return $this->tela(['erro' => $this->mensagem($status, $dados)]);
+                }
+                $codigo = $dados['codigo'];
+            }
+            [$status, $dados] = $this->central('retorno', ['pedido' => $guardado['pedido'], 'codigo' => $codigo]);
+        } else {
+            [$status, $dados] = $this->api('assistentes/autorizacao', ['pedido' => $guardado['pedido'], 'autorizar' => $autorizar]);
+        }
         if ($status !== 200 || empty($dados['retorno'])) {
             return $this->tela(['erro' => $this->mensagem($status, $dados)]);
         }
         return $this->voltarAoAssistente($dados['retorno']);
+    }
+
+    /**
+     * GET assistente/endereco: { proprio, endereco, falha } para as telas de configuração. Só a empresa com servidor próprio
+     * precisa: o endereço para colar no assistente é o da API central, e falha diz se o servidor dela atende.
+     */
+    public function endereco()
+    {
+        if (!$this->servidorProprio()) {
+            return $this->response->setJSON(['proprio' => false, 'endereco' => null, 'falha' => null]);
+        }
+        [$status, $dados] = $this->central('situacao', ['cnpj' => empresa_cnpj()]);
+        return $this->response->setHeader('Cache-Control', 'no-store')->setJSON([
+            'proprio' => true,
+            'endereco' => $status === 200 ? ($dados['endereco'] ?? null) : null,
+            'falha' => $status === 200 ? ($dados['falha'] ?? null) : 'Os assistentes de IA não estão disponíveis agora. Tente de novo ou fale com o suporte da MaestriaTech.',
+        ]);
+    }
+
+    private function servidorProprio(): bool
+    {
+        return !empty(empresa_atual()['api']);
+    }
+
+    /** Diz à API do cliente que o pedido já foi conferido pela central, e qual é a empresa. */
+    private function daCentral(): array
+    {
+        return $this->servidorProprio() ? ['central' => true, 'cnpj' => empresa_cnpj()] : [];
     }
 
     /** O endereço vem da API, que só aceita os do Claude e do ChatGPT. */
@@ -70,8 +120,19 @@ class Assistente extends BaseController
     private function api(string $rota, array $corpo): array
     {
         helper('Curl');
+        return $this->enviar(curl_opts(), $rota, $corpo);
+    }
+
+    /** API central, mesmo na empresa com servidor próprio. Vai só o pedido: nem o login nem o token da empresa. */
+    private function central(string $rota, array $corpo): array
+    {
+        $base = rtrim((string) getenv('API_URL'), '/') . '/';
+        return $this->enviar(['baseURI' => $base, 'verify' => false, 'headers' => ['Accept' => 'application/json']], 'mcp/central/' . $rota, $corpo);
+    }
+
+    private function enviar(array $opcoes, string $rota, array $corpo): array
+    {
         try {
-            $opcoes = curl_opts();
             // IP de quem autoriza, para o registro da conexão e o log de alterações
             $opcoes['headers']['X-Forwarded-For'] = $this->request->getIPAddress();
             $resposta = \Config\Services::curlrequest($opcoes, null, null, false)->request('POST', $rota, ['http_errors' => false, 'timeout' => 30, 'json' => $corpo]);
