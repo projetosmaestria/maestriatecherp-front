@@ -13,6 +13,9 @@ import { abrirBusca } from "./modal_busca.js";
  *   editor.carregar(assuntos, valores)   desenha os cards com os valores gravados
  *   editor.mudancas()                    { CHAVE: valor } só do que o usuário mudou
  *   editor.desfazer()                    volta aos valores gravados
+ *
+ * complementos: { CHAVE: (valor, gravado) => html } mostra um conteúdo abaixo do parâmetro, refeito quando ele muda
+ * (ex.: o endereço dos assistentes de IA ao ligar "Permitir assistentes de IA").
  */
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -145,11 +148,15 @@ function controle(nivel, c, valor, valores) {
     </div>`;
 }
 
-export function criarEditorParametros({ container, nivel, busca = null, vazio = null }) {
+export function criarEditorParametros({ container, nivel, busca = null, vazio = null, complementos = {} }) {
     const $c = $(container);
     let original = {};
     let atual = {};
     let assuntos = [];
+
+    function complementar(chave) {
+        $c.find(`[data-complemento="${chave}"]`).html(complementos[chave](atual[chave], original[chave]) || "");
+    }
 
     function desenhar() {
         $c.html(assuntos.map((a) => `
@@ -162,10 +169,12 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
                             <div class="ajuda mb-0">${escapar(c.ajuda)}</div>
                         </div>
                         <div class="col-12 col-md-5 mt-1 mt-md-0">${controle(nivel, c, atual[c.chave], atual)}</div>
+                        ${complementos[c.chave] ? `<div class="col-12" data-complemento="${escapar(c.chave)}" aria-live="polite"></div>` : ""}
                     </div>`).join("")}
                 </div>
             </div>`).join("") || '<p class="text-muted">Nenhum parâmetro neste nível.</p>');
         if ($.fn.select2) $c.find(".campo-parametro-multiplo").each(function () { $(this).select2({ theme: "bootstrap4", width: "100%", placeholder: $(this).data("placeholder"), allowClear: true }); });
+        Object.keys(complementos).forEach(complementar);
         filtrar();
     }
 
@@ -210,6 +219,7 @@ export function criarEditorParametros({ container, nivel, busca = null, vazio = 
         $c.find(`.campo-parametro[data-chave="${chave}"]`).not(this).each(function () {
             if (this.type === "checkbox") { this.checked = atual[chave] === "S"; $(this).next("label").text(this.checked ? "Sim" : "Não"); } else if ($(this).hasClass("campo-decimal")) $(this).val(formatarDecimal(atual[chave])); else if (!this.multiple) $(this).val(atual[chave]);
         });
+        if (complementos[chave] && e.type === "change") complementar(chave);
         // Listas que dependem deste parâmetro trocam as opções (valor que deixou de existir vai para a primeira opção)
         $c.find(`.campo-parametro[data-depende="${chave}"]`).each(function () {
             const dep = $(this).data("chave");
