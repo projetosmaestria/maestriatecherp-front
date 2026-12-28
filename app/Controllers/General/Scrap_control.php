@@ -77,6 +77,7 @@ class Scrap_control extends BaseController
     /**
      * Exporta o extrato com os filtros da tela (o saldo anterior abre a lista; o saldo corrido em quantidade vem da API).
      * GET general/scrap_control/exportar/{csv|xlsx|pdf}?<filtros>&avancado=&avancado_texto=&direcao=&descricao_filtros=
+     * Com agrupar=cliente o PDF sai por cliente, em ordem alfabética, com o saldo anterior e o saldo de cada um (chamado 52350).
      */
     public function exportar($formato = 'xlsx')
     {
@@ -91,6 +92,10 @@ class Scrap_control extends BaseController
         $query = ['offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => 'data', 'ordem' => $g('direcao') === 'desc' ? 'desc' : 'asc']])];
         foreach (self::FILTROS as $campo) {
             if ($g($campo) !== '') $query[$campo] = $g($campo);
+        }
+        $porCliente = $formato === 'pdf' && $g('agrupar') === 'cliente';
+        if ($porCliente) {
+            $query['agrupar'] = 'cliente';
         }
         $resposta = $this->curl->request('GET', 'controle_sucata/', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
         $dados = json_decode((string) $resposta->getBody());
@@ -114,6 +119,10 @@ class Scrap_control extends BaseController
         $t = $dados->totais ?? null;
         $totais = $t ? 'Créditos: ' . $num($t->qtd_creditos) . ' (R$ ' . $num($t->valor_creditos) . ') · Débitos: ' . $num($t->qtd_debitos)
             . ' (R$ ' . $num($t->valor_debitos) . ') · Saldo final: ' . $num($t->saldo_final) : '';
+        if ($porCliente) {
+            return $exportacao->pdf($arquivo . '-por-cliente', 'Controle de Sucata por cliente', [], [], $descricao . ' · Clientes em ordem alfabética · ' . $totais,
+                'landscape', $this->corpoPorCliente($dados, $campoData, $anterior));
+        }
         if ($formato === 'pdf') {
             $colunas = [['titulo' => 'Data', 'largura' => '8%'], ['titulo' => 'Documento', 'largura' => '12%'], ['titulo' => 'Cliente / descrição', 'largura' => '32%'],
                 ['titulo' => 'Faturamento', 'largura' => '9%'], ['titulo' => 'Situação', 'largura' => '8%'], ['titulo' => 'Quantidade', 'largura' => '10%', 'classe' => 'num'],
@@ -138,5 +147,50 @@ class Scrap_control extends BaseController
                 (string) $r->observacao];
         }
         return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Controle de sucata', $linhas, $descricao . ' · ' . $totais, [], 'B2');
+    }
+
+    /**
+     * Corpo do relatório por cliente: um bloco por cliente (na ordem alfabética que a API devolve), com o saldo
+     * anterior, os lançamentos, o saldo corrido e os totais do cliente. Até 5.000 lançamentos, como o extrato.
+     */
+    private function corpoPorCliente($dados, string $campoData, string $anterior): array
+    {
+        $data = fn($v) => $v ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
+        $num = fn($v) => number_format((float) $v, 2, ',', '.');
+        $linhas = array_slice($dados->data ?? [], 0, 5000);
+        $html = '';
+        $posicao = 0;
+        foreach ($dados->grupos ?? [] as $grupo) {
+            $doCliente = array_slice($linhas, $posicao, (int) $grupo->linhas);
+            $posicao += (int) $grupo->linhas;
+            if (!$doCliente) {
+                break;
+            }
+            // Cliente com poucos lançamentos não é dividido entre páginas (o nome não fica sozinho no fim da folha)
+            $html .= '<div' . (count($doCliente) <= 30 ? ' class="inteiro"' : '') . '><div class="cliente">' . esc(trim($grupo->cliente . ' - ' . $grupo->nome)) . '</div><table class="lista"><thead><tr>'
+                . '<th style="width: 9%">Data</th><th style="width: 15%">Documento</th><th>Descrição</th><th style="width: 10%">Faturamento</th>'
+                . '<th style="width: 9%">Situação</th><th style="width: 10%" class="direita">Quantidade</th><th style="width: 10%" class="direita">Valor</th>'
+                . '<th style="width: 10%" class="direita">Saldo</th></tr></thead><tbody>'
+                . '<tr><td></td><td colspan="6">' . esc($anterior) . '</td><td class="num direita">' . $num($grupo->saldo_anterior) . '</td></tr>';
+            foreach ($doCliente as $r) {
+                $sinal = $r->movimento === 'DEBITO' ? -1 : 1;
+                $html .= '<tr><td class="num">' . esc($data($r->{$campoData})) . '</td><td>' . esc($r->tipo_documento_nome . ' · ' . $r->movimento_nome) . '</td><td>'
+                    . esc((string) $r->descricao) . '</td><td class="num">' . esc((string) $r->faturamento) . '</td><td>' . ($r->aceite === 'S' ? 'Aceito' : 'Não aceito')
+                    . '</td><td class="num direita">' . $num($sinal * $r->quantidade) . '</td><td class="num direita">' . $num($sinal * $r->valor)
+                    . '</td><td class="num direita">' . $num($r->saldo) . '</td></tr>';
+            }
+            $html .= '<tr class="total"><td></td><td colspan="4">Créditos: ' . $num($grupo->qtd_creditos) . ' (R$ ' . $num($grupo->valor_creditos) . ') · Débitos: '
+                . $num($grupo->qtd_debitos) . ' (R$ ' . $num($grupo->valor_debitos) . ')</td><td colspan="2" class="direita">Saldo do cliente</td>'
+                . '<td class="num direita">' . $num($grupo->saldo_final) . '</td></tr></tbody></table></div>';
+        }
+        if ($html === '') {
+            $html = '<p style="text-align: center; padding: 16px">Nenhum registro encontrado com os filtros aplicados.</p>';
+        }
+        return [
+            'corpo' => $html,
+            'total' => count($linhas),
+            'estilos' => '.inteiro { page-break-inside: avoid; } .cliente { margin: 10px 0 3px; font-size: 9.5pt; font-weight: bold; color: #111827; page-break-after: avoid; }'
+                . ' table.lista tr.total td { font-weight: bold; background: #e8edf3; border-top: 1px solid #3d5170; }',
+        ];
     }
 }
