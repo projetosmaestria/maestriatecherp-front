@@ -947,6 +947,36 @@ if (!function_exists('permissoes_grupos')) {
                     '05' => ['exportar os status de oportunidades', 'Relatórios'],
                 ],
             ],
+            // BI > Planejamento estratégico (códigos do Maestria ERP; ficam ao lado da 1049 na aba CRM)
+            '1078' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1078 - Planejamento estratégico',
+                'objeto' => 'planejamento estratégico',
+                'funcoes' => [
+                    '01' => ['consultar o painel do planejamento estratégico', 'Consultar'],
+                    '02' => ['exportar os indicadores do planejamento estratégico', 'Exportar'],
+                ],
+            ],
+            '1079' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1079 - Objetivos e planos de ação',
+                'objeto' => 'objetivos e planos de ação',
+                'funcoes' => [
+                    '01' => ['consultar os objetivos e planos de ação', 'Consultar'],
+                    '02' => ['cadastrar objetivos e planos de ação', 'Novo'],
+                    '03' => ['alterar objetivos e planos de ação', 'Alterar'],
+                    '04' => ['excluir objetivos e planos de ação', 'Excluir'],
+                    '05' => ['exportar os objetivos e planos de ação', 'Relatórios'],
+                ],
+            ],
+            '1080' => [
+                'caminho' => 'Aba CRM &gt; Cadastro &gt; 1080 - Metas e indicadores',
+                'objeto' => 'metas e indicadores',
+                'funcoes' => [
+                    '01' => ['consultar as metas e os indicadores', 'Consultar'],
+                    '02' => ['escolher os indicadores e os responsáveis', 'Alterar indicadores e responsáveis'],
+                    '03' => ['alterar as metas dos indicadores', 'Alterar metas'],
+                    '04' => ['alterar os pesos de influência entre os indicadores', 'Alterar pesos de influência'],
+                ],
+            ],
             // Concorrentes: sem tela própria no Maestria ERP (cadastrados pela busca da aba Concorrentes da oportunidade); o desktop não tem a .05
             '193' => [
                 'caminho' => 'Aba CRM &gt; Cadastro &gt; 193 - CRM Lista de Concorrentes',
