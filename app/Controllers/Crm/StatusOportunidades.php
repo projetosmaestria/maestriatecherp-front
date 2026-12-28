@@ -3,7 +3,7 @@
 namespace App\Controllers\Crm;
 
 /**
- * CRM e BI > Configurações > Status de oportunidades — 1049 - Status de oportunidades (código do Maestria ERP: no desktop
+ * CRM > Configurações > Status de oportunidades — 1049 - Status de oportunidades (código do Maestria ERP: no desktop
  * a tela TFRM_ConsultaStatusOportunidade não tinha permissão). Funções: .01 Consultar, .02 Novo, .03 Alterar,
  * .04 Excluir, .05 Relatórios.
  */

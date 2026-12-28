@@ -12,6 +12,7 @@ import { abrirBalancasProduto, marcarItemBalanca } from "../../../helpers/balanc
 import { abrirAnunciosXkey, marcarItemMenu as marcarXkey } from "../../../helpers/xkeymarketplace_catalogo.js";
 import { abrirVinculoMercos, marcarItemMercos } from "../../../helpers/mercos_vinculo.js";
 import { abrirVinculoAnyMarket, marcarItemMenuAnyMarket } from "../../../helpers/anymarket_vinculo.js";
+import { abrirVinculoPrecode, marcarItemMenuPrecode } from "../../../helpers/precode_vinculo.js";
 import { abrirEstruturaProduto, abrirOndeUsado } from "./estrutura.js";
 import { abrirTrocaComponente } from "./troca_componente.js";
 import { executarAcaoEstoque, apagarItensEstoque } from "./acoes_estoque.js";
@@ -100,6 +101,7 @@ const GRUPOS = [
         ["xkeymarketplace", "fa-store", "MaestriaTech Marketplace"],
         ["mercos", "fa-handshake", "Mercos"],
         ["anymarket", "fa-store-alt", "AnyMarket"],
+        ["precode", "fa-store", "Precode"],
         ["anexos", "fa-paperclip", "Anexar documentos"],
         ["destacar", "fa-star", "Destacar"],
     ]],
@@ -111,7 +113,7 @@ const ajustes = { rotulos: {}, acoes: {} };
 export function itensMenu(p) {
     lembrar(p);
     const grupos = GRUPOS.map(([nome, itens]) => [nome, itens.map(([acao, icone, texto]) => [acao, icone, ajustes.rotulos[acao] || (acao === "destacar" && p.destacar_grid === "S" ? "Remover destaque" : texto)])]);
-    const html = marcarItemMenuMagento2(marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p))))))))))));
+    const html = marcarItemMenuPrecode(marcarItemMenuMagento2(marcarItemMenuAnyMarket(marcarItemMercos(marcarXkey(marcarItemBalanca(marcarItemMenuWapstore(marcarItemMenuTray(marcarItemMenuSis(marcarItemMenuDistribuidor(marcarItemMenuCommerceplus(marcarItemMenu(apagarItensEstoque(montarItens(grupos, { atributo: "acao-produto", codigo: p.codigo }), p)))))))))))));
     // Produto sem controle de lote/série (quando já se sabe, ex.: na prévia): item apagado; o clique explica, como o desktop
     return p.lote_serie === "N" ? html.replace('class="dropdown-item" href="#" data-acao-produto="lotes"', `class="dropdown-item text-muted" href="#" title="${SEM_LOTE}" data-acao-produto="lotes"`) : html;
 }
@@ -383,6 +385,7 @@ export function ligarAcoesProduto({ rotulos = {}, acoes = {} } = {}) {
             case "xkeymarketplace": abrirAnunciosXkey("produto", p.codigo, p.descricao); break;
             case "mercos": abrirVinculoMercos("produto", p.codigo, p.descricao); break;
             case "anymarket": abrirVinculoAnyMarket("produto", p.codigo, p.descricao); break;
+            case "precode": abrirVinculoPrecode("produto", p.codigo, p.descricao); break;
             case "anexos": location.href = `${base()}/general/products/view/${encodeURIComponent(p.codigo)}#anexos`; break;
             case "destacar": destacar(p); break;
             default: if (!executarAcaoEstoque(acao, p)) executarAcaoComposicao(acao, p); break;

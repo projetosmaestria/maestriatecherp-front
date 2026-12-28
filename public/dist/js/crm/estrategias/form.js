@@ -5,7 +5,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
 import { corParaHex } from "../../general/status/utils/cores.js";
 
 /*
- * Cadastro de CRM e BI > Cadastros > Estratégias (194; um módulo para os três modos). Regras (a API confere de novo):
+ * Cadastro de CRM > Cadastros > Estratégias (194; um módulo para os três modos). Regras (a API confere de novo):
  * descrição e empresa obrigatórias, descrição única na empresa, pelo menos uma fase, sem fase repetida, fases só entre
  * os Status marcados como "CRM: fase" (os inativos só continuam se já estavam); a fase com lead ou oportunidade parada
  * nela não sai (409); ativar/inativar exige a 194.05.

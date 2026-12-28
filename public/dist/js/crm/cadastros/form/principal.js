@@ -7,7 +7,7 @@ import { buscarCampanha, textoCampanha } from "../../../helpers/buscas/campanha.
 import { config, base, escapar, dataBr, seloVigencia } from "../utils/config.js";
 
 /*
- * Cadastro de CRM e BI > Cadastros > Mídias, Campanhas e Eventos (um módulo para os três modos e os três tipos).
+ * Cadastro de CRM > Cadastros > Mídias, Campanhas e Eventos (um módulo para os três modos e os três tipos).
  * Regras do desktop: descrição obrigatória; evento com mídia obrigatória e, na escolha, só mídias e campanhas ativas;
  * início não pode ser depois do fim (campanha nova: hoje a +1 ano; evento novo: hoje a +1 mês). Registro da
  * integração antiga do Maestria ERP fica só para consulta: na edição só a situação muda (a API confere de novo).

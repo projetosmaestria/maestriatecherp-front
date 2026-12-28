@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Financeiro > Fluxo de caixa realizado: recebido e pago (regra do relatório 150 - Fluxo de caixa do
+ * BI > Financeiro > Fluxo de caixa realizado: recebido e pago (regra do relatório 150 - Fluxo de caixa do
  * desktop), saldo conciliado das contas e planos financeiros (GET /fluxo_caixa_realizado).
  * Permissão 150 - Fluxo de caixa: .01 Acessar (também para exportar).
  */

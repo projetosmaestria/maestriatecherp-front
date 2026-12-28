@@ -4,6 +4,7 @@ import { iniciarHistorico } from "../../../helpers/historico.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar, base } from "../../../helpers/acoes_registro.js";
 import { iniciarAplicacao, coletarAplicacao, prioridadeAtual, prioridadeServico, problemasAplicacao } from "./aplicacao.js";
+import { linhaItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes, ligarAcoes } from "../utils/acoes.js";
 import { seloPrioridade, seloSituacao } from "../utils/listagem.js";
 import { textoTransacao } from "../utils/detalhe.js";
@@ -66,6 +67,9 @@ function preencherSelects() {
     ["atividade_emitente", "atividade_destinatario"].forEach((id) => $(`#${id}`).html(opcoes(Object.entries(tela.atividades), "*")));
 }
 
+/** Transações que usam a regra, com as de empresas não liberadas ao usuário (a API manda só a quantidade destas). */
+const totalTransacoes = (d) => d.transacoes.length + (Number(d.transacoes_ocultas) || 0);
+
 function preencher(d, { copia = false } = {}) {
     $("#ent_sai").val(d.ent_sai);
     $("#cfop").val(d.cfop);
@@ -82,10 +86,11 @@ function preencher(d, { copia = false } = {}) {
     if (copia) return;
     $("#titulo_codigo").text(`nº ${d.codigo}`);
     $("#selos_regra").html(`${seloSituacao(d.textos.situacao)} <span class="badge badge-light border">${escapar(d.textos.cfop.rotulo)} ${escapar(d.cfop)}</span>`);
-    $("#lista_transacoes").html(d.transacoes.length
+    $("#lista_transacoes").html(totalTransacoes(d)
         ? d.transacoes.map((x) => `<tr><td class="grid-numero text-nowrap" style="width:7rem">${escapar(x.codigo)}</td><td>${escapar(x.nome)}</td>
             <td class="small text-muted text-nowrap">Empresa ${escapar(x.filial)}</td>
             <td class="small text-nowrap">${x.ent_sai && x.ent_sai !== d.ent_sai ? '<span class="text-warning">Transação de outro sentido: a regra não vale nela</span>' : escapar(tela.ent_sai[x.ent_sai] || "")}</td></tr>`).join("")
+            + (d.transacoes_ocultas ? `<tr><td colspan="4" class="small">${linhaItensOcultos(d.transacoes_ocultas, "transacoes", false)}</td></tr>` : "")
         : '<tr><td class="text-muted small">Nenhuma transação lista esta regra: ela não é usada no cálculo até ser escolhida no cadastro de uma transação.</td></tr>');
     if (d.transacoes_outro_sentido) {
         $("#aviso_outro_sentido").removeClass("d-none").text(`${d.transacoes_outro_sentido} transação(ões) de outro sentido listam esta regra; nelas ela nunca é escolhida (o cálculo só olha as regras do sentido da transação).`);
@@ -121,10 +126,10 @@ function validar(d) {
 
 /** Inativar a regra que está em transações: confirma (as transações deixam de ter este CFOP no cálculo). */
 async function confirmarInativacao(d) {
-    if (!registro || d.ativo === "S" || registro.ativo !== "S" || !registro.transacoes.length) return true;
+    if (!registro || d.ativo === "S" || registro.ativo !== "S" || !totalTransacoes(registro)) return true;
     const ok = await Swal.fire({
         icon: "question", title: "Inativar a regra",
-        html: `A regra está em ${registro.transacoes.length} transação(ões). Inativa, ela deixa de valer no cálculo dessas transações.<br><small class="text-muted">${escapar(registro.transacoes.slice(0, 5).map(textoTransacao).join(", "))}</small>`,
+        html: `A regra está em ${totalTransacoes(registro)} transação(ões). Inativa, ela deixa de valer no cálculo dessas transações.<br><small class="text-muted">${escapar(registro.transacoes.slice(0, 5).map(textoTransacao).join(", "))}${linhaItensOcultos(registro.transacoes_ocultas, "transacoes", registro.transacoes.length > 0)}</small>`,
         showCancelButton: true, confirmButtonText: "Inativar", cancelButtonText: "Voltar", confirmButtonColor: "#1e1d3f",
     });
     return ok.isConfirmed;
@@ -215,7 +220,7 @@ export function iniciarFormulario(modo) {
             return;
         }
         // Regra que está em transações não troca de sentido (a API também recusa)
-        if (registro && registro.transacoes.length) {
+        if (registro && totalTransacoes(registro)) {
             $("#ent_sai").prop("disabled", true).closest(".form-group").attr("title", "A regra está em transações: não pode trocar de entrada para saída.");
         }
         $("#ent_sai, #dominio").on("change", atualizarCfops);

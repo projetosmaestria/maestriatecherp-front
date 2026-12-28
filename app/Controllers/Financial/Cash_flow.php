@@ -10,7 +10,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Financeiro > Movimento de contas > Fluxo de caixa (TForm_FluxoCaixa do SAX desktop). Previsto (títulos em aberto pela
  * data prevista, cheques, cartões e, opcionalmente, pedidos) ou realizado (regra da view do desktop), dia a dia, com o
  * saldo acumulado a partir do saldo das contas. Dados pela API /fluxo_caixa; a tela só monta e exporta.
- * Permissão 150.01. O painel "Fluxo de caixa realizado" do CRM e BI (Crm\Cash_flow) continua à parte.
+ * Permissão 150.01. O painel "Fluxo de caixa realizado" do BI (Crm\Cash_flow) continua à parte.
  */
 class Cash_flow extends BaseController
 {

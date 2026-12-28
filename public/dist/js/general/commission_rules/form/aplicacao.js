@@ -2,6 +2,7 @@ import { api_get } from "../../../helpers/api/get.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { buscarFornecedor, textoFornecedor } from "../../../helpers/buscas/fornecedor.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
+import { avisoItensOcultos } from "../../../helpers/itens_ocultos.js";
 
 /*
  * Aplicação da regra de comissão (as abas de "Condição: Cadastros" do TCad_RegraComis): uma seção por dimensão
@@ -23,7 +24,7 @@ function resumo(dim) {
     const a = estado[dim.chave];
     if (a.tipo !== "E") return { texto: meta.aplicacoes[a.tipo] || a.tipo, especifica: false };
     const lista = definicaoLista(dim, a.lista);
-    return { texto: `Específica: ${a.itens.length} em ${lista.rotulo.toLowerCase()}`, especifica: true };
+    return { texto: `Específica: ${a.itens.length + a.ocultas} em ${lista.rotulo.toLowerCase()}`, especifica: true };
 }
 
 function atualizarCabecalho(dim) {
@@ -109,6 +110,7 @@ function htmlDimensao(dim) {
                             ${leitura ? "" : `<button type="button" class="btn btn-sm btn-outline-primary dim-adicionar"><i class="fas fa-plus mr-1"></i> Adicionar</button>`}
                         </div>
                         <div class="table-responsive"><table class="table table-sm grid-padrao itens-dimensao mb-0"><tbody></tbody></table></div>
+                        <p class="ajuda dim-ocultas mb-0"></p>
                     </div>
                 </div>
             </div>
@@ -121,6 +123,7 @@ function mostrarPartes(dim) {
     $d.find(".dim-especifica, .dim-lista-campo").toggle(a.tipo === "E");
     $d.find(".dim-condicional").toggle(a.tipo === "C");
     $d.find(".itens-dimensao tbody").html(htmlItens(dim));
+    $d.find(".dim-ocultas").toggle(a.ocultas > 0).text(a.ocultas ? avisoItensOcultos(a.ocultas, dim.chave) : "");
     $d.find(".dim-qtd").text(`${a.itens.length} ${a.itens.length === 1 ? "item" : "itens"} em ${definicaoLista(dim, a.lista).rotulo.toLowerCase()}`);
     atualizarCabecalho(dim);
 }
@@ -205,6 +208,8 @@ export async function iniciarAplicacao({ meta: m, aplicacao = {}, modo, aoAltera
             lista: a.lista && dim.listas[a.lista] ? a.lista : dim.padrao_lista || "",
             itens: (a.itens || []).map((x) => ({ ...x })),
             condicional: { ...(a.condicional || {}) },
+            // Itens de empresas não liberadas ao usuário: só a quantidade; a cópia nasce sem eles
+            ocultas: modo === "create" ? 0 : Number(a.ocultas) || 0,
         };
     });
     const cp = estado.produtos.condicional;

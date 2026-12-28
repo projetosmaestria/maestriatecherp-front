@@ -35,6 +35,17 @@
         try { localStorage.setItem(`${PREFIXO}_${chave}`, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ }
     }
 
+    // O CRM e o BI eram um módulo só (6): os favoritos e recentes dos painéis passam para o módulo BI (14)
+    ["favoritos", "recentes"].forEach((lista) => {
+        const chaves = ler(lista, []);
+        if (!Array.isArray(chaves)) return;
+        const novas = chaves.map((c) => {
+            const noBi = typeof c === "string" && c.startsWith("6|") ? `14|${c.slice(2)}` : "";
+            return noBi && !POR_CHAVE.has(c) && POR_CHAVE.has(noBi) ? noBi : c;
+        });
+        if (novas.some((c, i) => c !== chaves[i])) gravar(lista, [...new Set(novas)]);
+    });
+
     const urlTela = (t) => `${BASE}/modulos/ir/${t.m}?tela=${encodeURIComponent(t.rota)}`;
     const caminho = (t) => [t.modulo, t.grupo].filter(Boolean).join(" › ");
 

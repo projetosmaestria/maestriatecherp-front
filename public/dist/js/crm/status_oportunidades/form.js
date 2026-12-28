@@ -3,7 +3,7 @@ import { iniciarHistorico } from "../../helpers/historico.js";
 import { corDoTexto } from "../../general/status/utils/cores.js";
 
 /*
- * Cadastro de CRM e BI > Configurações > Status de oportunidades (1049; um módulo para os três modos).
+ * Cadastro de CRM > Configurações > Status de oportunidades (1049; um módulo para os três modos).
  * Nome obrigatório e único (sem diferenciar maiúsculas), cor única e a situação: continua aberta ou encerra a
  * oportunidade. A API confere de novo (422 com nome ou cor repetidos).
  */

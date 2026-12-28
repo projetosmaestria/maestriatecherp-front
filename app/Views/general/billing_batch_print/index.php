@@ -35,7 +35,7 @@
 </div>
 
 <?php $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios'); ?>
-<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= avisos_acoes_faturamento() ?>>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" data-precode-empresas="<?= implode(',', \App\Controllers\Param\Integracoes::empresasCom('precode')) ?>" <?= avisos_acoes_faturamento() ?>>
     <div class="container-fluid">
         <div class="card mb-0">
             <div class="card-body pb-2">

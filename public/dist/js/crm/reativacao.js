@@ -9,7 +9,7 @@ import { ligarAcoesCliente } from "../general/clients/utils/acoes.js";
 import { telefoneValido, textoValido } from "../general/clients/utils/listagem.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Reativação de clientes (GET /clientes_reativacao, /lista e /opcoes).
+ * CRM > Carteira de clientes > Reativação de clientes (GET /clientes_reativacao, /lista e /opcoes).
  * Indicadores e gráficos da carteira pelos dias sem comprar (regra única de compra da API: notas de saída não
  * canceladas das empresas liberadas) e a lista "Clientes para reativar" (grid com seleção, prévia do cliente,
  * mensagem pelo MaestriaTech Chat, Alteração dinâmica e exportação). Filtros guardados na sessão do navegador.
@@ -165,7 +165,7 @@ function desenharKpis(d) {
         kpi("fa-redo", "Reativados", inteiro(i.reativados), `no período: ${seletor}`, COR.ativo,
             `Voltaram a comprar depois de mais de ${p.dias_inativo} dias parados${i.reativados_valor ? ` · ${brl(i.reativados_valor)}` : ""}.`),
     ].join(""));
-    $("#rc_nota_kpis").text(`Compra = nota fiscal de saída não cancelada emitida até hoje para o cliente, só nas empresas liberadas para você (quem comprou só em outra empresa aparece como "nunca comprou"). Ativo até ${p.dias_risco} dias, em risco até ${p.dias_inativo}, inativo acima (Empresas > Parâmetros da empresa > CRM e BI).`);
+    $("#rc_nota_kpis").text(`Compra = nota fiscal de saída não cancelada emitida até hoje para o cliente, só nas empresas liberadas para você (quem comprou só em outra empresa aparece como "nunca comprou"). Ativo até ${p.dias_risco} dias, em risco até ${p.dias_inativo}, inativo acima (Empresas > Parâmetros da empresa > CRM: reativação de clientes).`);
 }
 
 function barrasHorizontais(id, lista, rotulo) {

@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Tela inicial de Vendas (sales/home e sales/dashboard) e, com $crm, o Dashboard de vendas do CRM e BI
+// Tela inicial de Vendas (sales/home e sales/dashboard) e, com $crm, o Dashboard de vendas do BI
 // (crm/sales_dashboard: só o painel, sem as ações de vendas). O visual fica todo em dist/css/vendas_home_nova.css,
 // escopado em .vendas-nova.
 $crm = !empty($crm);
@@ -26,7 +26,7 @@ $atalhos = [
             </div>
         </header>
 
-        <?php if (!$crm): // No CRM e BI só o painel, sem as ações e atalhos de vendas ?>
+        <?php if (!$crm): // No BI só o painel, sem as ações e atalhos de vendas ?>
         <section class="vn-acoes" aria-label="Ações de vendas">
             <div class="vn-criar">
                 <a <?= bloqueio_permissao('017.05') ?> href="<?= base_url('sales/budget') ?>" class="vn-botao-criar"><i class="fas fa-plus" aria-hidden="true"></i>Novo orçamento</a>

@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../helpers/datatable_idioma.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Segmentação de clientes (GET /clientes_vendas).
+ * BI > Vendas e Faturamento > Segmentação de clientes (GET /clientes_vendas).
  * Pareto/curva ABC por cliente, faturamento mensal × média, top 10 produtos e o quadro do cliente escolhido
  * (clique na linha do ranking). Filtros guardados na sessão do navegador; exportação no servidor.
  */

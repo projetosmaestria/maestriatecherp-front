@@ -63,12 +63,11 @@
 @keyframes empresa-troca-girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #empresaTrocaCobertura .girando { animation-duration: 3s; } }
 
-/* Celular: só o ícone, e a lista na largura da tela */
+/* Celular: o nome cortado no espaço que sobrar (também para quem não troca), e a lista na largura da tela */
 @media (max-width: 767.98px) {
-    .empresa-troca-fixa { display: none; }
     .empresa-troca { position: static; }
+    .empresa-troca-fixa { gap: 5px; }
     .empresa-troca-botao { gap: 5px; padding: 0 9px; }
-    .empresa-troca-botao .empresa-troca-nome { display: none; }
     .empresa-troca-painel { top: 100%; left: 8px; right: 8px; width: auto; max-width: none; }
     .empresa-troca-busca input { font-size: 1rem; }
     .empresa-troca-lista li { padding: 10px; }

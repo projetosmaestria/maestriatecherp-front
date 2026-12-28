@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Financeiro > Contas a receber: títulos pelo vencimento — a receber, recebido, a vencer, vencido,
+ * BI > Financeiro > Contas a receber: títulos pelo vencimento — a receber, recebido, a vencer, vencido,
  * provisão e inadimplência, comparados com o mês anterior, mês a mês, por plano, forma e tipo de recebimento,
  * posição de hoje por atraso e maiores devedores (GET /analise_contas_receber).
  * Permissão 102 - Recebimentos (Lançamentos/baixas): .01 Consultar (também para exportar); a API aplica

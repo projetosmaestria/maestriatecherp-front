@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { linhaItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade, seloSituacao } from "./listagem.js";
 
@@ -57,7 +58,9 @@ function desenhar(d, tela) {
                 linha("Operação", escapar(tx.condicoes)), linha("Emitente", escapar(tx.emitente)), linha("Destinatário", escapar(tx.destinatario)),
             ].join("")),
             bloco("Aplicação", [linha("Produtos", textoProdutos(d.produtos, tela)), linha("Serviços", textoServicos(d.servicos, tela))].join("")),
-            bloco("Transações", d.transacoes.length ? textoItens(d.transacoes, textoTransacao) : '<span class="text-muted">Nenhuma transação lista esta regra.</span>'),
+            bloco("Transações", d.transacoes.length || d.transacoes_ocultas
+                ? textoItens(d.transacoes, textoTransacao) + linhaItensOcultos(d.transacoes_ocultas, "transacoes", d.transacoes.length > 0)
+                : '<span class="text-muted">Nenhuma transação lista esta regra.</span>'),
             d.aplicacao ? bloco("Texto da aplicação", `<p class="small mb-0" style="white-space: pre-line">${escapar(d.aplicacao)}</p>`) : "",
         ].join(""),
         rodape: rodapePrevia({

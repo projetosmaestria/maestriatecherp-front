@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Financeiro > Cartões: lançamentos de cartão de crédito e débito (os do Movimento de cartões do desktop)
+ * BI > Financeiro > Cartões: lançamentos de cartão de crédito e débito (os do Movimento de cartões do desktop)
  * pela data de lançamento ou de crédito — valor bruto, líquido, taxas, recebido, a receber e atrasado comparados com
  * o mês anterior, mês a mês, por cartão, por conta, crédito × débito, agenda das próximas semanas, atrasados por
  * faixa e a lista dos lançamentos (GET /analise_cartoes e /analise_cartoes/lancamentos).

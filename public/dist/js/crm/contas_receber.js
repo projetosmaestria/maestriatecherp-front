@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Financeiro > Contas a receber (GET /analise_contas_receber).
+ * BI > Financeiro > Contas a receber (GET /analise_contas_receber).
  * Títulos pelo vencimento: indicadores comparados com o mês anterior, mês a mês, por plano, forma e tipo de
  * recebimento, posição de hoje por faixa de atraso e maiores devedores.
  */

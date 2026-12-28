@@ -2192,7 +2192,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (typeof is_pag_unica !== 'undefined' && is_pag_unica) {
                 location.href = (typeof base_url !== 'undefined' ? base_url.replace(/\/$/, '') : '') + '/auth/logout';
             } else {
-                // Aberto pelo CRM e BI volta para o CRM; pelo módulo Vendas, para a tela inicial de Vendas
+                // Aberto pelo BI volta para o Dashboard de vendas do BI; pelo módulo Vendas, para a tela inicial de Vendas
                 location.href = base_url + (location.pathname.indexOf('/crm/') !== -1 ? 'crm/home' : 'sales/dashboard');
             }
         });

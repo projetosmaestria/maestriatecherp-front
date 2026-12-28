@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Compras e Estoque > Evolução do estoque (GET /evolucao_estoque).
+ * BI > Compras e Estoque > Evolução do estoque (GET /evolucao_estoque).
  * Indicadores com a comparação com o mês anterior, gráfico dos 12 meses (valor em barras e quantidade em linha),
  * distribuição por setor, marca, fornecedor e grupo (clique filtra) e os produtos de maior valor.
  */

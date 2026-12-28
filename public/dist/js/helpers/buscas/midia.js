@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de mídia do CRM única do Maestria ERP (CRM e BI > Cadastros > Mídias, API /crm_midia): toda tela que escolhe uma
+ * Busca de mídia do CRM única do Maestria ERP (CRM > Cadastros > Mídias, API /crm_midia): toda tela que escolhe uma
  * mídia usa este módulo, para o modal ser igual em todo lugar.
  *
  *   buscarMidia({ titulo, aoSelecionar, aoLimpar, temValor, params })   abre o modal (só as ativas por padrão)

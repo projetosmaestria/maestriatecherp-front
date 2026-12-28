@@ -120,7 +120,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                 </form>
                 <div id="painel_filtro_avancado" class="filtro-avancado"></div>
                 <div id="etiquetas_filtro_avancado" class="fa-etiquetas d-none"></div>
-                <?php // Clientes vindos de outra tela (ex.: CRM e BI > Reativação de clientes): selecionados ou os filtros de lá ?>
+                <?php // Clientes vindos de outra tela (ex.: CRM > Reativação de clientes): selecionados ou os filtros de lá ?>
                 <div id="origem_filtro" class="fa-etiquetas d-none" aria-live="polite"></div>
             </div>
             <div class="card-body pt-0">
