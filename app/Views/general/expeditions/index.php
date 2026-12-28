@@ -56,7 +56,7 @@ $busca = fn(string $id, string $rotulo, string $classe = 'col-12 col-md-6', stri
     </div>
 </div>
 
-<div class="content tela" <?= bloqueio_permissao('356.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('356.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('356.06', 'data-aviso-entregar') ?> <?= bloqueio_permissao('356.06', 'data-aviso-aguardar') ?>>
+<div class="content tela" <?= bloqueio_permissao('356.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('356.04', 'data-aviso-excluir') ?> <?= bloqueio_permissao('356.06', 'data-aviso-entregar') ?> <?= bloqueio_permissao('356.06', 'data-aviso-aguardar') ?> <?= bloqueio_permissao('356.05', 'data-aviso-canhotos') ?> <?= bloqueio_permissao('033.20', 'data-aviso-recuperar-xml') ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

@@ -27,7 +27,7 @@ const LIMITE_ARQUIVO = 10 * 1024 * 1024;
 let opcoes = {};      // funções da tela (iniciarImportarXml)
 let conferindo = null; // { xml, filial, transacao, itens, pedidos, confirmado, r } enquanto a janela está aberta
 let nota = null;      // XML que está na nota: { xml, filial, transacao, fornecedor, dados, confirmado, parcelas, forma }
-let recebido = null;  // NF-e aberta por Documentos fiscais recebidos (?documento=), até entrar na nota
+let recebido = null;  // NF-e aberta por Documentos fiscais recebidos (?documento=) ou pelas Notas Fiscais Qive (?qive=), até entrar na nota
 let ultima = 0;       // só vale a resposta da última conferência
 
 export const temXml = () => !!nota;
@@ -532,9 +532,9 @@ function aplicarParcelas() {
     $tb.empty().append(novas);
 }
 
-/** NF-e de Documentos fiscais recebidos: busca o XML gravado e confere assim que a transação é escolhida. */
-async function abrirRecebido(id) {
-    const r = await api_requisicao("GET", `/dfe/documentos/${id}/entrada`);
+/** NF-e de Documentos fiscais recebidos ou da Qive: busca o XML na rota e confere assim que a transação é escolhida. */
+async function abrirRecebido(rota) {
+    const r = await api_requisicao("GET", rota);
     if (!r.ok) { avisarErroApi(r, "Não foi possível abrir a NF-e recebida"); return; }
     recebido = r.dados;
     $(".content > .container-fluid").first().prepend(`<div class="alert alert-light border d-flex flex-wrap align-items-center" id="aviso_recebido" role="status" style="gap:.5rem">
@@ -572,6 +572,7 @@ export function iniciarImportarXml(o) {
     $(document).on("change.xml_nota", "#serie", () => { if (nota) documento(); });
     const parcelas = document.getElementById("tb_parcelas");
     if (parcelas) new MutationObserver(aplicarParcelas).observe(parcelas, { childList: true });
-    const documento_recebido = new URLSearchParams(location.search).get("documento");
-    if (/^\d+$/.test(documento_recebido || "")) abrirRecebido(documento_recebido);
+    const url = new URLSearchParams(location.search);
+    if (/^\d+$/.test(url.get("documento") || "")) abrirRecebido(`/dfe/documentos/${url.get("documento")}/entrada`);
+    else if (/^\d{44}$/.test(url.get("qive") || "")) abrirRecebido(`/notas_qive/entrada?${new URLSearchParams({ chave: url.get("qive"), empresa: url.get("empresa") || "", tipo: url.get("tipo") || "" })}`);
 }

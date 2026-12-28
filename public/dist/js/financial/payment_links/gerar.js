@@ -146,7 +146,7 @@ function formulario(c, origem) {
 
         <h6 class="font-weight-bold">Valor</h6>
         ${orcamento ? `<div class="form-row"><div class="form-group col-6 col-md-4">${campoValor("gl_total", "Valor a cobrar", br(c.valor))}</div></div>
-            <p class="ajuda mt-0">Total do ${escapar(c.documento.toLowerCase().replace("orcamento", "registro"))}: ${moeda(c.valor)}. Informe menos para cobrar só uma parte (sinal).</p>` : `
+            <p class="ajuda mt-0">${escapar(c.nome ? `Total ${c.nome.startsWith("OS") ? "da" : "do"} ${c.nome}` : `Total do ${c.documento.toLowerCase().replace("orcamento", "registro")}`)}: ${moeda(c.valor)}. Informe menos para cobrar só uma parte (sinal).</p>` : `
         <div class="custom-control custom-switch mb-2" id="gl_grupo_varios"><input type="checkbox" class="custom-control-input" id="gl_varios"><label class="custom-control-label" for="gl_varios">Juntar outros títulos deste cliente no mesmo link</label></div>
         <div id="gl_avulso"><div class="form-row">
             <div class="form-group col-6 col-md-3">${campoValor("gl_titulo", "Título", br(c.valor), "readonly tabindex='-1'")}</div>
@@ -197,7 +197,8 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
         // O BB Pay aceita o link sem e-mail e celular; o MaestriaTech Pagamentos exige os dois
         $m.find(".gl-contato").toggleClass("d-none", !gateway && !bbpay).find("label").toggleClass("obrigatorio", gateway);
         $m.find(".gl-so-gateway").toggleClass("d-none", !gateway);
-        $m.find("#gl_grupo_nascimento").toggleClass("d-none", !gateway || documentoCnpj());
+        // A API exige a data também para empresa (sem ela no cadastro, é preciso digitar aqui)
+        $m.find("#gl_grupo_nascimento").toggleClass("d-none", !gateway).find("label").text(documentoCnpj() ? "Abertura da empresa" : "Nascimento");
         $m.find("#gl_grupo_parcelas").toggleClass("d-none", !$m.find("#gl_m_CREDITO").is(":checked"));
         $m.find("#gl_avulso").toggleClass("d-none", varios());
         $m.find("#gl_agrupar").toggleClass("d-none", !varios());
@@ -299,7 +300,7 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
         if (forma() === "gateway") {
             exigir(/^\S+@\S+\.\S+$/.test(String(v("gl_email")).trim()), "gl_email", "E-mail do cliente");
             exigir(digitos("gl_celular").length >= 10, "gl_celular", "Celular com DDD");
-            if (!documentoCnpj()) exigir(v("gl_nascimento"), "gl_nascimento", "Data de nascimento (o MaestriaTech Pagamentos exige para pessoa física)");
+            exigir(v("gl_nascimento"), "gl_nascimento", documentoCnpj() ? "Data de abertura da empresa (ou de nascimento do responsável)" : "Data de nascimento");
             exigir($m.find(".gl-metodo:checked").length, "gl_m_" + (c.gateway.metodos[0] || {}).codigo, "Ao menos uma forma de pagamento");
         }
         if (forma() === "bbpay") {
@@ -351,7 +352,7 @@ function ligarFormulario($m, c, { origem, codigo, aoGerar }) {
     mostrar();
 }
 
-/** Abre a janela do link do título (RECEBER) ou do orçamento/pedido (ORCAMENTO). */
+/** Abre a janela do link do título (RECEBER) ou do orçamento, OS ou pedido (ORCAMENTO). */
 export async function abrirGerarLink({ origem, codigo, subtitulo, aoAlterar }) {
     const $m = janela("Link de pagamento", subtitulo || "", "modal-lg");
     let c;

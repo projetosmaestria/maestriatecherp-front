@@ -5,7 +5,12 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { buscarColaborador, textoColaborador } from "../../helpers/buscas/colaborador.js";
+import { buscarOrdemFaturamento } from "../../helpers/buscas/ordem_faturamento.js";
+import { buscarExpedicao } from "../../helpers/buscas/expedicao.js";
 import { escapar, base } from "../../helpers/acoes_registro.js";
+import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { carregarResumo, desenharResumo } from "../../financial/billings/utils/detalhe.js";
+import { ligarAcoesFaturamento } from "../../financial/billings/utils/acoes.js";
 
 /*
  * Venda e Faturamento > Vendas > Impressão em lote (TForm_ImpressaoFatur do desktop): lista os faturamentos por filtros
@@ -238,6 +243,22 @@ $(async function () {
     montarGrid();
     $("#grid-lista").on("change", "#datatable-impressao-fatur input[type=checkbox]", () => setTimeout(atualizarSelecao));
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "faturamentos_impressao_lote", estado: colunasGrid, aoAplicar: montarGrid }));
+
+    // Prévia do faturamento, a mesma do Gerenciador de faturamentos (com o "Mais ações" dele)
+    const previa = criarPainelDetalhe({ chave: "impressao_faturamento_lote", carregar: carregarResumo, desenhar: desenharResumo });
+    ligarPreviaGrid({
+        painel: previa, container: "#grid-lista", grid: "#datatable-impressao-fatur", tabela: () => tabela,
+        abrir: (codigo) => { location.href = `${base()}/financial/billings/view/${encodeURIComponent(codigo)}`; },
+    });
+    ligarAcoesFaturamento();
+    document.addEventListener("faturamento-alterado", () => { tabela.ajax.reload(null, false); if (previa.aberto()) previa.abrir(previa.atual()); });
+
+    // Localizar a ordem de faturamento (faturadas) ou a expedição (abertas), como o "Localizar..." do desktop
+    const localizar = (tipo, campo, buscar, titulo, params) => $(".tela").on("click", `[data-busca=${tipo}]:not([data-sem-permissao])`, () => {
+        buscar({ titulo, params, aoSelecionar: (r) => { $(campo).val(r.codigo_real ?? r.codigo); recarregar(); } });
+    });
+    localizar("ordem", "#filtro_ordem_fatur", buscarOrdemFaturamento, "Ordem de faturamento", { situacoes: "F" });
+    localizar("expedicao", "#filtro_expedicao", buscarExpedicao, "Expedição", { situacoes: "A" });
 
     // Filtros
     let temporizador = null;

@@ -5,6 +5,7 @@ import { consultarApi } from "../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarFiltroAvancado } from "../../helpers/filtro_lista.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar } from "../../helpers/acoes_registro.js";
 
@@ -32,12 +33,14 @@ $(async function () {
     const lerFiltros = () => ({ texto: $("#filtro_texto").val().trim(), ativo: $("#filtro_ativo").val(), forma_lancamento: $("#filtro_forma").val(), layout: $("#filtro_layout").val() });
 
     let tabela = null;
+    const avancado = await ligarFiltroAvancado({ tela: "tipo_lancamento_comissao", recurso: "/tipo_lancamento_comissao", singular: "tipo", plural: "tipos", filtros: lerFiltros, aoAplicar: () => recarregar() });
+    const filtrosDaGrid = () => ({ ...lerFiltros(), ...avancado.parametros() });
     let ordenacao = {};
-    const recarregar = () => { try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ } if (tabela) tabela.ajax.reload(null, false); };
+    const recarregar = () => { avancado.guardar(); try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ } if (tabela) tabela.ajax.reload(null, false); };
     const aoCarregar = (r) => $("#resumo_filtros").text(`${r.total.toLocaleString("pt-BR")} tipo${r.total === 1 ? "" : "s"} de lançamento`);
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: filtrosDaGrid, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "tipo_lancamento_comissao", estado: colunasGrid, aoAplicar: montarGrid }));
@@ -74,7 +77,7 @@ $(async function () {
     $(".filtro-recarrega").on("change", recarregar);
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
-    $("#btnLimparFiltros").on("click", () => { aplicar({}); recarregar(); });
+    $("#btnLimparFiltros").on("click", () => { avancado.limpar(); aplicar({}); recarregar(); });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
@@ -82,7 +85,7 @@ $(async function () {
         const f = lerFiltros();
         const descricao = [f.texto ? `Busca: "${f.texto}"` : "", f.ativo ? (f.ativo === "S" ? "Ativos" : "Inativos") : "", f.forma_lancamento ? $("#filtro_forma option:selected").text() : "",
             f.layout ? `API: ${$("#filtro_layout option:selected").text()}` : ""].filter(Boolean).join(" · ");
-        const params = new URLSearchParams({ ...f, ordem: ordenacao[coluna] || "", direcao, descricao_filtros: descricao });
+        const params = new URLSearchParams({ ...f, ...avancado.parametros({ comTexto: true }), ordem: ordenacao[coluna] || "", direcao, descricao_filtros: descricao });
         abrirExportacao({ url: `${window.base_url || ""}/general/marketplace_commission_types/exportar/${formato}?${params}`, formato, tabela, titulo: "Tipos de lançamento de comissão marketplace" });
     });
 });

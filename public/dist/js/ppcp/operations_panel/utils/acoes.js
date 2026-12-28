@@ -2,6 +2,7 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { itensMenu as montarItens, escapar, base, abrirTelaFiltrada } from "../../../helpers/acoes_registro.js";
 import { buscarRecurso, buscarCelula } from "../../routings/form/buscas.js";
 import { abrirEngenharia } from "./engenharia.js";
+import { etiquetasDaOperacao } from "./etiquetas.js";
 
 /*
  * Menu "Mais ações" de Operações/Apontamentos (botão ▾ da linha, rodapé da prévia e cartão do Kanban), com as ações do
@@ -22,7 +23,11 @@ export function itensMenu(op) {
     return montarItens([
         ["Apontamento", [["apontamento", "fa-barcode", "Abrir apontamento"]]],
         ["Alterar a operação", [["recurso", "fa-cog", "Alterar recurso"], ["celula", "fa-industry", "Alterar célula de trabalho"]]],
-        ["Imprimir", [["etiqueta", "fa-tags", "Imprimir etiqueta"]]],
+        ["Imprimir", [
+            ["etiqueta", "fa-tags", "Imprimir etiqueta"],
+            ["etiqueta_entrada", "fa-sign-in-alt", "Etiquetas das entradas"],
+            ["etiqueta_apontamento", "fa-stopwatch", "Etiquetas dos apontamentos"],
+        ]],
         ["Produção", [
             ["engenharia", "fa-sitemap", "Engenharia do produto"],
             ["transferencia", "fa-dolly", "Solicitar transferência"],
@@ -83,6 +88,12 @@ export function ligarAcoesOperacao({ depoisDeAlterar }) {
                 break;
             case "etiqueta":
                 location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.producao)}`;
+                break;
+            case "etiqueta_entrada":
+                etiquetasDaOperacao(op, "ENTRADA", tituloOp(op));
+                break;
+            case "etiqueta_apontamento":
+                etiquetasDaOperacao(op, "APONTAMENTO", tituloOp(op));
                 break;
             case "engenharia":
                 abrirEngenharia(op.id);

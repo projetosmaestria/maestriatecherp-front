@@ -18,6 +18,12 @@ export function podeTerLink(r) {
     return (tipo === "" || tipo === "1" || tipo === "2") && !SITUACOES_SEM_LINK.includes(String(r.situacao || ""));
 }
 
+/** Pode cobrar por link de pagamento? Orçamento, OS e pedido, não cancelado nem reprovado (a API confere de novo). */
+export function podeCobrarPorLink(r) {
+    if (!r) return true;
+    return ["", "1", "2", "3"].includes(String(r.tipo || "")) && !SITUACOES_SEM_LINK.includes(String(r.situacao || ""));
+}
+
 export async function linkAcao(codigo, corpo) {
     try {
         const resposta = await fetch(`${base()}/general/quotes/link/${encodeURIComponent(codigo)}`, {

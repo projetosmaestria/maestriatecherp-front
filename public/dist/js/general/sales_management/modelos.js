@@ -1,193 +1,252 @@
 import { IDIOMA_DATATABLE } from "../../helpers/datatable_idioma.js";
 import { consultarApi } from "../../helpers/api/consulta.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
+import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarValor, prioridadeColuna } from "../../helpers/colunas_grid.js";
+import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
+import { abrirExportacao } from "../../helpers/exportacao.js";
 import { criarPainelDetalhe, ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
-import { escapar, dataBr } from "../../helpers/acoes_registro.js";
+import { avisoPermissao } from "../../helpers/permissao.js";
+import { escapar, dataBr, base, itensMenu, botaoMaisAcoes } from "../../helpers/acoes_registro.js";
+import { criarCadastro } from "./modelos/cadastro.js";
 
 /*
- * Configuração de Email (/gestao_vendas/modelos), como o TFRM_ConsultaConfiguracaoModelosEmail do desktop: filtros,
- * a lista, a prévia do texto e o cadastro (descrição, empresa, destinatário, formato e o texto com as tags dos dados da
- * empresa e do cliente; a prévia troca as tags por dados de exemplo).
+ * Configuração de Email (/gestao_vendas/modelos), como o TFRM_ConsultaConfiguracaoModelosEmail do desktop: a lista dos
+ * modelos com filtros, colunas e exportação, a prévia do texto e o menu Mais ações. O cadastro fica em modelos/cadastro.js.
  */
 
 const API = "/gestao_vendas/modelos";
+const TELA = "gestao_vendas_modelos";
 const CHAVE_FILTROS = "gestao_vendas_modelos_filtros";
-let tela = null; // opções: empresas, tags, destinatarios, formatos, pode
-let tabela = null;
-let previa = null;
-let editando = null;
+const CHAVE_AVANCADO = "gestao_vendas_modelos_filtro_avancado";
+const MAXIMO_PDF = 2000;
+const DIREITA = new Set(["numero"]);
+const PRIORIDADE = { descricao: 1, empresa: 4, destinatario: 5 };
 
-const lerFiltros = () => ({ texto: $("#filtro_texto").val().trim(), destinatario: $("#filtro_destinatario").val(), empresa: $("#filtro_empresa").val() });
-const lerSalvo = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_FILTROS) || "null"); } catch (e) { return null; } };
-const guardar = () => { try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* sem armazenamento */ } };
-const tag = (codigo, largura) => `»${codigo}[${String(Math.max(0, Math.min(999, Number(largura) || 0))).padStart(3, "0")}]`;
-const radios = (nome, opcoes) => Object.entries(opcoes).map(([v, t]) => `<div class="custom-control custom-radio custom-control-inline">
-    <input type="radio" class="custom-control-input" name="${nome}" id="${nome}_${v}" value="${v}"><label class="custom-control-label" for="${nome}_${v}">${escapar(t)}</label></div>`).join("");
-
-// ---------------------------------------------------------------- prévia (painel)
-
+const ler = (chave) => { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } };
+const guardar = (chave, valor) => { try { sessionStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ } };
+const semVazios = (valores) => Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== "" && v !== null && v !== undefined));
 const linha = (rotulo, valor) => (valor === "" || valor === null || valor === undefined ? "" : `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>`);
 const bloco = (titulo, html) => (html ? `<section class="pd-secao"><h3>${titulo}</h3>${html}</section>` : "");
 
-function desenhar(d) {
-    return {
-        titulo: escapar(d.descricao),
-        subtitulo: `Modelo ${d.id} · ${escapar(tela.destinatarios[d.destinatario])} · ${escapar(tela.formatos[d.formato])}`,
-        corpo: [
-            bloco("Modelo", [linha("Empresa", `${d.empresa} - ${escapar(d.empresa_nome)}`), linha("Cadastro", escapar(dataBr(d.data_cadastro)))].join("")),
-            bloco("Texto", `<div class="texto-modelo">${escapar(d.configuracao)}</div>`
-                + (d.tags_sem_valor.length ? `<div class="small text-muted mt-1">Tags que ficam como estão no envio: ${d.tags_sem_valor.map(escapar).join(", ")}.</div>` : "")),
-        ].join(""),
-        rodape: `
-            ${d.pode.alterar ? `<button type="button" class="btn btn-primary btn-alterar" data-id="${d.id}"><i class="fas fa-pen mr-1"></i>Alterar</button>` : ""}
-            ${d.pode.excluir ? `<button type="button" class="btn btn-outline-danger btn-excluir" data-id="${d.id}"><i class="fas fa-trash-alt mr-1"></i>Excluir</button>` : ""}`,
-    };
-}
-
-// ---------------------------------------------------------------- cadastro
-
-function inserirTag(codigo) {
-    const t = tag(codigo, $("#largura_tag").val());
-    const el = document.getElementById("configuracao");
-    const [ini, fim] = [el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length];
-    el.value = el.value.slice(0, ini) + t + el.value.slice(fim);
-    el.focus();
-    el.setSelectionRange(ini + t.length, ini + t.length);
-}
-
-async function abrirCadastro(id = null) {
-    editando = null;
-    if (id) {
-        const r = await consultarApi(`${API}/${id}`);
-        if (!r.ok) { avisarErroApi(r, "Modelo de e-mail"); return; }
-        editando = r.dados;
-    }
-    const m = editando || { descricao: "", empresa: (tela.empresas[0] || {}).codigo, destinatario: "C", formato: "M", configuracao: "" };
-    $("#titulo_modelo").text(editando ? `Modelo ${editando.id}` : "Novo modelo de e-mail");
-    $("#descricao").val(m.descricao);
-    if (m.empresa && !tela.empresas.some((e) => e.codigo === m.empresa)) $("#empresa").append(`<option value="${m.empresa}">${m.empresa} - ${escapar(m.empresa_nome)}</option>`);
-    $("#empresa").val(m.empresa);
-    $(`#destinatario_${m.destinatario}`).prop("checked", true);
-    $(`#formato_${m.formato}`).prop("checked", true);
-    $("#configuracao").val(m.configuracao);
-    $("#largura_tag").val(0);
-    $('a[href="#aba-texto"]').tab("show");
-    $("#modal-modelo").modal("show");
-}
-
-async function mostrarPrevia() {
-    const r = await api_requisicao("POST", `${API}/previa`, { configuracao: $("#configuracao").val() });
-    if (!r.ok) { avisarErroApi(r, "Prévia"); return; }
-    const html = $("input[name=formato]:checked").val() === "H";
-    $("#previa_texto").toggleClass("d-none", html).text(r.dados.texto);
-    // HTML numa moldura isolada (sandbox sem scripts)
-    $("#previa_html").toggleClass("d-none", !html).attr("srcdoc", html ? r.dados.texto : "");
-}
-
-async function gravar() {
-    const corpo = {
-        descricao: $("#descricao").val().trim(), empresa: Number($("#empresa").val()), destinatario: $("input[name=destinatario]:checked").val(),
-        formato: $("input[name=formato]:checked").val(), configuracao: $("#configuracao").val(),
-    };
-    if (!corpo.descricao) { Swal.fire({ icon: "info", title: "Modelo de e-mail", text: "Favor preencher o campo da descrição!" }); return; }
-    const $b = $("#btnGravar").prop("disabled", true);
-    const r = editando ? await api_requisicao("PUT", `${API}/${editando.id}`, corpo) : await api_requisicao("POST", API, corpo);
-    $b.prop("disabled", false);
-    if (!r.ok) { avisarErroApi(r, "Gravar o modelo"); return; }
-    $("#modal-modelo").modal("hide");
-    toastr["success"](r.dados.message);
-    tabela.ajax.reload(null, false);
-    if (previa.aberto()) previa.abrir(r.dados.id);
-}
-
-async function excluir(id) {
-    const ok = await Swal.fire({
-        icon: "warning", title: "Excluir modelo", html: `Excluir o modelo de e-mail <b>${id}</b>?`,
-        showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
-    });
-    if (!ok.isConfirmed) return;
-    const r = await api_requisicao("DELETE", `${API}/${id}`);
-    if (!r.ok) { avisarErroApi(r, "Excluir o modelo"); return; }
-    toastr["success"](r.dados.message);
-    previa.fechar();
-    tabela.ajax.reload(null, false);
-}
-
-// ---------------------------------------------------------------- lista
-
-function criarTabela() {
-    $("#grid-lista").html(`<table id="datatable-modelos" class="table grid-padrao">
-        <thead><tr><th class="text-right">Código</th><th>Descrição</th><th>Empresa</th><th>Destinatário</th><th>Formato</th><th>Cadastro</th></tr></thead><tbody></tbody></table>`);
-    let pedido = 0;
-    tabela = $("#datatable-modelos").DataTable({
-        responsive: true, autoWidth: false, processing: true, serverSide: true, searching: false, ordering: false, pageLength: 50,
-        lengthMenu: [[25, 50, 100, 300], [25, 50, 100, 300]], language: IDIOMA_DATATABLE,
-        sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
-        columnDefs: [
-            { targets: 0, className: "text-right text-nowrap", responsivePriority: 2 },
-            { targets: 1, responsivePriority: 1 },
-            { targets: [2, 3, 4, 5], className: "text-nowrap", responsivePriority: 3 },
-        ],
-        ajax: (data, callback) => {
-            const meu = ++pedido;
-            consultarApi(API, { ...lerFiltros(), offset: data.start, limit: data.length }).then((r) => {
-                if (meu !== pedido) return;
-                if (!r.ok) { callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] }); $("#resumo_filtros").text(""); avisarErroApi(r, "Modelos de e-mail"); return; }
-                const d = r.dados;
-                $("#resumo_filtros").text(`${d.total.toLocaleString("pt-BR")} modelo${d.total === 1 ? "" : "s"}`);
-                callback({
-                    draw: data.draw, recordsTotal: d.total, recordsFiltered: d.total,
-                    data: d.data.map((m) => [`<b>${m.id}</b>`, escapar(m.descricao), `${m.empresa} - ${escapar(m.empresa_nome)}`, escapar(tela.destinatarios[m.destinatario]),
-                        escapar(tela.formatos[m.formato]), escapar(dataBr(m.data_cadastro)), m.id]),
-                });
-            });
-        },
-    });
-}
-
-function montar(salvo) {
-    const opcoesEmpresa = tela.empresas.map((e) => `<option value="${e.codigo}">${escapar(e.texto)}</option>`).join("");
-    $("#filtro_empresa").append(opcoesEmpresa);
-    $("#empresa").html(opcoesEmpresa);
-    $("#filtro_destinatario").append(Object.entries(tela.destinatarios).map(([v, t]) => `<option value="${v}">${escapar(t)}</option>`).join(""));
-    $("#destinatarios").html(radios("destinatario", tela.destinatarios));
-    $("#formatos").html(radios("formato", tela.formatos));
-    const grupos = { empresa: "Dados da empresa", cliente: "Dados do cliente/fornecedor", outros: "Outros" };
-    $("#tags").html(Object.entries(grupos).map(([g, titulo]) => `<div class="small font-weight-bold mt-2 mb-1">${titulo}</div>
-        <div class="list-group">${Object.entries(tela.tags[g] || {}).map(([c, t]) => `<button type="button" class="list-group-item list-group-item-action btn-tag" data-tag="${c}" title="Inserir a tag ${c}">
-            <code>${c}</code> ${escapar(t)}</button>`).join("")}</div>`).join(""));
-    const f = salvo || {};
-    $("#filtro_texto").val(f.texto || "");
-    $("#filtro_destinatario").val(f.destinatario || "");
-    $("#filtro_empresa").val(f.empresa || "");
-}
-
-function recarregar() {
-    guardar();
-    tabela.ajax.reload();
-}
-
-$(async function () {
+$(async () => {
     const op = await consultarApi(`${API}/opcoes`);
     if (!op.ok) { avisarErroApi(op, "Configuração de Email"); return; }
-    tela = op.dados;
-    montar(lerSalvo());
-    criarTabela();
-    previa = criarPainelDetalhe({
-        chave: "gestao_vendas_modelos",
-        carregar: async (id) => { const r = await consultarApi(`${API}/${id}`); if (!r.ok) throw { status: r.status, mensagem: r.mensagem }; return r.dados; },
-        desenhar,
-    });
-    ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-modelos", tabela: () => tabela, abrir: (id) => previa.abrir(id), chaveLinha: (d) => d[6] });
+    const tela = op.dados; // empresas, tags, destinatarios, formatos, pode
+    let tabela = null;
+    let ordenacao = {};
 
-    $("#filtros").on("change", ".filtro-recarrega", recarregar);
+    // ---------------------------------------------------------------- filtros
+
+    $("#filtro_empresa").append(tela.empresas.map((e) => `<option value="${e.codigo}">${escapar(e.texto)}</option>`).join(""));
+    const rapidos = () => ({ texto: $("#filtro_texto").val().trim(), destinatario: $("#filtro_destinatario").val() || "", empresa: $("#filtro_empresa").val() || "" });
+    const aplicar = (f) => {
+        $("#filtro_texto").val(f.texto || "");
+        $("#filtro_destinatario").val(f.destinatario || "").trigger("change.segmentos");
+        $("#filtro_empresa").val(f.empresa || "");
+        if ($("#filtro_empresa").val() === null) $("#filtro_empresa").val(""); // empresa que deixou de estar liberada
+    };
+    const recarregar = () => {
+        guardar(CHAVE_FILTROS, rapidos());
+        guardar(CHAVE_AVANCADO, filtroAvancado.estado());
+        if (!tabela) return;
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload();
+    };
+    const filtroAvancado = criarFiltroAvancado({
+        tela: TELA, catalogo: `${API}/filtros`, nomeSingular: "modelo", nomePlural: "modelos",
+        painel: "#painel_filtro_avancado", botao: "#btnFiltroAvancado", menuSalvos: "#menu_filtros_salvos", etiquetas: "#etiquetas_filtro_avancado",
+        contar: (definicao) => consultarApi(API, { ...rapidos(), avancado: JSON.stringify(definicao), somente_total: 1 }).then((r) => (r.ok ? Number(r.dados.total) : null)),
+        aoAplicar: recarregar,
+    });
+    const lerFiltros = () => {
+        const definicao = filtroAvancado.definicao();
+        return semVazios({ ...rapidos(), avancado: definicao ? JSON.stringify(definicao) : "" });
+    };
+    const descricaoDosFiltros = () => {
+        const f = rapidos();
+        return [
+            f.texto ? `"${f.texto}"` : "", f.destinatario ? tela.destinatarios[f.destinatario] : "", f.empresa ? `Empresa ${$("#filtro_empresa option:selected").text()}` : "",
+            filtroAvancado.definicao() ? `Filtro avançado: ${filtroAvancado.descricao()}` : "",
+        ].filter(Boolean);
+    };
+
+    // ---------------------------------------------------------------- ações do modelo
+
+    // Só modelos de clientes entram no Enviar Email Personalizado
+    const menu = (m) => itensMenu([
+        ["Modelo", [["alterar", "fa-pen", "Alterar"], ["duplicar", "fa-copy", "Duplicar"],
+            ["enviar", "fa-paper-plane", "Enviar e-mail com este modelo", m.destinatario === "C" ? {} : { indisponivel: "O Enviar Email Personalizado é só para clientes. Este modelo é de fornecedores." }]]],
+        ["Excluir", [["excluir", "fa-trash-alt", "Excluir"]]],
+    ], { atributo: "acao-modelo", codigo: m.id });
+
+    const avisado = (acao) => {
+        const aviso = avisoPermissao(acao);
+        if (aviso) Swal.fire({ icon: "error", title: "Acesso Negado", html: aviso, confirmButtonColor: "#06afa8", confirmButtonText: "Entendi" });
+        return Boolean(aviso);
+    };
+
+    async function excluir(ids) {
+        const varios = ids.length > 1;
+        const ok = await Swal.fire({
+            icon: "warning", title: varios ? `Excluir ${ids.length} modelos` : "Excluir modelo",
+            html: varios ? `Excluir os modelos de e-mail <b>${ids.join(", ")}</b>? A exclusão não pode ser desfeita.` : `Excluir o modelo de e-mail <b>${ids[0]}</b>? A exclusão não pode ser desfeita.`,
+            showCancelButton: true, confirmButtonText: "Excluir", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        });
+        if (!ok.isConfirmed) return;
+        const r = await api_requisicao("DELETE", `${API}/${ids.join(",")}`);
+        if (!r.ok) { avisarErroApi(r, "Não foi possível excluir"); return; }
+        toastr["success"](r.dados.message);
+        if (previa.aberto() && ids.map(String).includes(String(previa.atual()))) previa.fechar();
+        tabela.column(0).checkboxes.deselectAll();
+        tabela.ajax.reload(null, false);
+    }
+
+    const cadastro = criarCadastro({
+        api: API, tela,
+        aoGravar: (m) => {
+            tabela.ajax.reload(null, false);
+            if (previa.aberto()) previa.abrir(m.id);
+        },
+    });
+    const ACOES = {
+        alterar: (id) => cadastro.abrir(id),
+        duplicar: (id) => cadastro.duplicar(id),
+        enviar: (id) => { location.href = `${base()}/general/sales_management/email?modelo=${id}`; },
+        excluir: (id) => excluir([id]),
+    };
+    const abrirCadastro = (id) => { if (!avisado("alterar")) cadastro.abrir(Number(id)); };
+
+    // ---------------------------------------------------------------- prévia
+
+    const previa = criarPainelDetalhe({
+        chave: TELA,
+        carregar: async (id) => { const r = await consultarApi(`${API}/${id}`); if (!r.ok) throw { status: r.status, mensagem: r.mensagem }; return r.dados; },
+        desenhar: (d) => ({
+            titulo: escapar(d.descricao),
+            subtitulo: `Modelo ${d.id} · ${escapar(tela.destinatarios[d.destinatario])} · ${escapar(tela.formatos[d.formato])}`,
+            corpo: [
+                bloco("Modelo", [linha("Empresa", `${d.empresa} - ${escapar(d.empresa_nome)}`), linha("Cadastro", escapar(dataBr(d.data_cadastro)))].join("")),
+                bloco("Texto", `<div class="texto-modelo">${escapar(d.configuracao)}</div>${d.tags_sem_valor.length
+                    ? `<div class="small text-muted mt-1">Tags que ficam como estão no envio: ${d.tags_sem_valor.map(escapar).join(", ")}.</div>` : ""}`),
+            ].join(""),
+            rodape: `
+                <button type="button" class="btn btn-primary btn-abrir-modelo" data-codigo="${d.id}"><i class="fas fa-pen mr-1"></i>Alterar</button>
+                <div class="btn-group dropup">
+                    <button type="button" class="btn btn-light border dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-h mr-1"></i>Mais ações</button>
+                    <div class="dropdown-menu dropdown-menu-right menu-acoes-registro">${menu(d)}</div>
+                </div>`,
+        }),
+    });
+
+    // ---------------------------------------------------------------- grid
+
+    const DESENHOS = {
+        empresa: (m) => `${m.empresa} - ${escapar(m.empresa_nome)}`,
+        destinatario: (m) => escapar(tela.destinatarios[m.destinatario]),
+        formato: (m) => escapar(tela.formatos[m.formato]),
+        tags: (m) => (m.tags_sem_valor.length ? escapar(m.tags_sem_valor.join(", ")) : '<span class="grid-subtitulo">—</span>'),
+    };
+    const desenhar = (m, c) => {
+        if (DESENHOS[c.tipo]) return DESENHOS[c.tipo](m, c);
+        if (c.coluna === "descricao") return `<span class="grid-titulo text-break">${escapar(m.descricao)}</span>`;
+        if (c.coluna === "codigo") return `<span class="grid-numero">${m.id}</span>`;
+        return formatarValor(c, m[c.dado]);
+    };
+    const selecionados = () => tabela.column(0).checkboxes.selected().toArray().map(Number);
+    const atualizarBotaoRemover = () => {
+        const total = selecionados().length;
+        $("#btnRemover").prop("disabled", !total).html(`<i class="fas fa-trash-alt mr-1"></i> Remover${total ? ` (${total})` : ""}`);
+    };
+
+    function montarGrid() {
+        if (tabela) tabela.destroy();
+        const colunas = colunasEscolhidas(colunasGrid);
+        ordenacao = Object.fromEntries(colunas.map((c, i) => [i + 1, c.ordem]).filter(([, ordem]) => ordem));
+        $("#grid-lista").html(`<table id="datatable-modelos" class="table grid-padrao">
+            <thead><tr><th></th>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}<th class="text-right">Ações</th></tr></thead><tbody></tbody></table>`);
+        let pedido = 0;
+        tabela = $("#datatable-modelos").DataTable({
+            responsive: true, autoWidth: false, processing: true, serverSide: true, searching: false, pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [], // pela descrição
+            language: { ...IDIOMA_DATATABLE, emptyTable: "Nenhum modelo com os filtros escolhidos." },
+            sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
+            columnDefs: [
+                { targets: 0, orderable: false, checkboxes: { selectRow: true }, responsivePriority: 3 },
+                ...colunas.map((c, i) => ({
+                    targets: i + 1, orderable: !!c.ordem, responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
+                    className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : c.coluna === "descricao" ? "grid-quebra" : "",
+                })),
+                { targets: colunas.length + 1, orderable: false, className: "text-right text-nowrap", responsivePriority: 2 },
+            ],
+            select: { style: "multi", selector: "td:first-child" },
+            ajax: (data, callback) => {
+                const meu = ++pedido;
+                const [ordem] = data.order || [];
+                const params = { ...lerFiltros(), offset: data.start, limit: data.length, colunas: colunas.map((c) => c.coluna).join(",") };
+                if (ordem && ordenacao[ordem.column]) params.ordem = JSON.stringify([{ campo: ordenacao[ordem.column], ordem: ordem.dir }]);
+                consultarApi(API, params).then((r) => {
+                    if (meu !== pedido) return;
+                    if (!r.ok) {
+                        callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+                        $("#resumo_filtros").text("");
+                        avisarErroApi(r, "Modelos de e-mail");
+                        return;
+                    }
+                    const { total, data: modelos } = r.dados;
+                    $("#resumo_filtros").text([`${total.toLocaleString("pt-BR")} modelo${total === 1 ? "" : "s"}`, ...descricaoDosFiltros()].join(" · "));
+                    callback({
+                        draw: data.draw, recordsTotal: total, recordsFiltered: total,
+                        data: modelos.map((m) => [m.id, ...colunas.map((c) => desenhar(m, c)), `<div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-light border btn-ver" data-codigo="${m.id}" title="Ver a prévia"><i class="fas fa-eye mr-1"></i>Ver</button>${botaoMaisAcoes(menu(m))}</div>`]),
+                    });
+                });
+            },
+        });
+        tabela.on("select deselect draw", atualizarBotaoRemover);
+    }
+
+    aplicar(ler(CHAVE_FILTROS) || {});
+    const [, colunasGrid] = await Promise.all([filtroAvancado.restaurar(ler(CHAVE_AVANCADO)), carregarColunasGrid(TELA)]);
+    montarGrid();
+    ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-modelos", tabela: () => tabela, abrir: abrirCadastro });
+
+    // ---------------------------------------------------------------- eventos
+
     let temporizador = null;
-    $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 400); });
-    $("#btnLimparFiltros").on("click", () => { $("#filtro_texto").val(""); $("#filtro_destinatario, #filtro_empresa").val(""); recarregar(); });
-    $("#btnNovo").on("click", function () { if (!$(this).is("[data-sem-permissao]")) abrirCadastro(); });
-    $(document).on("click", ".btn-alterar", function () { abrirCadastro(Number(this.dataset.id)); });
-    $(document).on("click", ".btn-excluir", function () { excluir(Number(this.dataset.id)); });
-    $("#tags").on("click", ".btn-tag", function () { inserirTag(this.dataset.tag); });
-    $("#link-previa").on("shown.bs.tab", mostrarPrevia);
-    $("#btnGravar").on("click", gravar);
+    $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
+    $("#filtro_destinatario, #filtro_empresa").on("change", recarregar);
+    $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: TELA, estado: colunasGrid, aoAplicar: montarGrid }));
+    $("#btnLimparFiltros").on("click", () => {
+        filtroAvancado.limpar();
+        aplicar({});
+        recarregar();
+        $("#filtro_texto").trigger("focus");
+    });
+    $("#grid-lista").on("change", "input[type=checkbox]", () => setTimeout(atualizarBotaoRemover));
+    $("#grid-lista").on("click", ".btn-ver", function () { previa.abrir(this.dataset.codigo); });
+    $("#btnNovo").on("click", function () { if (!$(this).is("[data-sem-permissao]")) cadastro.abrir(); });
+    $("#btnRemover").on("click", () => { if (!avisado("excluir") && selecionados().length) excluir(selecionados()); });
+    $(document).on("click", ".btn-abrir-modelo", function () { abrirCadastro(this.dataset.codigo); });
+    $(document).on("click", "[data-acao-modelo]", function (e) {
+        e.preventDefault();
+        ACOES[this.dataset.acaoModelo](Number(this.dataset.codigo));
+    });
+    $(".btn-exportar").on("click", function (e) {
+        e.preventDefault();
+        const formato = $(this).data("formato");
+        const total = tabela.page.info().recordsDisplay;
+        if (formato === "pdf" && total > MAXIMO_PDF) {
+            Swal.fire({ icon: "info", title: "Relatório grande para PDF", text: `São ${total.toLocaleString("pt-BR")} modelos. O PDF aceita até ${MAXIMO_PDF.toLocaleString("pt-BR")}: refine a busca ou exporte em XLSX ou CSV.`, confirmButtonColor: "#06afa8" });
+            return;
+        }
+        const [coluna, direcao] = tabela.order()[0] || [];
+        const params = new URLSearchParams({ ...lerFiltros(), colunas: colunasGrid.atuais.join(","), filtros_texto: descricaoDosFiltros().join(" · ") || "Todos os modelos" });
+        if (ordenacao[coluna]) { params.set("ordem", ordenacao[coluna]); params.set("direcao", direcao); }
+        abrirExportacao({ url: `${base()}/general/sales_management/modelos/exportar/${formato}?${params}`, formato, tabela, titulo: "Modelos de e-mail" });
+    });
+
+    // Aberta do Log de usuário: ?abrir=<código> mostra a prévia do modelo
+    const abrir = new URLSearchParams(location.search).get("abrir") || "";
+    if (/^\d+$/.test(abrir)) previa.abrir(abrir);
 });

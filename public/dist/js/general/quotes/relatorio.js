@@ -8,7 +8,7 @@ import { buscarGrupoProduto, textoGrupo } from "../../helpers/buscas/grupo.js";
 import { buscarFornecedor, textoFornecedor } from "../../helpers/buscas/fornecedor.js";
 
 /*
- * Relatório personalizado de orçamentos (botão Imprimir do SAX desktop, TFRM_RelatorioOrcamentos): opções, filtros e
+ * Relatório personalizado de orçamentos e de ordens de serviço (botão Imprimir do SAX desktop, TFRM_RelatorioOrcamentos): opções, filtros e
  * geração (API GET /pedidos_venda/relatorio, arquivo montado por App\Libraries\RelatorioOrcamentos). Até o limite
  * (data-limite, 1.000 registros) o arquivo sai na hora; acima disso é gerado em segundo plano (<rota>/relatorio/agendar
  * + processar) e o sino avisa quando estiver pronto. A listagem pode mandar os filtros dela na URL (Exportar >
@@ -123,8 +123,10 @@ async function carregarOpcoes() {
     ]);
     const listaEmpresas = empresas && Array.isArray(empresas.data) ? empresas.data : [];
     listaEmpresas.forEach((e) => $("#filial").append(new Option(`${e.codigo} - ${e.nome_fantasia || e.razao_social}`, e.codigo)));
-    const campo = TELA === "pedidos" ? "exibir_em_pedidos" : "exibir_em_orcamentos";
-    (status && Array.isArray(status.data) ? status.data : []).filter((s) => s[campo] !== "N")
+    // A OS entra nas duas fases (em aberto e já como pedido): vale o status exibido em qualquer uma das telas
+    const doRelatorio = (s) => (TELA === "os" ? s.exibir_em_orcamentos !== "N" || s.exibir_em_pedidos !== "N"
+        : s[TELA === "pedidos" ? "exibir_em_pedidos" : "exibir_em_orcamentos"] !== "N");
+    (status && Array.isArray(status.data) ? status.data : []).filter(doRelatorio)
         .forEach((s) => $("#status").append(new Option(s.situacao === "False" ? `${s.descricao} (inativo)` : s.descricao, s.codigo)));
     (tipos && Array.isArray(tipos.data) ? tipos.data : []).forEach((t) => $("#tipo_pedido").append(new Option(`${t.codigo} - ${t.descricao || t.tipo}`, t.codigo)));
 }
@@ -147,6 +149,15 @@ function guardar() {
         $form.find(".rel-busca-texto").each(function () { valores[this.id] = this.value; });
         sessionStorage.setItem(CHAVE, JSON.stringify(valores));
     } catch (e) { /* armazenamento indisponível */ }
+}
+
+/** OS: como no desktop, o relatório abre no mês atual (sem filtros guardados nem trazidos da listagem). */
+function periodoInicial() {
+    if (TELA !== "os" || listagem || sessionStorage.getItem(CHAVE)) return;
+    const hoje = new Date();
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    $("#data_inicio").val(iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)));
+    $("#data_fim").val(iso(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)));
 }
 
 function restaurar() {
@@ -269,6 +280,7 @@ async function gerar(formato) {
 
 $(async function () {
     await carregarOpcoes();
+    periodoInicial();
     restaurar();
     aplicarListagem();
     // Sem 017.47 / 019.26: o vendedor é o usuário logado, fixo

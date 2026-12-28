@@ -1285,7 +1285,8 @@ $campoBusca = function (string $nome, string $rotulo, $codigo, $texto, array $op
                                 <a class="dropdown-item" href="#" id="btnAtualizarValores" <?= bloqueio_permissao('017.70') ?>><i class="fas fa-sync-alt fa-fw mr-2"></i>Atualizar custos e valores</a>
                             <?php endif ?>
                             <?php $semEtiqueta = has_permission('322.01') || has_permission('017.27') ? '' : bloqueio_permissao('017.27'); /* etiquetas: 322.01 ou 017.27 */ ?>
-                            <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i>Imprimir etiquetas</a>
+                            <?php if ($tela === 'os'): ?><a class="dropdown-item" href="#" id="btnEtiquetaOs" <?= bloqueio_permissao('017.27') ?>><i class="fas fa-tools fa-fw mr-2"></i>Etiqueta da ordem de serviço</a><?php endif ?>
+                            <a class="dropdown-item" href="#" id="btnEtiquetas" <?= $semEtiqueta ?>><i class="fas fa-tags fa-fw mr-2"></i><?= $tela === 'os' ? 'Etiquetas com modelo de pedido' : 'Imprimir etiquetas' ?></a>
                             <?php if ($tela === 'pedidos'): ?><a class="dropdown-item" href="#" id="btnEtiquetasCaixas" <?= $semEtiqueta ?>><i class="fas fa-box fa-fw mr-2"></i>Etiquetas das caixas da separação</a><?php endif ?>
                             <?php if ($registro->situacao !== 'CA'): ?>
                                 <a class="dropdown-item" href="#" data-acao="status" <?= bloqueio_permissao($ehContrato ? '017.56' : '017.53') ?>><i class="fas fa-tag fa-fw mr-2"></i>Alterar status</a>

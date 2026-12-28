@@ -13,6 +13,7 @@
             </div>
             <div class="modal-body">
                 <p class="mb-2" id="entrega_resumo"></p>
+                <div class="alert alert-info small d-none" id="entrega_sem_caixas">A empresa exige separar as caixas antes da entrega, mas as notas desta expedição não têm nenhuma caixa. A entrega está liberada.</div>
                 <h6 class="mt-2">Notas com a entrega informada <span class="badge badge-success contagem" id="entrega_qtd_entregues">0</span></h6>
                 <div class="table-responsive lista-entrega mb-3">
                     <table class="table table-sm mb-0">

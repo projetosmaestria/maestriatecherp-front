@@ -642,6 +642,11 @@ const REGISTRO_PREVIA = {
     GRADE: ["Código da grade", "grade"],
     SERIE_LOTE: ["Código interno da série/lote", "série/lote"],
     VEICULO: ["Código do veículo", "veículo"],
+    ORDEM_SERVICO: ["Número da ordem de serviço", "ordem de serviço"],
+    RECEBIMENTO: ["Código do título a receber", "título"],
+    ENTRADA: ["Código da entrada (o que aparece na etiqueta e na escolha das entradas da operação)", "entrada"],
+    APONTAMENTO: ["Código do apontamento (o que aparece na escolha dos apontamentos da operação)", "apontamento"],
+    ORDEM_PRODUCAO: ["Número da ordem de produção", "ordem de produção"],
 };
 
 async function previaDocumento() {

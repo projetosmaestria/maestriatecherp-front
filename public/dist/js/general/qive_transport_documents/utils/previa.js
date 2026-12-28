@@ -1,10 +1,11 @@
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { escapar, base, moeda, dataBr } from "../../../helpers/acoes_registro.js";
 import { consultarApi, seloSax } from "./listagem.js";
+import { botaoFaturar } from "./faturar.js";
 
 /*
  * Prévia do conhecimento (GET /cte_qive/conhecimento): dados do CT-e, as partes, os valores, o faturamento no Maestria ERP e a
- * conferência que o SAX desktop faz antes de faturar (remetente e transportadora como fornecedores, destinatário como
+ * conferência antes de faturar (remetente e transportadora como fornecedores, destinatário como
  * cliente), com o XML para baixar.
  */
 
@@ -29,8 +30,8 @@ function conferencia(c) {
             </div>
         </div>`).join("");
     const situacao = c.pronto
-        ? '<div class="alert alert-success py-1 px-2 small mb-2"><i class="fas fa-check mr-1"></i>Pronto para faturar no SAX desktop.</div>'
-        : `<div class="alert alert-warning py-1 px-2 small mb-2">${c.pendencias.map(escapar).join("<br>")}<br>O SAX desktop não fatura o conhecimento enquanto faltar o cadastro.</div>`;
+        ? '<div class="alert alert-success py-1 px-2 small mb-2"><i class="fas fa-check mr-1"></i>Pronto para faturar.</div>'
+        : `<div class="alert alert-warning py-1 px-2 small mb-2">${c.pendencias.map(escapar).join("<br>")}<br>Cadastre o que falta e confira de novo antes de lançar o frete.</div>`;
     return `${situacao}${itens}`;
 }
 
@@ -62,7 +63,7 @@ function desenhar(d) {
             parte("Destinatário", p.destinatario),
             bloco("Conferência para faturar", conferencia(d.conferencia)),
         ].join(""),
-        rodape: `<a href="${base()}/general/qive_transport_documents/xml?${xml}" class="btn btn-primary"><i class="fas fa-file-code mr-1"></i>Baixar XML</a>`,
+        rodape: `${botaoFaturar(r)} <a href="${base()}/general/qive_transport_documents/xml?${xml}" class="btn ${r.nota_sax ? "btn-primary" : "btn-light border"}"><i class="fas fa-file-code mr-1"></i>Baixar XML</a>`,
     };
 }
 

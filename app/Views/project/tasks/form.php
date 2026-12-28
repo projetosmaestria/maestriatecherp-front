@@ -324,4 +324,6 @@ $numero = function (string $campo, string $rotulo, string $placeholder) use ($bl
         </form>
     </div>
 </div>
+<?= $this->include('includes/modelo_historico') ?>
+
 <?= $this->endSection() ?>

@@ -64,6 +64,7 @@ $avisosAcoes = [
     // Etapa 2: efetuar contato, retorno e telefone/e-mail (482.10 vale para os clientes de outros vendedores)
     'contatos' => '482.01', 'contatos-novo' => '482.02', 'contatos-excluir' => '482.04', 'contatos-outros' => '482.10',
     'telefone-email' => '479.09',
+    'observacoes' => '001.10', 'observacoes-novo' => '001.19', 'observacoes-excluir' => '001.20',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 if (!has_permission('019.03') && !has_permission('019.04')) {

@@ -9,8 +9,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 /**
  * Venda e Faturamento > Vendas > Conhecimentos de Transporte Qive (TFrmPesquisaCTeQive do desktop): consulta os CT-e
  * da empresa na Qive por período e tipo (tomador ou não tomador), com o faturamento já lançado no Maestria ERP, a prévia com a
- * conferência do faturamento e o XML. Os dados e as regras ficam na API /cte_qive; nada é gravado. O faturamento
- * continua no SAX desktop.
+ * conferência do faturamento e o XML. Os dados e as regras ficam na API /cte_qive; "Faturar selecionados" lança o
+ * frete de um ou vários, como em Documentos fiscais recebidos (exige também a 032.01).
  *
  * Permissão: 433.115 (Conhecimentos de Transporte Qive), a do menu do desktop, para tudo (consulta, XML e exportação).
  */
@@ -55,11 +55,13 @@ class Qive_transport_documents extends BaseController
         if ($negado = $this->semPermissao()) {
             return $negado;
         }
+        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
         );
         $this->scripts_m[] = '/dist/js/general/qive_transport_documents/index.js';
         $this->context['styles'] = $this->styles;

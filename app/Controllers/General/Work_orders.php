@@ -26,4 +26,21 @@ class Work_orders extends BaseController
     public function exportarItens($formato = 'xlsx') {
         return ListagemVendas::exportarItens('os', (string) $formato, $this->request);
     }
+
+    /** Relatório de ordens de serviço (relatorioOrdemServico.fr3 do desktop, 017.08): página, geração na hora e em segundo plano. */
+    public function relatorio() {
+        return \App\Libraries\RelatorioOrcamentos::pagina('os', $this->request);
+    }
+
+    public function relatorioGerar($formato = 'pdf') {
+        return \App\Libraries\RelatorioOrcamentos::gerarNaHora('os', (string) $formato, $this->request);
+    }
+
+    public function relatorioAgendar() {
+        return \App\Libraries\RelatorioOrcamentos::agendar('os', $this->request);
+    }
+
+    public function relatorioProcessar($id) {
+        return \App\Libraries\RelatorioOrcamentos::processar('os', (int) $id);
+    }
 }

@@ -36,7 +36,7 @@
     </div>
 </div>
 
-<div class="content tela">
+<div class="content tela" <?= bloqueio_permissao('032.01', 'data-aviso-faturar') ?>>
     <div class="container-fluid">
         <div class="card d-none" id="sem_integracao">
             <div class="card-body">
@@ -93,6 +93,9 @@
                     </div>
                     <div class="tela-resumo tn-resumo" id="resumo_filtros" aria-live="polite"></div>
                     <div class="form-group filtro-botoes">
+                        <button <?= bloqueio_permissao('032.01') ?> type="button" id="btnFaturar" class="btn btn-outline-primary" disabled title="Lançar o frete dos conhecimentos selecionados">
+                            <i class="fas fa-file-import mr-1"></i> <span>Faturar selecionados</span>
+                        </button>
                         <button type="button" id="btnColunasGrid" class="btn btn-outline-secondary" title="Escolher as colunas da grid (vale só para você)">
                             <i class="fas fa-columns mr-1"></i> Colunas
                         </button>
@@ -103,7 +106,7 @@
                 </form>
 
                 <div class="alert alert-warning py-2 d-none" id="aviso_consulta" role="status"></div>
-                <p class="ajuda mb-0 mt-1">Os conhecimentos de transporte (CT-e) vêm da Qive. A barra verde à esquerda marca os já faturados no Maestria ERP. Clique num conhecimento para ver as partes, os valores, a conferência do faturamento e baixar o XML. Para faturar, use o SAX desktop (<b>Faturar selecionados</b>, em Vendas &gt; Conhecimentos de Transporte Qive).</p>
+                <p class="ajuda mb-0 mt-1">Os conhecimentos de transporte (CT-e) vêm da Qive. A barra verde à esquerda marca os já faturados no Maestria ERP. Clique num conhecimento para ver as partes, os valores, a conferência do faturamento e baixar o XML. Para lançar no Maestria ERP, marque os conhecimentos e use <b>Faturar selecionados</b>.</p>
             </div>
             <div class="card-body pt-0">
                 <div id="grid-lista"></div>

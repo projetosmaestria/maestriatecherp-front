@@ -42,30 +42,6 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
     };
 </script>
 <style>
-    :root {
-        --primary-color: #1e1d3f;
-        --secondary-color: #2ecc71;
-        --danger-color: #e74c3c;
-        --warning-color: #f39c12;
-        --dark-color: #34495e;
-        --light-color: #ecf0f1;
-        --info-color: #1abc9c;
-        --purple-color: #9b59b6;
-    }
-
-    /* Barra de filtros no mesmo cartão das telas novas (raio, borda e sombra de telas_nova.css) */
-    .filter-bar {
-        background-color: #fff;
-        border-radius: var(--tn-raio, 12px);
-        padding: 16px 18px;
-        margin-bottom: 20px;
-        box-shadow: var(--tn-sombra), 0 0 0 1px var(--tn-borda);
-    }
-
-    .card {
-        margin-bottom: 20px;
-    }
-
     .loading-overlay {
         position: fixed;
         top: 0;
@@ -212,6 +188,12 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
         color: #ffffff !important;
         box-shadow: none !important;
     }
+    .dv-considerar { display: flex; flex-wrap: wrap; gap: 4px 16px; align-self: center; }
+
+    /* celular: medidor da meta embaixo dos valores */
+    @media (max-width: 575.98px) {
+        .dv-faturamento > .col-7, .dv-faturamento > .col-5 { flex: 0 0 100%; max-width: 100%; }
+    }
 </style>
 
 <!-- Overlay de Carregamento -->
@@ -222,135 +204,87 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
     </div>
 </div>
 
-<div class="content-header">
+<div class="content tela">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Dashboard Vendedores</h1>
+        <header class="tela-cabecalho">
+            <div class="tn-titulo">
+                <h1>Dashboard de vendedores</h1>
+                <p>Faturamento, metas, pedidos e clientes atendidos no mês, por vendedor</p>
             </div>
-            <div class="col-sm-6 text-sm-right">
+            <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-dashboard-de-vendedores', 'o dashboard de vendedores') ?>
             </div>
-        </div>
-    </div>
-</div>
+        </header>
 
-<!-- Conteúdo Principal -->
-<div class="content">
-    <div class="container-fluid">
-        <!-- Filtros -->
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <!-- Barra de Filtros -->
-                <div class="filter-bar">
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group mb-0">
-                                <label for="filial">Filial</label>
-                                <select class="form-control select2" id="filial" name="filiais">
-                                    <option value="">Todas as filiais</option>
-                                </select>
-                            </div>
-                            <div class="custom-control custom-checkbox mt-2">
-                                <input type="checkbox" class="custom-control-input" id="chkConsiderarImpostos" checked>
-                                <label class="custom-control-label font-weight-bold text-dark small" for="chkConsiderarImpostos">Considerar impostos</label>
-                            </div>
+        <div class="card tn-card-filtros">
+            <div class="card-body">
+                <form class="tela-filtros" onsubmit="return false">
+                    <div class="form-group">
+                        <label for="filial">Empresa</label>
+                        <select class="form-control select2" id="filial" name="filiais">
+                            <option value="">Todas as minhas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="departamento">Departamento</label>
+                        <select class="form-control select2" id="departamento" name="departamento">
+                            <option value="">Todos os departamentos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vendedor">Vendedor</label>
+                        <select class="form-control select2" id="vendedor" name="vendedor">
+                            <option value="">Todos os vendedores</option>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-curto">
+                        <label for="mes">Mês</label>
+                        <select class="form-control" id="mes">
+                            <?php
+                            $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+                            foreach ($meses as $i => $nome) : $numero = sprintf('%02d', $i + 1); ?>
+                                <option value="<?= $numero ?>" <?= $numero === date('m') ? 'selected' : '' ?>><?= $nome ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="form-group filtro-curto">
+                        <label for="ano">Ano</label>
+                        <select class="form-control" id="ano">
+                            <?php $anoAtual = (int) date('Y');
+                            for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) : ?>
+                                <option value="<?= $i ?>" <?= $i === $anoAtual ? 'selected' : '' ?>><?= $i ?></option>
+                            <?php endfor ?>
+                        </select>
+                    </div>
+                    <div class="dv-considerar">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chkConsiderarImpostos" checked>
+                            <label class="custom-control-label" for="chkConsiderarImpostos">Considerar impostos</label>
                         </div>
-                        <div class="col">
-                            <div class="form-group mb-0">
-                                <label for="departamento">Departamento</label>
-                                <select class="form-control select2" id="departamento" name="departamento">
-                                    <option value="">Todos os departamentos</option>
-                                </select>
-                            </div>
-                            <div class="custom-control custom-checkbox mt-2">
-                                <input type="checkbox" class="custom-control-input" id="chkConsiderarFrete" checked>
-                                <label class="custom-control-label font-weight-bold text-dark small" for="chkConsiderarFrete">Considerar frete</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-group mb-0">
-                                <label for="vendedor">Vendedor</label>
-                                <select class="form-control select2" id="vendedor" name="vendedor">
-                                    <option value="">Todos os vendedores</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-group has-error mb-0">
-                                <label for="mes-ano">Período</label>
-                                <div class="input-group">
-                                    <select class="form-control" id="mes" style="width: 60%;">
-                                        <?php
-                                        $meses = [
-                                            '01' => 'Janeiro',
-                                            '02' => 'Fevereiro',
-                                            '03' => 'Março',
-                                            '04' => 'Abril',
-                                            '05' => 'Maio',
-                                            '06' => 'Junho',
-                                            '07' => 'Julho',
-                                            '08' => 'Agosto',
-                                            '09' => 'Setembro',
-                                            '10' => 'Outubro',
-                                            '11' => 'Novembro',
-                                            '12' => 'Dezembro'
-                                        ];
-                                        $mesAtual = date('m');
-                                        foreach ($meses as $numero => $nome) {
-                                            $selected = $numero == $mesAtual ? 'selected' : '';
-                                            echo "<option value='$numero' $selected>$nome</option>";
-                                        }
-                                        ?>
-                                    </select>
-                                    <select class="form-control" id="ano" style="width: 40%;">
-                                        <?php
-                                        $anoAtual = date('Y');
-                                        for ($i = $anoAtual - 4; $i <= $anoAtual + 2; $i++) {
-                                            $selected = $i == $anoAtual ? 'selected' : '';
-                                            echo "<option value='$i' $selected>$i</option>";
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-auto align-self-start">
-                            <div class="form-group mb-0 d-flex" style="gap: 5px;">
-                                <div>
-                                    <label for="btn-filtrar" class="d-none d-md-block">&nbsp;</label>
-                                    <button class="btn btn-primary" id="btn-filtrar" style="height: var(--tn-altura, 40px);">
-                                        <i class="fas fa-filter mr-1"></i> Filtrar
-                                    </button>
-                                </div>
-                                <div>
-                                    <label for="btn-limpar" class="d-none d-md-block">&nbsp;</label>
-                                    <button class="btn btn-secondary" id="btn-limpar" style="height: var(--tn-altura, 40px);">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                                        </svg>
-                                        Limpar Filtros
-                                    </button>
-                                </div>
-                            </div>
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chkConsiderarFrete" checked>
+                            <label class="custom-control-label" for="chkConsiderarFrete">Considerar frete</label>
                         </div>
                     </div>
-                </div>
+                    <div class="form-group filtro-botoes">
+                        <button type="button" class="btn btn-primary" id="btn-filtrar"><i class="fas fa-filter mr-1"></i> Filtrar</button>
+                        <button type="button" class="btn btn-light border" id="btn-limpar" title="Voltar aos filtros padrão"><i class="fas fa-eraser mr-1"></i> Limpar</button>
+                    </div>
+                </form>
             </div>
         </div>
 
         <!-- Card Termômetro de Faturamento e Meta -->
         <div class="row mb-4">
-            <div class="col-lg-5 col-md-7 col-12 d-flex">
+            <div class="col-xl-5 col-12 d-flex">
                 <div class="card shadow-sm border-0 w-100" style="border-radius: 12px; background: #ffffff; overflow: hidden;">
                     <div class="card-body p-4">
                         <h5 class="text-muted font-weight-bold mb-3" style="color: #7f8c8d;">Faturamento</h5>
                         
-                        <div class="row align-items-center">
+                        <div class="row align-items-center dv-faturamento">
                             <!-- Esquerda: Faturamento Realizado, Meta e Comparativo -->
                             <div class="col-7 pr-0">
-                                <h2 id="card-faturamento-total" class="font-weight-bold text-dark mb-3" style="font-size: 2.1rem; color: #1a252f;">
+                                <h2 id="card-faturamento-total" class="font-weight-bold text-dark mb-3" style="font-size: clamp(1.4rem, 5.5vw, 2.1rem); white-space: nowrap; color: #1a252f;">
                                     R$ 0,00
                                 </h2>
                                 
@@ -395,13 +329,13 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
             </div>
             
             <!-- Cards Adicionais (3 em cima, 2 em baixo) -->
-            <div class="col-lg-7 col-md-5 col-12 d-flex flex-column">
+            <div class="col-xl-7 col-12 d-flex flex-column">
                 <div class="row flex-grow-1 mb-3">
-                    <div class="col-4 d-flex">
+                    <div class="col-sm-4 col-12 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
                             <div>
                                 <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">Saldo em Conta</h6>
-                                <h3 id="card-saldo-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                <h3 id="card-saldo-total" class="font-weight-bold text-dark mb-2" style="font-size: clamp(1.15rem, 1.9vw, 1.6rem); white-space: nowrap; color: #1a252f;">
                                     R$ 0,00
                                 </h3>
                             </div>
@@ -417,11 +351,11 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                             </div>
                         </div>
                     </div>
-                    <div class="col-4 d-flex">
+                    <div class="col-sm-4 col-12 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
                             <div>
                                 <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">Clientes Atendidos</h6>
-                                <h3 id="card-clientes-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                <h3 id="card-clientes-total" class="font-weight-bold text-dark mb-2" style="font-size: clamp(1.15rem, 1.9vw, 1.6rem); white-space: nowrap; color: #1a252f;">
                                     0
                                 </h3>
                             </div>
@@ -437,11 +371,11 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                             </div>
                         </div>
                     </div>
-                    <div class="col-4 d-flex">
+                    <div class="col-sm-4 col-12 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3 d-flex flex-column justify-content-between text-center" style="border-radius: 12px; background: #ffffff;">
                             <div>
                                 <h6 class="text-muted font-weight-bold mb-1" style="color: #7f8c8d; font-size: 0.82rem;">% Carteira</h6>
-                                <h3 id="card-carteira-total" class="font-weight-bold text-dark mb-2" style="font-size: 1.8rem; color: #1a252f;">
+                                <h3 id="card-carteira-total" class="font-weight-bold text-dark mb-2" style="font-size: clamp(1.15rem, 1.9vw, 1.6rem); white-space: nowrap; color: #1a252f;">
                                     0.00%
                                 </h3>
                             </div>
@@ -459,7 +393,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                     </div>
                 </div>
                 <div class="row flex-grow-1">
-                    <div class="col-6 d-flex">
+                    <div class="col-md-6 col-12 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="font-weight-bold text-dark" style="font-size: 0.85rem;" id="titleFatDeptoFilial">
@@ -482,7 +416,7 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 d-flex">
+                    <div class="col-md-6 col-12 d-flex">
                         <div class="card shadow-sm border-0 w-100 p-3" style="border-radius: 12px; background: #ffffff;">
                             <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 4px 8px;">
                                 <span class="font-weight-bold text-dark" style="font-size: 0.85rem;">
@@ -507,73 +441,73 @@ $canSelectOtherSellers = $hasPermissao01783 || $hasPermissao01713;
         </div>
         <!-- Cards de Indicadores Secundários -->
         <div class="row mb-3">
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias do Mês</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-mes">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-dias-mes">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Trabalhados</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-trabalhados">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-dias-trabalhados">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Úteis</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-uteis">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-dias-uteis">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Dias Restantes</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-dias-restantes">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-dias-restantes">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Média por Dia</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-media-dia">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-media-dia">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Valor Estimado</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-valor-estimado">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-valor-estimado">-</h4>
                 </div>
             </div>
         </div>
 
         <div class="row mb-4">
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Pedidos</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-pedidos">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-pedidos">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
-                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Total de Pedidos</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-total-pedidos">-</h4>
+                    <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Valor dos Pedidos</h6>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-total-pedidos">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Ticket Médio</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-ticket-medio">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-ticket-medio">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Produtos Vendidos</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-produtos-vendidos">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-produtos-vendidos">-</h4>
                 </div>
             </div>
-            <div class="col d-flex">
+            <div class="col-xl col-md-4 col-6 d-flex">
                 <div class="card shadow-sm border-0 w-100 p-2 text-center" style="border-radius: 12px; background: #ffffff;">
                     <h6 class="text-muted font-weight-bold mb-1" style="font-size: 0.75rem;">Positivação</h6>
-                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem;" id="card-positivacao">-</h4>
+                    <h4 class="font-weight-bold text-dark mb-0" style="font-size: 1.1rem; white-space: nowrap;" id="card-positivacao">-</h4>
                 </div>
             </div>
         </div>

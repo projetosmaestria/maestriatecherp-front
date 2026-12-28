@@ -11,7 +11,9 @@ $margem = !empty($d->margem);
 $moeda = fn($v) => R::moeda($v);
 $qtd = fn($v) => rtrim(rtrim(number_format((float) $v, 4, ',', '.'), '0'), ',');
 $pct = fn($v) => number_format((float) $v, 2, ',', '.') . '%';
-$rotuloGrupo = ['cliente' => 'Cliente', 'status' => 'Status', 'empresa' => 'Empresa', 'vendedor' => 'Vendedor', 'tipo_pedido' => 'Tipo de pedido'][$o->agrupar] ?? '';
+$rotuloGrupo = R::ROTULOS_AGRUPAR[$o->agrupar] ?? '';
+// Ordens de serviço: o técnico sai abaixo do vendedor e o tipo de OS abaixo do cliente
+$os = isset($d->data[0]) && property_exists($d->data[0], 'tecnico_nome');
 $gruposPorRotulo = [];
 foreach ($d->grupos as $g) {
     $gruposPorRotulo[$g->rotulo] = $g;
@@ -19,7 +21,7 @@ foreach ($d->grupos as $g) {
 $colunas = $o->tipo === 'sintetico'
     ? array_merge([[$rotuloGrupo, $margem ? '34%' : '45%', ''], ['Registros', '8%', 'direita'], ['Produtos', '11%', 'direita'], ['Serviços', '11%', 'direita'], ['Descontos', '10%', 'direita'], ['Total geral', '12%', 'direita']],
         $margem ? [['Custo', '10%', 'direita'], ['Margem', '12%', 'direita']] : [])
-    : array_merge([['Nº', '6%', ''], ['Data', '8%', ''], [R::rotuloData($o->data_exibir), '8%', ''], ['Cliente', $margem ? '24%' : '30%', ''], ['Vendedor', '12%', ''], ['Situação', '10%', ''],
+    : array_merge([['Nº', '6%', ''], ['Data', '8%', ''], [R::rotuloData($o->data_exibir), '8%', ''], ['Cliente', $margem ? '24%' : '30%', ''], [$os ? 'Vendedor / técnico' : 'Vendedor', '12%', ''], ['Situação', '10%', ''],
         ['Produtos', '9%', 'direita'], ['Serviços', '8%', 'direita'], ['Total geral', '9%', 'direita']],
         $margem ? [['Margem', '10%', 'direita']] : []);
 $ncol = count($colunas);
@@ -84,8 +86,8 @@ $linhaTotais = function ($t, string $rotulo) use ($o, $margem, $moeda, $pct, $nc
                     <td class="num"><?= (int) $r->codigo ?><?= ($r->destacar ?? '') === 'S' ? ' <span class="sub">★</span>' : '' ?></td>
                     <td class="num"><?= R::data($r->data_cadastro ?? '') ?></td>
                     <td class="num"><?= R::data($r->data_exibir ?? '') ?></td>
-                    <td><?= esc($r->cliente_exibir) ?><div class="sub"><?= esc(implode(' · ', array_filter([$r->cliente_documento ?? '', implode('/', array_filter([$r->cliente_cidade ?? '', $r->cliente_uf ?? ''])), $o->agrupar !== 'empresa' && !empty($r->empresa) ? 'Empresa ' . $r->filial : '']))) ?></div></td>
-                    <td><?= esc($r->vendedor_nome ?? '') ?></td>
+                    <td><?= esc($r->cliente_exibir) ?><div class="sub"><?= esc(implode(' · ', array_filter([$o->agrupar !== 'tipo_os' ? ($r->tipo_os_nome ?? '') : '', $r->cliente_documento ?? '', implode('/', array_filter([$r->cliente_cidade ?? '', $r->cliente_uf ?? ''])), $o->agrupar !== 'empresa' && !empty($r->empresa) ? 'Empresa ' . $r->filial : '']))) ?></div></td>
+                    <td><?= esc($r->vendedor_nome ?? '') ?><?php if (!empty($r->tecnico_nome)): ?><div class="sub">Téc.: <?= esc($r->tecnico_nome) ?></div><?php endif ?></td>
                     <td><?= esc(R::NOMES_SITUACAO[$r->situacao][0] ?? $r->situacao) ?><?php if (!empty($r->status_nome)): ?><div class="sub"><?= esc($r->status_nome) ?></div><?php endif ?></td>
                     <td class="direita num"><?= $moeda($r->total_produtos) ?></td>
                     <td class="direita num"><?= $moeda($r->total_servicos) ?></td>

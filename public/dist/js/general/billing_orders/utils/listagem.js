@@ -41,7 +41,7 @@ const desenharCelula = (c, r) => (DESENHOS[c.tipo] ? DESENHOS[c.tipo](r, c) : fo
 function htmlTabela(colunas) {
     return `
         <table id="datatable-ordens" class="table grid-padrao">
-            <thead><tr>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}<th></th></tr></thead>
+            <thead><tr><th></th>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}<th></th></tr></thead>
             <tbody></tbody>
         </table>`;
 }
@@ -55,19 +55,21 @@ const MENSAGEM_ERRO = {
 export function criarListagem({ getFiltros, aoCarregar, colunas }) {
     $("#grid-lista").html(htmlTabela(colunas));
     const ordenacao = {};
-    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i] = c.ordem; });
-    const inicial = Math.max(colunas.findIndex((c) => c.coluna === "codigo"), 0);
+    colunas.forEach((c, i) => { if (c.ordem) ordenacao[i + 1] = c.ordem; });
+    const inicial = Math.max(colunas.findIndex((c) => c.coluna === "codigo"), 0) + 1;
     const tabela = $("#datatable-ordens").DataTable({
         responsive: true, autoWidth: false, processing: true, serverSide: true, searching: false, pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]], order: [[inicial, "desc"]], language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
+            { targets: 0, orderable: false, checkboxes: { selectRow: true, selectAllPages: false }, responsivePriority: 1 },
             ...colunas.map((c, i) => ({
-                targets: i, orderable: !!c.ordem, responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
+                targets: i + 1, orderable: !!c.ordem, responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : ["data_hora", "situacao", "codigo"].includes(c.tipo) ? "text-nowrap" : "",
             })),
-            { targets: colunas.length, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
+            { targets: colunas.length + 1, orderable: false, responsivePriority: 2, className: "text-right text-nowrap" },
         ],
+        select: { style: "multi", selector: "td:first-child" },
         ajax: (data, callback) => {
             const ordem = data.order && data.order[0] ? data.order[0] : { column: inicial, dir: "desc" };
             const params = {
@@ -83,7 +85,7 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
                     registros.clear();
                     itens.forEach((r) => registros.set(String(r.codigo), r));
                     if (aoCarregar) aoCarregar(total, resposta.resumo || {});
-                    callback({ draw: data.draw, recordsTotal: total, recordsFiltered: total, data: itens.map((r) => [...colunas.map((c) => desenharCelula(c, r)), colunaAcoes(r)]) });
+                    callback({ draw: data.draw, recordsTotal: total, recordsFiltered: total, data: itens.map((r) => [r.codigo, ...colunas.map((c) => desenharCelula(c, r)), colunaAcoes(r)]) });
                 })
                 .catch((erro) => {
                     callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });

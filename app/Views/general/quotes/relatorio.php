@@ -3,11 +3,17 @@
 <?= $this->section('content') ?>
 <?php
 /*
- * Relatório personalizado de orçamentos (botão Imprimir da consulta do SAX desktop, TFRM_RelatorioOrcamentos):
+ * Relatório personalizado de orçamentos e de ordens de serviço (botão Imprimir da consulta do SAX desktop, TFRM_RelatorioOrcamentos):
  * App\Libraries\RelatorioOrcamentos::pagina(). $tela, $t (configuração), $listagem (filtros trazidos da grid),
  * $limite (na hora × segundo plano), $usuario (codigo, nome).
  */
-$podeOutros = has_permission($t['outros']);
+use App\Libraries\ListagemVendas;
+use App\Libraries\RelatorioOrcamentos;
+
+$faltaOutros = RelatorioOrcamentos::permissaoQueFalta($t, 'outros');
+$faltaMargem = RelatorioOrcamentos::permissaoQueFalta($t, 'margem');
+$podeOutros = $faltaOutros === '';
+$ajuda = ListagemVendas::TELAS[$tela]['ajuda'];
 // Campo de busca (modal compartilhado): texto visível + código no campo oculto que vai para a API
 $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra = '') => '<div class="form-group"><label for="' . $nome . '_texto">' . $rotulo . '</label>'
     . '<div class="input-group"><input type="text" class="form-control rel-busca-texto" id="' . $nome . '_texto" readonly placeholder="' . $vazio . '" data-busca="' . $nome . '" ' . $extra . '>'
@@ -23,7 +29,7 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                 <small class="text-muted">Os filtros e as opções do botão Imprimir do SAX desktop, em PDF, planilha ou CSV.</small>
             </div>
             <div class="tela-acoes">
-                <?= botao_ajuda('saxweb-orcamentos-de-venda', 'os orçamentos de venda') ?>
+                <?= botao_ajuda($ajuda[0], $ajuda[1]) ?>
                 <a href="<?= base_url($t['rota']) ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar</a>
             </div>
         </div>
@@ -31,7 +37,7 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
 </div>
 
 <div class="content tela" data-tela="<?= esc($tela) ?>" data-rota="<?= esc($t['rota']) ?>" data-plural="<?= esc($t['plural']) ?>" data-singular="<?= esc($t['singular']) ?>"
-    <?= bloqueio_permissao($t['outros'], 'data-aviso-outros') ?> <?= bloqueio_permissao($t['margem'], 'data-aviso-margem') ?>>
+    <?= bloqueio_permissao($faltaOutros ?: $t['outros'], 'data-aviso-outros') ?> <?= bloqueio_permissao($faltaMargem ?: $t['margem'], 'data-aviso-margem') ?>>
     <div class="container-fluid">
         <form id="form-relatorio" novalidate onsubmit="return false" data-limite="<?= (int) $limite ?>">
             <script type="application/json" id="rel_dados"><?= json_encode(['listagem' => $listagem, 'usuario' => $usuario, 'pode_outros' => $podeOutros], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
@@ -69,6 +75,8 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                                     <option value="status">Status</option>
                                     <option value="empresa">Empresa</option>
                                     <option value="tipo_pedido">Tipo de pedido</option>
+                                    <option value="estado">Estado do cliente</option>
+                                    <?php if ($tela === 'os'): ?><option value="tipo_os">Tipo de OS</option><?php endif ?>
                                 </select>
                             </div>
                         </div>
@@ -117,8 +125,8 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                                     <input type="checkbox" class="custom-control-input" id="exibir_servicos" name="exibir_servicos">
                                     <label class="custom-control-label" for="exibir_servicos">Serviços de cada registro</label>
                                 </div>
-                                <div class="custom-control custom-checkbox" <?= bloqueio_permissao($t['margem']) ?>>
-                                    <input type="checkbox" class="custom-control-input" id="margem" name="margem" <?= has_permission($t['margem']) ? '' : 'disabled' ?>>
+                                <div class="custom-control custom-checkbox" <?= bloqueio_permissao($faltaMargem ?: $t['margem']) ?>>
+                                    <input type="checkbox" class="custom-control-input" id="margem" name="margem" <?= $faltaMargem === '' ? '' : 'disabled' ?>>
                                     <label class="custom-control-label" for="margem">Custo e margem</label>
                                 </div>
                             </div>
@@ -169,8 +177,8 @@ $busca = fn(string $nome, string $rotulo, string $vazio = 'Todos', string $extra
                         </div>
                         <div class="col-12 col-md-6 col-xl-3"><?= $busca('cliente', 'Cliente') ?></div>
                         <div class="col-12 col-md-6 col-xl-3">
-                            <?= $busca('vendedor', 'Vendedor / técnico', $podeOutros ? 'Todos' : '', $podeOutros ? '' : bloqueio_permissao($t['outros'])) ?>
-                            <?php if (!$podeOutros): ?><small class="ajuda d-block mt-n2 mb-3">Só os seus registros: ver os de outros vendedores exige a permissão <?= esc($t['outros']) ?>.</small><?php endif ?>
+                            <?= $busca('vendedor', 'Vendedor / técnico', $podeOutros ? 'Todos' : '', $podeOutros ? '' : bloqueio_permissao($faltaOutros)) ?>
+                            <?php if (!$podeOutros): ?><small class="ajuda d-block mt-n2 mb-3">Só os seus registros: ver os de outros vendedores exige a permissão <?= esc($faltaOutros) ?>.</small><?php endif ?>
                         </div>
                     </div>
                 </div>

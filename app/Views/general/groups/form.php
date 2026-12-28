@@ -123,6 +123,7 @@ $titulo = ['create' => 'Novo grupo', 'edit' => 'Editar grupo', 'view' => 'Grupo 
 
             <?php if ($method != 'create'): ?>
                 <div class="secoes-recolhiveis">
+                    <?= $this->include('general/groups/form_fotos') ?>
                     <?= $this->include('includes/historico_alteracoes') ?>
                 </div>
             <?php endif ?>
