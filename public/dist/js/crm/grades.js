@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../helpers/datatable_idioma.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Segmentação de grade (GET /grades_vendas), no formato da página "Grade" do Power BI
+ * BI > Vendas e Faturamento > Segmentação de grade (GET /grades_vendas), no formato da página "Grade" do Power BI
  * comercial: Pareto/curva ABC por grade do produto com a posição no mesmo período do ano anterior, faturamento mensal ×
  * média, top 10 clientes e o quadro da grade escolhida com as variações mais vendidas (clique na linha do ranking).
  * Produto sem grade entra como ele mesmo, ou fica de fora com "Só produtos com grade". Filtros guardados na sessão do

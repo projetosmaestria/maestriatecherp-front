@@ -927,15 +927,15 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
-            // CRM e BI > Cadastros do CRM
+            // CRM > Cadastros do CRM
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
-            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            // CRM > Cadastros > Estratégias: a .05 do desktop é "Inativar"
             '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
                 'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
             ]),
-            // CRM e BI > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
+            // CRM > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
             '1049' => [
                 'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
                 'objeto' => 'status de oportunidades',
@@ -2212,6 +2212,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
             ],
+            // Parâmetros > Assistentes conectados (permissão criada pelo SAX Web; .02 Ações pelo assistente está reservada)
+            '1073' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1073 - Assistentes de IA',
+                'funcoes' => ['01' => ['conectar assistentes de IA', 'Conectar assistente'], '02' => ['fazer ações pelo assistente de IA', 'Ações pelo assistente'],
+                    '03' => ['ver e cancelar os assistentes de outros colaboradores', 'Ver e cancelar conexões de todos']],
+            ],
             // Parâmetros > Tabela IBPT (permissão criada pelo SAX Web; no desktop a importação não confere nenhuma)
             '1072' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1072 - Tabela IBPT',
@@ -2249,7 +2255,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
-            // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
+            // Tela inicial de Vendas (painel "Visão comercial") e BI > Lucratividade de pedidos
             '394' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas',
                 'funcoes' => [
@@ -2321,7 +2327,7 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Utilitários &gt; Etiquetas &gt; 151 - Recebimentos',
                 'funcoes' => ['01' => ['imprimir etiquetas de recebimentos', 'Acessar']],
             ],
-            // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
+            // Contas a receber (Financeiro > Contas a receber e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
                 'objeto' => 'o contas a receber',
@@ -2413,7 +2419,7 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
                 ],
             ],
-            // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
+            // Financeiro > Movimento de contas > Fluxo de caixa e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
@@ -2481,6 +2487,7 @@ if (!function_exists('permissoes_grupos')) {
                     '114' => ['cotar o frete (pela Datafrete ou manual) na cotação de volumes', 'Pemitir cotar frete manual/por integração na cotação de volumes'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '01' => ['imprimir as etiquetas da Precode', 'Sincronizar Dados Precode'],
                     '20' => ['gerar e imprimir as etiquetas dos Correios e montar a pré-lista de postagem', 'Sincronizar Dados Correios'],
                     '11' => ['alterar os vínculos dos cadastros com a Mercos e enviar a fila de envio à Mercos', 'Sincronizar Dados Mercos'],
                     '13' => ['sincronizar e reprocessar os pedidos da Mercos', 'Sincronizar Pedidos Mercos'],
@@ -2676,7 +2683,7 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 7 => 'project/home', 9 => 'ppcp/home', \App\Libraries\MapaTelas::BI => 'crm/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
@@ -2685,7 +2692,7 @@ if (!function_exists('tela_inicial_modulo')) {
         if ($instalado !== null) {
             return (string) ($instalado['home'] ?? '');
         }
-        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
+        if ($modulo === 11 || $modulo === 8 || $modulo === 10 || $modulo === 6 || $modulo === \App\Libraries\MapaTelas::SHOPPING) {
             if ($modulo === 11 && has_permission('315.01')) {
                 return 'param/companies';
             }
@@ -2736,7 +2743,7 @@ if (!function_exists('avisos_acoes_faturamento')) {
     function avisos_acoes_faturamento(): string
     {
         $avisosAcoes = [
-            'correios' => '433.20', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+            'correios' => '433.20', 'precode' => '433.01', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
             'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
             'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
             'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],

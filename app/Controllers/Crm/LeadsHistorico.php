@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Histórico de leads — Aba CRM > Cadastro > 443 - Histórico de Leads do desktop
+ * CRM > Histórico de leads — Aba CRM > Cadastro > 443 - Histórico de Leads do desktop
  * (TFRM_ConsultaAuditoriaLeads, u_consultaauditoriaclienteLead.pas): consulta das notas e do histórico automático de
  * todos os leads, pela API /crm_lead_historico. Só consulta (as notas são incluídas na tela do lead).
  *

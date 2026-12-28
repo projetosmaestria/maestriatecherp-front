@@ -43,7 +43,7 @@ class UserLog extends BaseController
         'fornecedor_avaliacao_nota' => ['nome' => 'Notas do fornecedor no pedido de compra', 'tela' => 'purchase/purchase_orders/view/'],
         'fornecedor_avaliacao_item' => ['nome' => 'Justificativa de atraso do recebimento', 'tela' => 'purchase/purchase_orders/view/'],
         'cad_status' => ['nome' => 'Status', 'tela' => 'general/status/view/'],
-        // CRM e BI > Cadastros do CRM
+        // CRM > Cadastros do CRM
         'crm_midias' => ['nome' => 'Mídias do CRM', 'tela' => 'crm/midias/view/'],
         'crm_campanhas' => ['nome' => 'Campanhas do CRM', 'tela' => 'crm/campanhas/view/'],
         'crm_eventos' => ['nome' => 'Eventos do CRM', 'tela' => 'crm/eventos/view/'],
@@ -192,6 +192,7 @@ class UserLog extends BaseController
         'empresas_recibo' => ['nome' => 'Configuração do recibo', 'tela' => 'param/receipt_text?filial='],
         'empresas_termo' => ['nome' => 'Termo dos livros fiscais', 'tela' => 'param/fiscal_term_text?filial='],
         'empresas_holerite' => ['nome' => 'Configuração do holerite', 'tela' => 'param/payslip_text?filial='],
+        'assistente_conexao' => ['nome' => 'Assistentes conectados', 'tela' => 'param/assistentes#'],
         'ibpt' => ['nome' => 'Tabela IBPT', 'tela' => 'param/ibpt#'],
         'parametros_indice' => ['nome' => 'Índice dos produtos indexados', 'tela' => 'param/product_index#'],
         'configuracao_notificacao_tarefa' => ['nome' => 'Notificação de tarefas', 'tela' => 'param/task_notifications?abrir='],

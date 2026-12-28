@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Cadastro de CRM e BI > Configurações > Status de oportunidades (App\Controllers\Crm\StatusOportunidades, 1049)
+// Cadastro de CRM > Configurações > Status de oportunidades (App\Controllers\Crm\StatusOportunidades, 1049)
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
 $titulo = ['create' => 'Novo status de oportunidade', 'edit' => 'Editar status de oportunidade', 'view' => 'Status de oportunidade'][$method] ?? 'Status de oportunidade';

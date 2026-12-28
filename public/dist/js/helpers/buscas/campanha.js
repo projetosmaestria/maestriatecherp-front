@@ -1,7 +1,7 @@
 import { abrirBusca } from "../modal_busca.js";
 
 /*
- * Busca de campanha do CRM única do SAX Web (CRM e BI > Cadastros > Campanhas, API /crm_campanha): toda tela que
+ * Busca de campanha do CRM única do SAX Web (CRM > Cadastros > Campanhas, API /crm_campanha): toda tela que
  * escolhe uma campanha usa este módulo, para o modal ser igual em todo lugar.
  *
  *   buscarCampanha({ titulo, aoSelecionar, aoLimpar, temValor, params })   abre o modal (só as ativas por padrão)

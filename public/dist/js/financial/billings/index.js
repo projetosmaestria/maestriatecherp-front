@@ -12,6 +12,7 @@ import { abrirGeracaoEtiquetas } from "../../helpers/etiquetas.js";
 import { transmitirLote } from "./utils/alteracoes.js";
 import { abrirGnreLote } from "./utils/gnre_lote.js";
 import { abrirCorreiosLote } from "./utils/correios_lote.js";
+import { abrirPrecode } from "./utils/precode.js";
 import { exportarInformacoesFiscais, atualizarImpostosXml } from "./utils/documentos.js";
 import { ligarCartaPelaChave } from "./utils/carta_correcao.js";
 import { abrirSituacaoSefaz } from "./utils/situacao_sefaz.js";
@@ -275,6 +276,16 @@ $(async function () {
         if (!notas.length) return toastr["info"]("Marque na grid as notas para gerar as etiquetas dos Correios.");
         if (notas.length > 50) return toastr["info"]("Marque até 50 notas por vez.");
         abrirCorreiosLote({ notas, aoMudar: () => tabela.ajax.reload(null, false) });
+    });
+
+    // Etiquetas de expedição da Precode das notas marcadas (433.01), num PDF só
+    $("#btnPrecodeLote").on("click", function (e) {
+        e.preventDefault();
+        if ($(this).is("[data-sem-permissao]")) return;
+        const notas = tabela.column(0).checkboxes.selected().toArray();
+        if (!notas.length) return toastr["info"]("Marque na grid as notas para imprimir as etiquetas da Precode.");
+        if (notas.length > 50) return toastr["info"]("Marque até 50 notas por vez.");
+        abrirPrecode(notas);
     });
 
     // Exporta todos os faturamentos com os filtros e a ordem atuais da grid

@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Listagem de CRM e BI > Mídias, Campanhas, Eventos, Estratégias ou Status de oportunidades (App\Controllers\Crm\CadastroCrm)
+// Listagem de CRM > Mídias, Campanhas, Eventos, Estratégias ou Status de oportunidades (App\Controllers\Crm\CadastroCrm)
 $a = $textos['artigo'];
 $p = $permissao;
 ?>

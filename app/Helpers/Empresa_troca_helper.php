@@ -87,6 +87,21 @@ function troca_empresa_lista(array $empresas): array
     return array_values(array_map(static fn (array $e): array => ['cnpj' => $e['cnpj'], 'nome' => $e['nome']], $empresas));
 }
 
+/**
+ * IP de quem está usando o SAX Web. Com um proxy na frente (o endereço da conexão é de rede interna), vale o último do
+ * X-Forwarded-For, que é o acrescentado pelo proxy: os anteriores vêm do navegador e podem ser inventados.
+ */
+function ip_visitante($request): string
+{
+    $conexao = (string) $request->getServer('REMOTE_ADDR');
+    if (filter_var($conexao, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
+        return $conexao;
+    }
+    $partes = explode(',', (string) $request->getServer('HTTP_X_FORWARDED_FOR'));
+    $ultimo = trim((string) end($partes));
+    return filter_var($ultimo, FILTER_VALIDATE_IP) !== false ? $ultimo : $conexao;
+}
+
 /** O usuário logado pode trocar de empresa pelo cabeçalho? Não durante o "Acessar como" outro colaborador. */
 function troca_empresa_pode(): bool
 {

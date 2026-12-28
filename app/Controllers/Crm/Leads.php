@@ -8,7 +8,7 @@ use App\Libraries\LeitorPlanilha;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Leads — Aba CRM > Cadastro > 191 - CRM Lista de Leads do desktop (untLeads.pas, Detalhes em
+ * CRM > Leads — Aba CRM > Cadastro > 191 - CRM Lista de Leads do desktop (untLeads.pas, Detalhes em
  * u_dashboardcrmlead.pas). Dados pela API /crm_lead (listagem, cadastro com contatos e eventos, notas, fase,
  * atribuições, retorno, conversão em cliente e prévia). Decisões: ../api/docs/crm/01_leads_levantamento.md (etapa 4a).
  *

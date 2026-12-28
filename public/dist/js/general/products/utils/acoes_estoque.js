@@ -12,7 +12,7 @@ import { buscarCliente, textoCliente } from "../../../helpers/buscas/cliente.js"
  *   vendido_contratos  Vendas > Contratos (017.01 ou 019.01)
  *   montando           Compras > Lotes de montagem em aberto (063.01)        "Montando" da grade de estoques
  *   ncm                Alteração dinâmica de produtos com o mesmo NCM (363.01) "Alteração de todos os itens com o NCM"
- *   estatisticas       CRM e BI > Segmentação de produtos com o produto (394.01)  "Estatísticas detalhada"
+ *   estatisticas       BI > Segmentação de produtos com o produto (394.01)  "Estatísticas detalhada"
  * Consultas (janela):
  *   unidades           Distribuição por unidade (009.26, PrecoEstqUnid.pas): API GET /produto/:id/unidades_distribuicao
  *   precos_cliente     Preços por cliente (009.22, TabPrecosProd.pas): API GET /produto/:id/precos?cliente=
@@ -73,7 +73,7 @@ async function alterarNcm(p) {
     });
 }
 
-/** CRM e BI > Segmentação de produtos com o produto escolhido (mantém os demais filtros que o usuário já usava lá). */
+/** BI > Segmentação de produtos com o produto escolhido (mantém os demais filtros que o usuário já usava lá). */
 function estatisticas(p) {
     try {
         const salvos = JSON.parse(sessionStorage.getItem("segmentacao_produtos_filtros") || "null") || {};

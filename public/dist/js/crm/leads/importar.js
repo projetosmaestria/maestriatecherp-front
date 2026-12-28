@@ -6,7 +6,7 @@ import { configBuscaLead, textoLead } from "../../helpers/buscas/lead.js";
 import { escapar } from "../../helpers/acoes_registro.js";
 
 /*
- * CRM e BI > Leads > Importar (191.10 + 191.14; etapa 4b, decisão 23). O PHP lê a planilha (crm/leads/importar/ler,
+ * CRM > Leads > Importar (191.10 + 191.14; etapa 4b, decisão 23). O PHP lê a planilha (crm/leads/importar/ler,
  * PhpSpreadsheet) e devolve o cabeçalho e as linhas; aqui o usuário liga as colunas aos campos do lead e escolhe o
  * evento, a estratégia, a fase e o que fazer com quem já existe. A API confere cada linha sem gravar
  * (POST /crm_lead/importacao/previa) e grava depois (POST /crm_lead/importacao); acima de 1.000 linhas a gravação vai
@@ -71,7 +71,7 @@ async function carregarPadroes({ aplicarEvento = false } = {}) {
         if (ev.situacao) $("#situacao").val(String(ev.situacao));
         $("#evento_ajuda").html(`Padrões do evento aplicados: <b>${escapar(ev.estrategia_nome || "")}</b>, fase <b>${escapar(ev.fase_nome || "")}</b>${ev.situacao_nome ? `, situação <b>${escapar(ev.situacao_nome)}</b>` : ""}.`);
     } else if (aplicarEvento) {
-        $("#evento_ajuda").text("Este evento não tem padrões para leads (cadastre em CRM e BI > Cadastros > Eventos).");
+        $("#evento_ajuda").text("Este evento não tem padrões para leads (cadastre em CRM > Cadastros > Eventos).");
     }
     $("#vencimento_ajuda").text(`Em branco, cada lead vence em ${r.dias_vencimento} dia(s) (parâmetro da empresa).`);
     $("#ddd_ajuda").html(r.ddd

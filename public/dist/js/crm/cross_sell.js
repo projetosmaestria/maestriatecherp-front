@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Cross-sell (GET /cross_sell_vendas).
+ * BI > Vendas e Faturamento > Cross-sell (GET /cross_sell_vendas).
  * Para o grupo, marca ou produto analisado: vendas com ele, o que vai junto (por grupo ou marca e por produto) com a
  * força da associação, gráfico de cesta (frequência × força), frase de destaque e, clicando num item, a análise dele.
  */

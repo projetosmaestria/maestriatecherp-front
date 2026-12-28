@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Financeiro > Contas a pagar (GET /analise_contas_pagar).
+ * BI > Financeiro > Contas a pagar (GET /analise_contas_pagar).
  * Títulos pelo vencimento: indicadores comparados com o mês anterior, mês a mês, por plano financeiro, forma de
  * pagamento, centro de custo e tipo de pagamento, posição de hoje por faixa de atraso, próximas 8 semanas e
  * maiores fornecedores em aberto.

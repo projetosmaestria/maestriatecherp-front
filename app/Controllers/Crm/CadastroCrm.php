@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Cadastros do CRM: base das telas de Mídias (197), Campanhas (196), Eventos (195), Estratégias (194) e
+ * CRM > Cadastros do CRM: base das telas de Mídias (197), Campanhas (196), Eventos (195), Estratégias (194) e
  * Status de oportunidades (1049), os cadastros do módulo CRM do SAX desktop. Todas têm a mesma listagem e exportação;
  * cada tela define o tipo, a rota, a permissão e os textos (e Estratégias e Status, o próprio formulário em FORM).
  * Dados pela API: /crm_<tipo> (/crm_midia, /crm_campanha, /crm_evento, /crm_estrategia, /crm_status_oportunidade).

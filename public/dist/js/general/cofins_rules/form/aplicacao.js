@@ -1,6 +1,7 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { abrirBusca } from "../../../helpers/modal_busca.js";
 import { escapar } from "../../../helpers/acoes_registro.js";
+import { avisoItensOcultos, textoItensOcultos } from "../../../helpers/itens_ocultos.js";
 
 /*
  * Aplicação da regra de Cofins, PIS/Pasep e CSLL (abas "Produtos", "Serviços", "CFOP" e "Transação" do
@@ -66,6 +67,7 @@ export function mostrar() {
     $("#lista_servico").closest(".form-group").parent().toggle(serv.tipo === "E");
     $("#parte_cfop").toggle(cfop.tipo === "E");
     $("#parte_trans").toggle(trans.tipo === "E");
+    $("#aviso_trans_ocultas").toggle(trans.ocultas > 0).text(avisoItensOcultos(trans.ocultas, "transacoes"));
     for (const [chave, def] of Object.entries(LISTAS)) {
         $(`#lista_${chave}`).html(linhasItens(estado[chave].itens, def.vazio));
         $(`#qtd_${chave}`).text(def.contagem(estado[chave].itens.length));
@@ -194,6 +196,8 @@ export async function iniciarAplicacao({ tela: t, dados, modo, aoAlterar: altero
     // Regra nova: CFOP e transações gerais (o desktop começava o CFOP em "não aplicável", e a regra só valia para padronizados)
     estado.cfop = { tipo: parte("cfop", "G").tipo || "G", itens: (parte("cfop", "G").itens || []).map(copia) };
     estado.trans = { tipo: parte("transacoes", "G").tipo || "G", itens: (parte("transacoes", "G").itens || []).map(copia) };
+    // A cópia nasce sem as transações que o usuário não vê
+    estado.trans.ocultas = modo === "create" ? 0 : Number(parte("transacoes", "G").ocultas) || 0;
 
     $("#aplic_prod").html(opcoes(Object.entries(tela.aplicacoes_produto), estado.prod.tipo));
     $("#lista_produto").html(opcoes(Object.entries(tela.listas_produto).map(([k, l]) => [k, l.rotulo]), estado.prod.lista));
@@ -250,6 +254,7 @@ export function problemasAplicacao() {
     if (prod.tipo === "C" && !prod.condicional.tipos.some(Boolean)) p.push({ alvo: "#prod_tipo_0", texto: "Produtos (condicional): marque ao menos um tipo de produto." });
     if (serv.tipo === "E" && !serv.itens.length) p.push({ alvo: '[data-lista="serv"]', texto: `Serviços: inclua ao menos um item em ${rotuloServ().toLowerCase()}.` });
     if (cfop.tipo === "E" && !cfop.itens.length) p.push({ alvo: '[data-lista="cfop"]', texto: "CFOP: inclua ao menos uma regra de CFOP." });
-    if (trans.tipo === "E" && !trans.itens.length) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.tipo === "E" && !trans.itens.length && !trans.ocultas) p.push({ alvo: '[data-lista="trans"]', texto: "Transações: inclua ao menos uma transação." });
+    if (trans.ocultas && trans.tipo !== "E") p.push({ alvo: "#aplic_trans", texto: `A regra tem ${textoItensOcultos(trans.ocultas, "transacoes")}: mantenha as transações específicas.` });
     return p;
 }

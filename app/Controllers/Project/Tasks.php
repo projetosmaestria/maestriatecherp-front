@@ -30,11 +30,11 @@ class Tasks extends BaseController
     private const PERMISSAO_ALTERAR = '1045.03';
     private const PERMISSAO_EXCLUIR = '1045.04';
     private const PERMISSAO_RELATORIOS = '1045.05';
-    // CRM e BI > Oportunidades (190): tarefas das oportunidades
+    // CRM > Oportunidades (190): tarefas das oportunidades
     private const PERMISSAO_CRM_CONSULTAR = '190.01';
     private const PERMISSAO_CRM_ALTERAR = '190.03';
     private const PERMISSAO_CRM_RELATORIOS = '190.11';
-    // CRM e BI > Leads (191): tarefas dos leads
+    // CRM > Leads (191): tarefas dos leads
     private const PERMISSAO_LEAD_CONSULTAR = '191.01';
     private const PERMISSAO_LEAD_ALTERAR = '191.03';
     // Financeiro > Lançamentos/Baixas: Recebimentos (102) e Pagamentos (115), item "Adicionar Tarefa"

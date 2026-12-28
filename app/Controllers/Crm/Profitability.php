@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Lucratividade de pedidos: itens das notas de venda (transações com "Gerar BI")
+ * BI > Vendas e Faturamento > Lucratividade de pedidos: itens das notas de venda (transações com "Gerar BI")
  * com custo médio, lucro e % lucro, agrupáveis por nota, produto, marca, grupo, vendedor ou cliente
  * (GET /lucratividade_vendas). Permissões 394 - Dashboard de Vendas: .01 Acessar e .04 Visualizar valores
  * financeiros (a tela é só de valores); .02/.03 ampliam o escopo; sem .05 o período é o mês atual.

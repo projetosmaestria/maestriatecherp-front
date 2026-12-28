@@ -4,8 +4,9 @@
 <?php
 // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
 $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bloqueio_permissao('033.11');
-// Etiqueta dos Correios: só aparece com a integração ligada na empresa
+// Etiquetas dos Correios e da Precode: só aparecem com a integração ligada na empresa
 $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
+$empresasPrecode = \App\Controllers\Param\Integracoes::empresasCom('precode');
 ?>
 
 <div class="content-header">
@@ -37,10 +38,15 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
                     <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
                         <i class="fas fa-tags mr-1"></i> Etiquetas
                     </button>
-                    <?php if ($empresasCorreios): ?>
+                    <?php if ($empresasCorreios || $empresasPrecode): ?>
                         <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Outras etiquetas"></button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="#" id="btnCorreiosLote" <?= bloqueio_permissao('433.20') ?>><i class="fas fa-mail-bulk text-secondary mr-2"></i>Etiquetas dos Correios das notas marcadas</a>
+                            <?php if ($empresasCorreios): ?>
+                                <a class="dropdown-item" href="#" id="btnCorreiosLote" <?= bloqueio_permissao('433.20') ?>><i class="fas fa-mail-bulk text-secondary mr-2"></i>Etiquetas dos Correios das notas marcadas</a>
+                            <?php endif ?>
+                            <?php if ($empresasPrecode): ?>
+                                <a class="dropdown-item" href="#" id="btnPrecodeLote" <?= bloqueio_permissao('433.01') ?>><i class="fas fa-shipping-fast text-secondary mr-2"></i>Etiquetas da Precode das notas marcadas</a>
+                            <?php endif ?>
                         </div>
                     <?php endif ?>
                 </div>
@@ -73,7 +79,7 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
     </div>
 </div>
 
-<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= avisos_acoes_faturamento() ?>>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" data-precode-empresas="<?= implode(',', $empresasPrecode) ?>" <?= avisos_acoes_faturamento() ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

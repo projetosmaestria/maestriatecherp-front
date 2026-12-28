@@ -275,7 +275,7 @@ $busca = function (string $campo, string $rotulo, string $placeholder, bool $obr
                             <div class="card-body">
                                 <a href="#" class="btn btn-sm btn-outline-primary mb-3" <?= bloqueio_permissao('191.03') ?: 'id="btn_nova_tarefa"' ?>><i class="fas fa-plus mr-1"></i>Nova tarefa</a>
                                 <div id="lista_tarefas"><p class="text-muted mb-0">Carregando...</p></div>
-                                <div class="ajuda mt-2">As tarefas também aparecem em CRM e BI &gt; Minhas tarefas, para o responsável e os participantes. Ao criar a oportunidade a partir do lead, as tarefas abertas passam para ela.</div>
+                                <div class="ajuda mt-2">As tarefas também aparecem em CRM &gt; Minhas tarefas, para o responsável e os participantes. Ao criar a oportunidade a partir do lead, as tarefas abertas passam para ela.</div>
                             </div>
                         </div>
                     </div>
