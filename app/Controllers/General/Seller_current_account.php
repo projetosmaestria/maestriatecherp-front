@@ -54,13 +54,15 @@ class Seller_current_account extends BaseController
         if ($negado = $this->semPermissao()) {
             return $negado;
         }
-        $this->styles[] = '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css';
+        array_push($this->styles, '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css', '/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css');
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
             '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
-            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js'
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/seller_current_account/index.js';
         $this->context['styles'] = $this->styles;
@@ -84,6 +86,8 @@ class Seller_current_account extends BaseController
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $query = ['offset' => 0, 'limit' => -1, 'ordem' => json_encode([['campo' => 'data', 'ordem' => $g('direcao') === 'desc' ? 'desc' : 'asc']])];
+        $avancado = $g('avancado');
+        if ($avancado !== '') $query['avancado'] = $avancado;
         foreach (self::FILTROS as $campo) {
             if ($g($campo) !== '') $query[$campo] = $g($campo);
         }
@@ -97,6 +101,9 @@ class Seller_current_account extends BaseController
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'conta-corrente-vendedor-' . date('Ymd-Hi');
         $descricao = $g('descricao_filtros') !== '' ? mb_strimwidth($g('descricao_filtros'), 0, 600, '…') : 'Com os filtros da tela';
+        if ($avancado !== '') {
+            $descricao .= ' · Filtro avançado: ' . ($g('avancado_texto') !== '' ? mb_strimwidth($g('avancado_texto'), 0, 400, '…') : 'aplicado');
+        }
         $data = fn($v) => $v ? date('d/m/Y', strtotime(substr((string) $v, 0, 10))) : '';
         $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
         $assinado = fn($r) => ($r->movimento === 'DEBITO' ? -1 : 1) * (float) $r->valor;

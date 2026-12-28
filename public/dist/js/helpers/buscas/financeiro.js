@@ -34,6 +34,16 @@ export const configBuscaPlanoFinanceiro = ({ titulo = "Plano financeiro", params
 });
 export const textoPlanoFinanceiro = (r) => `${r.codigo} - ${r.nome}`;
 
+export const configBuscaTipoRecebimento = ({ titulo = "Tipo de recebimento", params = {} } = {}) => ({
+    titulo,
+    endpoint: "/tipo_recebimento/",
+    params: { ativo: "S", ...params },
+    placeholder: "Nome ou código",
+    ordem: { campo: "nome", ordem: "asc" },
+    item: (r) => ({ codigo: r.codigo, titulo: r.nome, detalhes: [{ icone: "fa-building", texto: r.filial ? `Empresa ${r.filial}${r.nome_filial ? ` - ${r.nome_filial}` : ""}` : "" }] }),
+});
+export const textoTipoRecebimento = (r) => `${r.codigo} - ${r.nome}`;
+
 export const configBuscaCentroCusto = ({ titulo = "Centro de custo" } = {}) => ({
     titulo,
     endpoint: "/centro_custo/",

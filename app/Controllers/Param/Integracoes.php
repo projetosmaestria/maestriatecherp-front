@@ -206,6 +206,20 @@ class Integracoes extends BaseController
         return $this->tela('param/integracoes/conciliadora');
     }
 
+    /** GET param/integracoes/correios[/empresa] — Correios: acesso, remetente, transportadoras, embalagens e opções da etiqueta. */
+    public function correios($empresa = null)
+    {
+        if (!self::algumaPermissao(['1014.01', '315.01'])) {
+            return sem_permissao('1014.01', 'modulos');
+        }
+        $this->context['pagetitle'] = 'Correios';
+        $this->context['empresa'] = $empresa !== null && ctype_digit((string) $empresa) ? (int) $empresa : null;
+        $this->context['bloqueio_alterar'] = self::bloqueioAlguma(['1014.03', '315.03']);
+        $this->context['bloqueio_testar'] = self::bloqueioAlguma(['1014.06', '315.03']);
+        $this->scripts_m[] = '/dist/js/param/integracoes/correios.js';
+        return $this->tela('param/integracoes/correios');
+    }
+
     /** GET param/integracoes/datafrete[/empresa] — Datafrete (cotação de frete): conexão, código do produto, ordem e medidas. */
     public function datafrete($empresa = null)
     {

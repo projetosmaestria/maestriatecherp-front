@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { escapar, moeda, dataBr, base, janela, consultar, falhou } from "../../../helpers/acoes_registro.js";
 import { executarAcao as executarCobranca } from "../../collections/utils/acoes.js";
 
@@ -7,7 +8,7 @@ import { executarAcao as executarCobranca } from "../../collections/utils/acoes.
  * Grupo "Cobrança" do Mais ações de Recebimentos (desktop: menu Cobrança da consulta e do cadastro de recebimentos) e o
  * botão "Cobrança" dos marcados: boleto (2ª via), envio por e-mail/WhatsApp e duplicata usam as janelas da tela de
  * Cobranças (../../collections/utils/acoes.js); o comprovante de pagamento e o recibo personalizado são dos recebidos.
- * Permissões: 102.20 (ou 113.01) para boleto e duplicata, 033.20 para o e-mail, 142.02 para comprovante e recibo.
+ * Permissões: 102.20 (ou 113.01) para boleto e duplicata, 033.20 para o e-mail, 142.02 para comprovante e recibo, 151.01 para as etiquetas dos marcados.
  */
 
 const recebido = (t) => t.situacao === "recebido" || Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
@@ -126,6 +127,7 @@ const ITENS_LOTE = [
     ["cobranca-boleto", "fa-barcode", "Boleto (2ª via)", "cobranca-documento"],
     ["cobranca-enviar", "fa-paper-plane", "Enviar boleto por e-mail ou WhatsApp", "cobranca-enviar"],
     ["cobranca-duplicata", "fa-file-alt", "Duplicata", "cobranca-documento"],
+    ["etiquetas", "fa-tags", "Etiquetas", "etiquetas"],
 ];
 
 /** Botão "Cobrança" dos marcados: marcados() devolve os códigos e titulo(codigo) os dados da linha. */
@@ -139,6 +141,8 @@ export function ligarCobrancaLote({ marcados, titulo, aoAlterar }) {
         const codigos = marcados();
         if (!codigos.length) return toastr["info"]("Marque na primeira coluna os títulos.");
         const acao = $(this).data("cobranca-lote");
+        // Etiquetas dos marcados (Parâmetros > Configurações de etiquetas, origem Recebimento)
+        if (acao === "etiquetas") return abrirGeracaoEtiquetas({ origem: "RECEBIMENTO", ids: codigos });
         if (acao === "cobranca-duplicata") return executarCobranca("duplicata", codigos.map((c) => { const t = titulo(c) || {}; return { ...t, codigo: c, filial: filialDe(t) }; }), aoAlterar);
         return janelaBoletos(codigos, { enviar: acao === "cobranca-enviar", subtitulo: plural(codigos.length, "título marcado", "títulos marcados"), aoAlterar });
     });

@@ -34,7 +34,8 @@
     </div>
 </div>
 
-<div class="content tela">
+<?php $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios'); ?>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= avisos_acoes_faturamento() ?>>
     <div class="container-fluid">
         <div class="card mb-0">
             <div class="card-body pb-2">
@@ -43,13 +44,13 @@
                     <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="modo" id="modo_filtros" value="filtros" checked><label class="custom-control-label" for="modo_filtros">Filtros</label></div>
                     <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="modo" id="modo_ordem" value="ordem"><label class="custom-control-label" for="modo_ordem">Ordem de faturamento</label></div>
                     <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="modo" id="modo_expedicao" value="expedicao"><label class="custom-control-label" for="modo_expedicao">Expedição</label></div>
-                    <div class="input-group input-group-sm d-none ml-2" id="grupo_ordem" style="max-width: 15rem">
+                    <div class="input-group input-group-sm d-none ml-2" id="grupo_ordem" style="max-width: 18rem">
                         <input type="number" min="1" id="filtro_ordem_fatur" class="form-control" placeholder="Nº da ordem" aria-label="Número da ordem de faturamento">
-                        <div class="input-group-append"><button type="button" class="btn btn-primary" data-aplicar-modo>Listar</button></div>
+                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" data-busca="ordem" <?= bloqueio_permissao('330.01') ?> title="Localizar a ordem de faturamento" aria-label="Localizar a ordem de faturamento"><i class="fas fa-search"></i></button><button type="button" class="btn btn-primary" data-aplicar-modo>Listar</button></div>
                     </div>
-                    <div class="input-group input-group-sm d-none ml-2" id="grupo_expedicao" style="max-width: 15rem">
+                    <div class="input-group input-group-sm d-none ml-2" id="grupo_expedicao" style="max-width: 18rem">
                         <input type="number" min="1" id="filtro_expedicao" class="form-control" placeholder="Nº da expedição" aria-label="Número da expedição">
-                        <div class="input-group-append"><button type="button" class="btn btn-primary" data-aplicar-modo>Listar</button></div>
+                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" data-busca="expedicao" <?= bloqueio_permissao('356.01') ?> title="Localizar a expedição" aria-label="Localizar a expedição"><i class="fas fa-search"></i></button><button type="button" class="btn btn-primary" data-aplicar-modo>Listar</button></div>
                     </div>
                 </div>
 

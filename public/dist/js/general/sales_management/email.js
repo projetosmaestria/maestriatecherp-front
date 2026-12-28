@@ -63,6 +63,16 @@ async function aplicarModelo() {
     if (!cliente) toastr["info"]("Escolha o cliente para preencher os dados dele no texto.");
 }
 
+/** Modelo vindo de outra tela: escolhe também a empresa dele, para o texto sair com os dados certos. */
+function escolherModelo(id) {
+    const modelo = tela.modelos.find((m) => m.id === id);
+    if (!modelo) { toastr["warning"]("O modelo escolhido não foi encontrado entre os modelos de clientes."); return; }
+    if (tela.empresas.some((e) => e.codigo === modelo.empresa)) $("#empresa").val(modelo.empresa);
+    avisoEmpresa();
+    $("#modelo").val(id);
+    aplicarModelo();
+}
+
 // ---------------------------------------------------------------- anexos
 
 function desenharAnexos() {
@@ -149,8 +159,10 @@ $(async function () {
     $("#btnLimpar").on("click", limpar);
     $("#form-email").on("submit", enviar);
 
-    // Aberta de outra tela (ex.: "Enviar e-mail" do Dashboard da Gestão de Vendas): ?cliente=<código>&nome=&apelido=
+    // Aberta de outra tela: "Enviar e-mail" do Dashboard da Gestão de Vendas (?cliente=<código>&nome=&apelido=) e
+    // "Enviar e-mail com este modelo" da Configuração de Email (?modelo=<código>). Aqui nada é enviado sozinho
     const url = new URLSearchParams(location.search);
+    if (/^\d+$/.test(url.get("modelo") || "")) escolherModelo(Number(url.get("modelo")));
     if (/^\d+$/.test(url.get("cliente") || "")) {
         escolherCliente({ codigo: Number(url.get("cliente")), nome: url.get("nome") || "", apelido: url.get("apelido") || "" });
     }

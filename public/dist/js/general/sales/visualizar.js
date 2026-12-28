@@ -93,6 +93,7 @@ $(async function () {
     $("#btnAtualizarValores").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirAtualizacaoValores([dados.codigo], recarregar); });
     // Etiquetas do pedido e das caixas da separação (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
     $("#btnEtiquetas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "PEDIDO", ids: [dados.codigo] }); });
+    $("#btnEtiquetaOs").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "ORDEM_SERVICO", ids: [dados.codigo] }); });
     $("#btnEtiquetasCaixas").on("click", (e) => { e.preventDefault(); if (!$(e.currentTarget).is("[data-sem-permissao]")) abrirGeracaoEtiquetas({ origem: "CAIXA", ids: [dados.codigo], titulo: "Etiquetas das caixas da separação" }); });
 
     $(document).on("click", ".foto-os", function () {

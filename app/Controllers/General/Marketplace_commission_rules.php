@@ -56,11 +56,15 @@ class Marketplace_commission_rules extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR)) {
             return $negado;
         }
+        array_push($this->styles, '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css', '/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css');
         array_unshift($this->scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         $this->scripts_m[] = '/dist/js/general/marketplace_commission_rules/index.js';
         return $this->tela('general/marketplace_commission_rules/index');
@@ -107,8 +111,13 @@ class Marketplace_commission_rules extends BaseController
         if ($negado = $this->semPermissao(self::PERMISSAO_ACESSAR)) {
             return $negado;
         }
-        $g = fn($c) => mb_substr(trim((string) $this->request->getGet($c)), 0, 100);
+        $g = fn($c) => mb_substr(trim((string) $this->request->getGet($c)), 0, 600);
+        // Filtro avançado (JSON): sem o corte dos demais campos
+        $avancado = trim((string) $this->request->getGet('avancado'));
         $query = ['offset' => 0, 'limit' => -1];
+        if ($avancado !== '') {
+            $query['avancado'] = $avancado;
+        }
         foreach (['texto', 'tipo_regra', 'situacao', 'aplic_produto'] as $c) {
             if ($g($c) !== '') {
                 $query[$c] = $g($c);
@@ -125,6 +134,9 @@ class Marketplace_commission_rules extends BaseController
         }
 
         $descricao = $g('descricao_filtros') !== '' ? $g('descricao_filtros') : 'Todas as regras';
+        if ($avancado !== '') {
+            $descricao .= ' · Filtro avançado: ' . ($g('avancado_texto') !== '' ? mb_strimwidth($g('avancado_texto'), 0, 400, '…') : 'aplicado');
+        }
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'regras-comissao-marketplace-' . date('Ymd-Hi');
         $aplic = fn($r, $c) => (string) ($r->aplicacao->{$c}->texto ?? '');

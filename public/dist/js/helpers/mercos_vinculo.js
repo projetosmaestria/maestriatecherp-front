@@ -1,5 +1,6 @@
 import { api_requisicao, avisarErroApi } from "./api/requisicao.js";
 import { janela, escapar } from "./acoes_registro.js";
+import { integracaoLigada } from "./integracoes_ativas.js";
 
 /*
  * Mais ações > Mercos, compartilhado pelos 7 cadastros que o desktop liga à Mercos: clientes, fornecedores
@@ -50,9 +51,7 @@ export function verificarMercos() {
                 body.mercos-ativa .item-mercos{display:block!important}body.mercos-ativa .botao-mercos{display:inline-block!important}
                 .mc-etiqueta.badge-danger .grid-numero,.mc-etiqueta.badge-danger .mc-etiqueta-remover{color:#fff!important}</style>`);
         }
-        consulta = api_requisicao("GET", "/integracoes/ativas").then((r) => {
-            const item = r.ok ? (r.dados.data || []).find((i) => i.chave === "mercos") : null;
-            const ativa = !!(item && (item.empresas || []).some((e) => e.ligada !== false));
+        consulta = integracaoLigada("mercos").then((ativa) => {
             $("body").toggleClass("mercos-ativa", ativa);
             return ativa;
         }).catch(() => false);

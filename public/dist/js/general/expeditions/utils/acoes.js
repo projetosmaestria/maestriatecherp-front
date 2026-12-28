@@ -2,11 +2,13 @@ import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.j
 import { itensMenu, escapar, base } from "../../../helpers/acoes_registro.js";
 import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirEntrega } from "./entrega.js";
+import { recuperarXmls } from "./recuperar_xml.js";
 
 /*
  * Menu "Mais ações" das expedições (linha da grid, prévia e tela da expedição), com o que a situação permite
  * (expedicao.acoes, vindo da API, como o menu de contexto do desktop): ver, alterar, marcar como entregue (com as notas
- * entregues e as pendentes) ou aguardando, romaneio, planilha de roteirização, etiquetas das notas e excluir. Sem a
+ * entregues e as pendentes) ou aguardando, romaneio, canhotos, planilha de roteirização, etiquetas
+ * e XML das notas e excluir. Sem a
  * permissão (data-aviso-<ação> na .tela) o item aparece e o clique mostra o aviso; a API confere de novo.
  */
 
@@ -21,8 +23,9 @@ export function menuAcoes(r) {
     const grupos = [["Expedição", expedicao]];
     if (situacao.length) grupos.push(["Alterar situação para...", situacao]);
     grupos.push(["Visualizar/imprimir", [
-        ["imprimir", "fa-print", "Romaneio (PDF)"], ["roteirizacao", "fa-route", "Planilha de roteirização"], ["etiquetas", "fa-tags", "Etiquetas das notas"],
+        ["imprimir", "fa-print", "Romaneio (PDF)"], ["canhotos", "fa-receipt", "Canhotos das notas (PDF)"], ["roteirizacao", "fa-route", "Planilha de roteirização"], ["etiquetas", "fa-tags", "Etiquetas das notas"],
     ]]);
+    grupos.push(["Documento fiscal", [["recuperar-xml", "fa-file-code", "Recuperar XML das notas"]]]);
     if (pode(r, "excluir")) grupos.push(["Excluir", [["excluir", "fa-trash-alt", "Excluir"]]]);
     return itensMenu(grupos, { atributo: "acao-expedicao", codigo: r.codigo });
 }
@@ -57,15 +60,22 @@ export async function excluir(codigos, descricao) {
     return true;
 }
 
-/** Etiquetas das notas da expedição (o Visualizar/imprimir > Etiquetas do desktop), pelo configurador de etiquetas. */
-async function etiquetas(r) {
+/** Notas da expedição (da tela ou da API); null quando não carregou ou não há notas (já avisado). */
+async function notasDa(r) {
     let notas = r.notas;
     if (!notas) {
         const resposta = await api_requisicao("GET", `/expedicoes/${r.codigo}`);
-        if (!resposta.ok) { avisarErroApi(resposta, "Não foi possível carregar as notas da expedição"); return; }
+        if (!resposta.ok) { avisarErroApi(resposta, "Não foi possível carregar as notas da expedição"); return null; }
         notas = resposta.dados.notas;
     }
-    if (!notas.length) { toastr["info"]("A expedição não tem notas."); return; }
+    if (!notas.length) { toastr["info"]("A expedição não tem notas."); return null; }
+    return notas;
+}
+
+/** Etiquetas das notas da expedição (o Visualizar/imprimir > Etiquetas do desktop), pelo configurador de etiquetas. */
+async function etiquetas(r) {
+    const notas = await notasDa(r);
+    if (!notas) return;
     abrirGeracaoEtiquetas({ origem: "FATURAMENTO", ids: notas.map((n) => n.codigo), titulo: `Etiquetas da expedição ${r.codigo}` });
 }
 
@@ -82,7 +92,13 @@ export function ligarAcoes({ registro = () => null, aoConcluir }) {
             case "alterar": return url(`general/expeditions/edit/${codigo}`);
             case "imprimir": return window.open(`${base()}/general/expeditions/imprimir/${codigo}`, "_blank");
             case "roteirizacao": return window.open(`${base()}/general/expeditions/roteirizacao/${codigo}`, "_blank");
+            case "canhotos": return window.open(`${base()}/general/expeditions/canhotos/${codigo}`, "_blank");
             case "etiquetas": return etiquetas(r);
+            case "recuperar-xml": {
+                const notas = await notasDa(r);
+                if (notas) recuperarXmls(codigo, notas);
+                return;
+            }
             case "entregar":
                 if (await abrirEntrega(r)) aoConcluir({ acao });
                 return;

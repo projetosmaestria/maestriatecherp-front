@@ -4,6 +4,7 @@ import { avisoPermissao, linkPermitido } from "../../../helpers/permissao.js";
 import { textoRoteiroOrigem } from "./detalhe.js";
 import { separarEstoque } from "./separar_estoque.js";
 import { imprimirComModelo } from "../../../helpers/documentos.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { distribuirLotes, informarLotesPendentes, resumoLotes } from "../../../helpers/buscas/lote_serie.js";
 import { encerrarParcial, estornarParcial } from "./encerramento_parcial.js";
 import { calcularCustoPrevisto, htmlCustoPrevisto } from "./custo_previsto.js";
@@ -60,7 +61,7 @@ export function itensMenu(op) {
             ["pedidos", "fa-file-invoice", "Pedidos de origem"],
         ]],
         ["Ver desta ordem", [["painel", "fa-th-large", "Ver em Operações/Apontamentos"]]],
-        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["imprimir_modelo", "fa-print", "Imprimir com modelo (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
+        ["Imprimir", [["relatorio", "fa-file-pdf", "Relatório da ordem (PDF)"], ["imprimir_modelo", "fa-print", "Imprimir com modelo (PDF)"], ["etiquetas", "fa-tags", "Etiquetas do produto"], ["etiquetas_modelo", "fa-tag", "Etiquetas com modelo"], ["etiquetas_operacao", "fa-barcode", "Etiquetas das operações"]]],
         ["Produção", producao],
     ];
     if (!encerrada) grupos.push(["Excluir", [["excluir", "fa-trash-alt", "Excluir ordem"]]]);
@@ -418,6 +419,7 @@ export function ligarAcoesOrdem({ depoisDeAlterar = () => {}, depoisDeExcluir = 
             case "relatorio": relatorio(op); break;
             case "imprimir_modelo": imprimirComModelo(op.codigo, { tipo: "ordem_producao" }); break;
             case "etiquetas": etiquetas(op); break;
+            case "etiquetas_modelo": abrirGeracaoEtiquetas({ origem: "ORDEM_PRODUCAO", ids: [op.codigo] }); break;
             case "etiquetas_operacao": location.href = `${base()}/ppcp/operation_labels?op=${encodeURIComponent(op.codigo)}`; break;
             case "encerrar": encerrar(op); break;
             case "ajuste_empenho": location.href = `${base()}/ppcp/production_orders/${encodeURIComponent(op.codigo)}/empenho`; break;

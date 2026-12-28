@@ -1,8 +1,9 @@
-import { criarListagem, consultarApi } from "./utils/listagem.js";
+import { criarListagem, consultarApi, registros } from "./utils/listagem.js";
 import { criarPrevia } from "./utils/previa.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
+import { faturar } from "./utils/faturar.js";
 import { avisarErroApi } from "../../helpers/api/requisicao.js";
 import { escapar, moeda } from "../../helpers/acoes_registro.js";
 
@@ -10,7 +11,7 @@ import { escapar, moeda } from "../../helpers/acoes_registro.js";
  * Venda e Faturamento > Vendas > Conhecimentos de Transporte Qive (TFrmPesquisaCTeQive do desktop): empresa com a
  * integração ativa, tipo (tomador ou não tomador), período de entrada na Qive (abre com os últimos 10 dias) e "Apenas
  * o CNPJ da empresa", como o desktop; busca nos conhecimentos consultados, situação no SAX, colunas, exportação e a
- * prévia com a conferência do faturamento e o XML. O faturamento continua no SAX desktop.
+ * prévia com a conferência do faturamento e o XML. "Faturar selecionados": utils/faturar.js.
  */
 
 const CHAVE_FILTROS = "cte_qive_filtros";
@@ -100,18 +101,43 @@ $(async function () {
     let ordenacao = {};
     const recarregar = () => { guardarFiltros(); if (tabela) tabela.ajax.reload(); };
     const consultarQive = () => { consultarDeNovo = true; recarregar(); };
+    const selecionados = () => (tabela ? tabela.column(0).checkboxes.selected().toArray().map(String) : []);
+    const atualizarSelecionados = () => {
+        const n = selecionados().length;
+        $("#btnFaturar").prop("disabled", n === 0).find("span").text(n ? `Faturar (${n})` : "Faturar selecionados");
+    };
+    const desmarcar = () => { if (tabela) tabela.column(0).checkboxes.deselectAll(); };
     const montarGrid = () => {
         if (tabela) tabela.destroy();
         ({ tabela, ordenacao } = criarListagem({
             getFiltros: lerFiltros, colunas: colunasEscolhidas(colunasGrid), aoCarregar: mostrarResumo, aoFalhar: mostrarFalha,
             atualizar: () => { const a = consultarDeNovo; consultarDeNovo = false; return a; },
         }));
+        tabela.on("select deselect draw", atualizarSelecionados);
+        atualizarSelecionados();
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "cte_qive", estado: colunasGrid, aoAplicar: montarGrid }));
 
     const previa = criarPrevia(lerConsulta);
     ligarPreviaGrid({ painel: previa, container: "#grid-lista", grid: "#datatable-cte-qive", tabela: () => tabela, abrir: (c) => previa.abrir(c) });
+
+    // Só as páginas já abertas da consulta atual entram em `registros`: a seleção é desfeita quando a consulta muda
+    const aposFaturar = () => {
+        const aberta = previa.atual();
+        desmarcar();
+        tabela.ajax.reload(() => { if (aberta) previa.abrir(aberta); }, false);
+    };
+    $("#grid-lista").on("change", "#datatable-cte-qive input[type=checkbox]", () => setTimeout(atualizarSelecionados));
+    $("#btnFaturar").on("click", function () {
+        if ($(this).is("[data-sem-permissao]")) return;
+        faturar(selecionados().map((c) => registros.get(c)).filter(Boolean), lerConsulta(), aposFaturar);
+    });
+    $(document).on("click", "[data-faturar-qive]", function (e) {
+        e.preventDefault();
+        const r = registros.get(String($(this).attr("data-faturar-qive")));
+        if (r) faturar([r], lerConsulta(), aposFaturar);
+    });
 
     // Empresa, tipo, período e CNPJ mudam a consulta na Qive; a busca e a situação filtram a consulta já feita
     $(".consulta-campo").on("change", () => {
@@ -120,9 +146,10 @@ $(async function () {
         if (!f.de || !f.ate) return;
         if (f.de > f.ate) { toastr["warning"]("A data inicial é maior que a final."); return; }
         previa.fechar();
+        desmarcar();
         recarregar();
     });
-    $("#btnConsultar").on("click", () => { previa.fechar(); consultarQive(); });
+    $("#btnConsultar").on("click", () => { previa.fechar(); desmarcar(); consultarQive(); });
     $("#filtro_situacao_sax").on("change", recarregar);
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
@@ -135,6 +162,7 @@ $(async function () {
         $("#filtro_ate").val(padrao.ate);
         $("#filtro_somente_cnpj").prop("checked", true);
         mostrarEmpresa();
+        desmarcar();
         recarregar();
     });
     $(".btn-exportar").on("click", function (e) {

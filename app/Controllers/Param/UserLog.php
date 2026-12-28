@@ -85,6 +85,7 @@ class UserLog extends BaseController
         'feriado' => ['nome' => 'Feriados', 'tela' => 'financial/holidays/view/'],
         'cotacao_sucata' => ['nome' => 'Cotações de sucata', 'tela' => 'financial/scrap_quotes/view/'],
         'ct_cartao_bandeira' => ['nome' => 'Bandeiras de cartão', 'tela' => 'financial/card_brands/view/'],
+        'configuracao_modelo_email' => ['nome' => 'Modelos de e-mail', 'tela' => 'general/sales_management/modelos?abrir='],
         'configuracao_carta_cobranca' => ['nome' => 'Modelos de carta de cobrança', 'tela' => 'financial/collection_letters/view/'],
         'ct_cartao_rede' => ['nome' => 'Redes de cartão', 'tela' => 'financial/card_brands?redes='],
         'alcada_nivel' => ['nome' => 'Alçadas: níveis', 'tela' => 'financial/approval_levels?aba=niveis&abrir='],
@@ -138,6 +139,8 @@ class UserLog extends BaseController
         'regras_contribprev' => ['nome' => 'Regras de contribuição previdenciária', 'tela' => 'general/social_security_rules/view/'],
         'regra_ibscbs' => ['nome' => 'Regras de IBS e CBS', 'tela' => 'general/ibs_cbs_rules/view/'],
         'cad_tipoveiculo' => ['nome' => 'Tipos de veículo', 'tela' => 'general/vehicle_types/view/'],
+        'tagliari_planilha' => ['nome' => 'Emplacamentos', 'tela' => 'general/TagliariSheets/view/'],
+        'tagliari_planilha_importacao' => ['nome' => 'Importações de emplacamentos', 'tela' => 'general/TagliariSheets?mes='],
         // Editora > Cadastro
         'editora_tipoperiodico' => ['nome' => 'Tipos de periódico', 'tela' => 'general/periodical_types/view/'],
         'editora_periodicidade' => ['nome' => 'Periodicidades', 'tela' => 'general/periodicities/view/'],
@@ -369,10 +372,13 @@ class UserLog extends BaseController
         'mov_caixa' => ['nome' => 'Caixas (resumo/movimento)', 'tela' => 'financial/cash_summary/view/'],
         // Faturamentos (notas de entrada/saída, inclusive as fotos enviadas pelo aplicativo)
         'cad_nf' => ['nome' => 'Faturamentos', 'tela' => 'financial/billings/view/'],
+        'carta_correcao' => ['nome' => 'Cartas de correção pela chave', 'tela' => ''],
         // Parâmetros da empresa (aba Parâmetros Aplicativo, inclusive o WhatsApp do faturamento de entrada)
         'empresa_parametros' => ['nome' => 'Parâmetros da empresa', 'tela' => 'param/companies/parameters/'],
         // Integração com a Conciliadora (registro = código da empresa; aba Integrações do Parâm. da Empresa)
         'integracao_conciliadora' => ['nome' => 'Integração Conciliadora', 'tela' => 'param/integracoes/conciliadora/'],
+        'integracao_correios' => ['nome' => 'Integração Correios', 'tela' => 'param/integracoes/correios/'],
+        'integracao_cliente_correio_api' => ['nome' => 'Contrato dos Correios do cliente', 'tela' => 'general/clients/view/'],
         'integracao_datafrete' => ['nome' => 'Integração Datafrete', 'tela' => 'param/integracoes/datafrete/'],
         'integracao_increazy' => ['nome' => 'Integração XKEY Pagamentos', 'tela' => 'param/integracoes/xkey-pagamentos/'],
         'integracao_bbpay' => ['nome' => 'Integração BB Pay', 'tela' => 'param/integracoes/bb-pay/'],

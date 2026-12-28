@@ -79,7 +79,9 @@ async function confirmarDescarte() {
 }
 
 $(async function () {
-    await carregar(await carregarEmpresas("#filial"));
+    // Com "Exigir a empresa nos cadastros", a do login já vem escolhida; sem a resposta, o usuário escolhe
+    const opcoes = await api_requisicao("GET", "/empresas_grupos/opcoes", null, { silencioso: true });
+    await carregar(await carregarEmpresas("#filial", opcoes.ok ? opcoes.dados.filial_inicial : ""));
     $("#filial").on("change", async function () {
         const nova = $(this).val() || "";
         if (await confirmarDescarte()) await carregar(nova);

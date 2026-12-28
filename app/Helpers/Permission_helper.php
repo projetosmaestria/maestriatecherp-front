@@ -194,7 +194,9 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar os contatos de clientes', 'Contatos'],
                     '12' => ['alterar os descontos especiais de produtos do cliente', 'Descontos especiais para produtos'],
                     '23' => ['alterar os avalistas de clientes', 'Avalistas'],
-                    '10' => ['consultar os históricos do cliente', 'Consultar observações'],
+                    '10' => ['consultar os históricos e as observações do cliente', 'Consultar observações'],
+                    '19' => ['inserir observações do cliente', 'Inserir observações'],
+                    '20' => ['excluir observações do cliente', 'Excluir observações'],
                     '30' => ['ver as promessas de pagamento do cliente', 'Visualizar/Consultar Promessas'],
                     '31' => ['incluir promessas de pagamento do cliente', 'Inserir Promessas'],
                     '32' => ['excluir promessas de pagamento do cliente', 'Excluir Promessas'],
@@ -1270,6 +1272,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar a data da última compra', 'Consultar Data da Última Compra'],
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
+                    '03' => ['enviar e-mail personalizado', 'Enviar Email Personalizado'],
                 ],
             ],
             '479' => [
@@ -1301,6 +1304,11 @@ if (!function_exists('permissoes_grupos')) {
                     '09' => ['ver os contatos efetuados dos clientes de outros vendedores', 'Visualizar Outros Vendedores'],
                     '10' => ['registrar contatos e retornos dos clientes de outros vendedores', 'Alterar Outros Vendedores'],
                 ],
+            ],
+            // Vendas > Gestão de Vendas > Configuração de Email (TFRM_ConsultaConfiguracaoModelosEmail)
+            '484' => [
+                'caminho' => 'Gestão Vendas &gt; 484 - Configuração Modelo Email',
+                'objeto' => 'modelos de e-mail',
             ],
             // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor
             '483' => [
@@ -2035,6 +2043,17 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar e exportar o relatório de pedidos por produto', 'Acessar'],
                 ],
             ],
+            // Tagliari > Planilhas de emplacamento (tela feita sob medida, sem equivalente no desktop)
+            '1075' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1075 - Planilhas de emplacamento',
+                'objeto' => 'as planilhas de emplacamento',
+                'funcoes' => [
+                    '01' => ['consultar as planilhas de emplacamento', 'Consultar'],
+                    '02' => ['importar planilhas de emplacamento', 'Importar'],
+                    '03' => ['alterar o acompanhamento dos emplacamentos', 'Alterar'],
+                    '05' => ['exportar os emplacamentos', 'Relatórios'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Produtos locados (desktop RelProdutosLocados.pas, que não tinha permissão)
             '1042' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1042 - Relatório de produtos locados',
@@ -2297,6 +2316,11 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'os parâmetros das integrações',
                 'funcoes' => ['03' => ['alterar os parâmetros das integrações', 'Alterar'], '06' => ['testar a conexão das integrações', 'Testar conexão']],
             ],
+            // Etiquetas dos títulos a receber (TForm_EtiqReceb do desktop; contas a receber > Cobrança > Etiquetas)
+            '151' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; Etiquetas &gt; 151 - Recebimentos',
+                'funcoes' => ['01' => ['imprimir etiquetas de recebimentos', 'Acessar']],
+            ],
             // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
@@ -2449,6 +2473,7 @@ if (!function_exists('permissoes_grupos')) {
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
+                    '110' => ['configurar o contrato dos Correios do cliente', 'Cliente Correios API'],
                     '47' => ['enviar as notas fiscais à Datafrete (pendências de integração)', 'Integrar Objetos Datafrete'],
                     '48' => ['excluir pendências da integração Datafrete', 'Excluir Pendências Datafrete'],
                     '111' => ['abrir a cotação de frete por volumes', 'Cotação de Volumes DataFrete'],
@@ -2700,5 +2725,25 @@ if (!function_exists('url_anterior')) {
             return $url;
         }
         return '';
+    }
+}
+
+if (!function_exists('avisos_acoes_faturamento')) {
+    /**
+     * Atributos data-aviso-* da .tela das telas com o "Mais ações" do faturamento (Gerenciador de faturamentos e
+     * Impressão em lote): sem a permissão o item aparece e o clique mostra o aviso.
+     */
+    function avisos_acoes_faturamento(): string
+    {
+        $avisosAcoes = [
+            'correios' => '433.20', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+            'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
+            'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
+            'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
+        ];
+        $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+        // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
+        if (!has_permission('112.01') && !has_permission('033.11')) $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
+        return $atributosAvisos;
     }
 }

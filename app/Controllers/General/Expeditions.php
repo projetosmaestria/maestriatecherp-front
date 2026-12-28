@@ -10,7 +10,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Venda e Faturamento > Faturamento > Expedição (TForm_Expedicoes / TCad_Expedicao / TForm_ExpedicoesPendentes /
  * TRel_Expedicoes do desktop, permissão 356 - Mapas de entrega): junta notas numa expedição (responsável, transportadora,
  * veículo e a ordem de entrega), marca como entregue (com as notas entregues e as pendentes) ou aguardando, imprime o
- * romaneio, exporta a planilha de roteirização, as etiquetas das notas e o relatório de expedições. Os dados e as regras
+ * romaneio e os canhotos das notas, exporta a planilha de roteirização, as etiquetas das notas e o relatório de expedições. Os dados e as regras
  * ficam na API /expedicoes. A tela antiga general/expedition (entregas do responsável) continua como está.
  */
 class Expeditions extends BaseController
@@ -151,6 +151,33 @@ class Expeditions extends BaseController
             .assinatura { width: 100%; margin-top: 45px; } .assinatura td { width: 50%; text-align: center; } .linha-assinatura { border-top: 1px solid #1f2937; margin: 0 20px 4px; }';
         return (new Exportacao($this->curl))->pdf('expedicao-' . $x->codigo . '-' . date('Ymd-Hi'), 'Expedição ' . $x->codigo, [], [], $descricao, 'portrait',
             ['corpo' => $corpo, 'estilos' => $estilos, 'total' => count($dados->notas)]);
+    }
+
+    /**
+     * Canhotos das notas da expedição em PDF (o "Visualizar/imprimir > Canhotos das NFs" do desktop, 356.05): vários por
+     * página, na ordem de entrega, com os mesmos dados do canhoto do DANFE. Notas canceladas não entram.
+     * GET general/expeditions/canhotos/{id}
+     */
+    public function canhotos($id)
+    {
+        if ($negado = $this->semPermissao(self::PERMISSAO_RELATORIOS)) {
+            return $negado;
+        }
+        $resposta = $this->curl->request('GET', 'expedicoes/' . (int) $id . '/canhotos', ['http_errors' => false]);
+        $dados = json_decode((string) $resposta->getBody());
+        $status = $resposta->getStatusCode();
+        if ($status !== 200 || !isset($dados->notas)) {
+            return $this->response->setStatusCode(in_array($status, [403, 404], true) ? $status : 502)
+                ->setBody(strip_tags($dados->message ?? 'Não foi possível montar os canhotos da expedição agora.') . ' Volte e tente novamente.');
+        }
+        if (!$dados->notas) {
+            return $this->response->setStatusCode(422)->setBody('A expedição não tem notas para imprimir o canhoto (notas canceladas não entram). Volte e confira as notas.');
+        }
+        $x = $dados->expedicao;
+        $html = view('general/expeditions/canhotos_pdf', ['notas' => $dados->notas, 'codigo' => $x->codigo]);
+        $rodape = 'Expedição ' . $x->codigo . ($x->texto_responsavel ? ' · Responsável: ' . $x->texto_responsavel : '')
+            . ($dados->canceladas ? ' · ' . $dados->canceladas . ' nota(s) cancelada(s) fora da impressão' : '');
+        return (new Exportacao($this->curl))->pdfHtml('canhotos-expedicao-' . $x->codigo, $html, 'portrait', $rodape);
     }
 
     /**

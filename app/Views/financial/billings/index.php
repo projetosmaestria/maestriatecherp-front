@@ -26,6 +26,8 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
                     <div class="dropdown-menu dropdown-menu-right">
                         <!-- Transmissão de GNRe em lote do desktop: notas marcadas ou, sem marcar, as filtradas -->
                         <a class="dropdown-item" href="#" id="btnGnreLote" <?= bloqueio_permissao('710.01') ?>><i class="fas fa-file-invoice text-secondary mr-2"></i>Guias GNRE das notas filtradas</a>
+                        <!-- Nota que não está no SAX; aparece só com empresa que emite NF-e pelo SysNF (utils/carta_correcao.js) -->
+                        <a class="dropdown-item d-none" href="#" id="btnCartaChave" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit text-secondary mr-2"></i>Carta de correção pela chave</a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="btnSituacaoSefaz" <?= bloqueio_permissao('033.20') ?> title="Ver se a SEFAZ está recebendo a NF-e e a NFC-e">
@@ -71,18 +73,7 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
     </div>
 </div>
 
-<?php
-// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-$avisosAcoes = [
-    'correios' => '433.20', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
-    'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
-    'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
-    'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
-];
-$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
-if ($avisoEtiquetas !== '') $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
-?>
-<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= $atributosAvisos ?>>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= avisos_acoes_faturamento() ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

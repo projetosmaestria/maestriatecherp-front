@@ -4,6 +4,7 @@ import { executarAcao } from "./utils/acoes.js";
 import { consultarApi } from "../../helpers/api/consulta.js";
 import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas } from "../../helpers/colunas_grid.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
+import { ligarFiltroAvancado } from "../../helpers/filtro_lista.js";
 import { ligarPreviaGrid } from "../../helpers/painel_detalhe.js";
 import { escapar, moeda } from "../../helpers/acoes_registro.js";
 
@@ -30,12 +31,14 @@ $(async function () {
 
     const lerFiltros = () => ({ texto: $("#filtro_texto").val().trim(), situacoes: $(".filtro-situacao:checked").map((i, el) => el.value).get().join(",") || padrao.join(",") });
     let tabela = null;
+    const avancado = await ligarFiltroAvancado({ tela: "acerto_ambulante", recurso: "/acerto_ambulante", singular: "acerto", plural: "acertos", filtros: lerFiltros, aoAplicar: () => recarregar() });
+    const filtrosDaGrid = () => ({ ...lerFiltros(), ...avancado.parametros() });
     let ordenacao = {};
-    const recarregar = () => { try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ } if (tabela) tabela.ajax.reload(null, false); };
+    const recarregar = () => { avancado.guardar(); try { sessionStorage.setItem(CHAVE_FILTROS, JSON.stringify(lerFiltros())); } catch (e) { /* armazenamento indisponível */ } if (tabela) tabela.ajax.reload(null, false); };
     const aoCarregar = (r) => $("#resumo_filtros").html(`${r.total.toLocaleString("pt-BR")} acerto${r.total === 1 ? "" : "s"} · saldo <b>${moeda(r.totais.saldo_final)}</b>`);
     const montarGrid = () => {
         if (tabela) tabela.destroy();
-        ({ tabela, ordenacao } = criarListagem({ getFiltros: lerFiltros, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
+        ({ tabela, ordenacao } = criarListagem({ getFiltros: filtrosDaGrid, aoCarregar, colunas: colunasEscolhidas(colunasGrid) }));
     };
     montarGrid();
     $("#btnColunasGrid").on("click", () => abrirSeletorColunas({ tela: "acerto_ambulante", estado: colunasGrid, aoAplicar: montarGrid }));
@@ -57,14 +60,14 @@ $(async function () {
     });
     let temporizador = null;
     $("#filtro_texto").on("input", () => { clearTimeout(temporizador); temporizador = setTimeout(recarregar, 350); });
-    $("#btnLimparFiltros").on("click", () => { $("#filtro_texto").val(""); montarSituacoes(padrao); recarregar(); });
+    $("#btnLimparFiltros").on("click", () => { avancado.limpar(); $("#filtro_texto").val(""); montarSituacoes(padrao); recarregar(); });
     $(".btn-exportar").on("click", function (e) {
         e.preventDefault();
         const formato = $(this).data("formato");
         const [coluna, direcao] = tabela.order()[0] || [0, "desc"];
         const f = lerFiltros();
         const descricao = `Situação: ${f.situacoes.split(",").map((s) => situacoes[s]).join(", ")}${f.texto ? ` · Busca: "${f.texto}"` : ""}`;
-        const params = new URLSearchParams({ ...f, ordem: ordenacao[coluna] || "", direcao, descricao_filtros: descricao });
+        const params = new URLSearchParams({ ...f, ...avancado.parametros({ comTexto: true }), ordem: ordenacao[coluna] || "", direcao, descricao_filtros: descricao });
         abrirExportacao({ url: `${window.base_url || ""}/general/street_sale_settlements/exportar/${formato}?${params}`, formato, tabela, titulo: "Acertos de Venda Ambulante" });
     });
 });

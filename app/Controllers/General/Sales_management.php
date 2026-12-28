@@ -104,7 +104,83 @@ class Sales_management extends BaseController
         if ($negado = sem_permissao('484.01')) {
             return $negado;
         }
-        return $this->pagina('modelos', 'Configuração de Email', 'modelos');
+        return view('general/sales_management/modelos', [
+            'pagetitle' => 'Configuração de Email',
+            'controller' => service('router')->controllerName(),
+            'method' => service('router')->methodName(),
+            'styles' => array_merge(self::ESTILOS, self::ESTILOS_LISTAGEM),
+            'scripts' => array_merge(self::SCRIPTS_GRID, self::SCRIPTS_LISTAGEM),
+            'scripts_m' => ['/dist/js/general/sales_management/modelos.js'],
+        ]);
+    }
+
+    /** Caixa de seleção da grid e campos do filtro avançado. */
+    private const ESTILOS_LISTAGEM = [
+        '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css',
+        '/plugins/select2/css/select2.min.css',
+        '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css',
+    ];
+    private const SCRIPTS_LISTAGEM = [
+        '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+        '/plugins/select2/js/select2.full.min.js',
+        '/plugins/select2/js/i18n/pt-BR.js',
+    ];
+    private const MODELOS_COLUNAS = 'codigo,descricao,empresa,destinatario,formato,data_cadastro';
+    private const MODELOS_MAXIMO_PDF = 2000;
+
+    /**
+     * Modelos de e-mail com os filtros, as colunas e a ordem da grid (484.01, a mesma da consulta).
+     * GET general/sales_management/modelos/exportar/{csv|xlsx|pdf}?texto=&destinatario=&empresa=&avancado=&colunas=&ordem=&direcao=&filtros_texto=
+     */
+    public function exportar_modelos($formato = 'xlsx')
+    {
+        $formato = strtolower((string) $formato);
+        if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        if ($negado = sem_permissao('484.01')) {
+            return $negado;
+        }
+        $g = fn($c) => trim((string) $this->request->getGet($c));
+        $recusar = fn(int $status, string $mensagem) => $this->response->setStatusCode($status)->setContentType('text/plain')->setBody($mensagem);
+        $colunas = preg_match('/^[a-z_]+(,[a-z_]+)*$/', $g('colunas')) ? $g('colunas') : self::MODELOS_COLUNAS;
+        $query = ['offset' => 0, 'limit' => -1, 'colunas' => $colunas];
+        foreach (['texto', 'destinatario', 'empresa', 'avancado'] as $campo) {
+            if ($g($campo) !== '') {
+                $query[$campo] = $g($campo);
+            }
+        }
+        if (preg_match('/^[a-z_]+$/', $g('ordem'))) {
+            $query['ordem'] = json_encode([['campo' => $g('ordem'), 'ordem' => $g('direcao') === 'desc' ? 'desc' : 'asc']]);
+        }
+        $resposta = $this->curl->request('GET', 'gestao_vendas/modelos', ['http_errors' => false, 'query' => $query, 'timeout' => 180]);
+        $dados = json_decode((string) $resposta->getBody());
+        $status = $resposta->getStatusCode();
+        if ($status !== 200 || !isset($dados->data)) {
+            $mensagem = strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar a exportação agora.'));
+            return $recusar(in_array($status, [403, 422], true) ? $status : 502, $mensagem . ' Volte, ajuste e exporte de novo.');
+        }
+        if ($formato === 'pdf' && $dados->total > self::MODELOS_MAXIMO_PDF) {
+            return $recusar(422, 'O relatório em PDF sai com até ' . number_format(self::MODELOS_MAXIMO_PDF, 0, ',', '.') . ' modelos. Volte e reduza o filtro ou exporte em Excel.');
+        }
+
+        $exportacao = new Exportacao($this->curl);
+        $linhas = $exportacao->linhasDasColunas('gestao_vendas_modelos', explode(',', $colunas), $dados->data, $colunasTexto, [
+            'empresa' => fn($c) => [[$c->rotulo, fn($r) => $r->empresa . ' - ' . $r->empresa_nome, true]],
+            'destinatario' => fn($c) => [[$c->rotulo, fn($r) => $r->destinatario === 'F' ? 'Fornecedores' : 'Clientes', true]],
+            'formato' => fn($c) => [[$c->rotulo, fn($r) => $r->formato === 'H' ? 'HTML' : 'Texto', true]],
+            'tags' => fn($c) => [[$c->rotulo, fn($r) => implode(', ', $r->tags_sem_valor ?? []), true]],
+        ]);
+        if (!$linhas) {
+            return $recusar(502, 'Não foi possível carregar as colunas da exportação agora. Volte e tente novamente.');
+        }
+        $arquivo = 'modelos-de-email-' . date('Ymd-Hi');
+        $filtros = mb_strimwidth($g('filtros_texto'), 0, 500, '…');
+        if ($formato === 'pdf') {
+            $titulos = array_map(fn($titulo) => ['titulo' => $titulo], array_shift($linhas));
+            return $exportacao->pdf($arquivo, 'Modelos de e-mail', $titulos, $linhas, $filtros, count($titulos) > 6 ? 'landscape' : 'portrait');
+        }
+        return $formato === 'csv' ? $exportacao->csv($arquivo, $linhas) : $exportacao->xlsx($arquivo, 'Modelos de e-mail', $linhas, $filtros, $colunasTexto);
     }
 
     public function email()

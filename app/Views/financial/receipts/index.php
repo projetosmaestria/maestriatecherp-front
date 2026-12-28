@@ -96,6 +96,7 @@
      echo $documento_cobranca || has_permission('033.20') ? '' : bloqueio_permissao('102.20', 'data-aviso-cobranca-enviar') . ' ';
      echo bloqueio_permissao('033.20', 'data-aviso-email-boleto') . ' ' . bloqueio_permissao('142.02', 'data-aviso-comprovante'); ?>
      <?= bloqueio_permissao('102.05', 'data-aviso-relatorio') ?>
+     <?= bloqueio_permissao('151.01', 'data-aviso-etiquetas') ?>
      data-recibo-baixado="<?= has_permission('142.02') ? '' : esc(aviso_permissao('142.02'), 'attr') ?>"
      data-recibo-aberto="<?= has_permission('102.15') ? '' : esc(aviso_permissao('102.15'), 'attr') ?>"
      data-pode-excluir="<?= $pode_excluir ? 1 : 0 ?>"

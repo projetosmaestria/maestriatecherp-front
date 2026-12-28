@@ -31,7 +31,7 @@ const DIREITA = new Set(["moeda", "percentual", "numero"]);
 export function criarListagem({ getFiltros, aoCarregar, colunas }) {
     $("#grid-lista").html(`
         <table id="datatable-gcm" class="table grid-padrao">
-            <thead><tr><th>ID</th>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}</tr></thead>
+            <thead><tr><th></th>${colunas.map((c) => `<th${DIREITA.has(c.tipo) ? ' class="text-right"' : ""}>${escapar(c.rotulo)}</th>`).join("")}</tr></thead>
             <tbody></tbody>
         </table>`);
     const ordenacao = {};
@@ -42,12 +42,13 @@ export function criarListagem({ getFiltros, aoCarregar, colunas }) {
         lengthMenu: [[25, 50, 100, 300], [25, 50, 100, 300]], order: [], language: IDIOMA_DATATABLE,
         sDom: "rt<'d-flex flex-wrap justify-content-between align-items-center mt-2'<'d-flex align-items-center'li>p>",
         columnDefs: [
-            { targets: 0, visible: false, orderable: false },
+            { targets: 0, orderable: false, checkboxes: { selectRow: true, selectAllPages: false }, responsivePriority: 1 },
             ...colunas.map((c, i) => ({
                 targets: i + 1, orderable: !!c.ordem, responsivePriority: prioridadeColuna(PRIORIDADE, c, i),
                 className: DIREITA.has(c.tipo) ? "text-right text-nowrap" : "",
             })),
         ],
+        select: { style: "multi", selector: "td:first-child" },
         createdRow: (linha, dados) => { const r = registros.get(String(dados[0])); if (r && r.cancelamento) linha.classList.add("cancelada"); },
         ajax: (data, callback) => {
             const ordem = data.order && data.order[0];

@@ -42,7 +42,7 @@
 
 <div class="content tela"
      <?= bloqueio_permissao('113.02', 'data-aviso-alterar-tipo') ?>
-     <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?>
+     <?= bloqueio_permissao('102.03', 'data-aviso-alterar') ?> <?= bloqueio_permissao('151.01', 'data-aviso-etiquetas') ?>
      <?php // Boleto no banco (cobrança registrada pelo SAX Web): itens do "Mais ações" do título
      foreach (['registrar-banco' => '113.03', 'historico-banco' => '113.01', 'segunda-via-banco' => '113.01', 'prorrogar-banco' => '113.04', 'baixar-banco' => '102.34'] as $acao => $codigo) echo bloqueio_permissao($codigo, 'data-aviso-' . $acao) . ' '; ?>
      <?php // Mais ações do título (as mesmas de Contas a receber): sem a permissão o item aparece e o clique mostra o aviso

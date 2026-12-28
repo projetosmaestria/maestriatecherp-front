@@ -308,6 +308,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
         $routes->get('sales_ranking/tempo_real', 'Sales_ranking::tempo_real');
         $routes->get('sales_ranking/tempo_real/exportar/(:alpha)', 'Sales_ranking::exportar_tempo_real/$1');
+        $routes->get('TagliariSheets', 'TagliariSheets::index');
+        $routes->get('TagliariSheets/importar', 'TagliariSheets::importar');
+        $routes->post('TagliariSheets/lerPlanilha', 'TagliariSheets::lerPlanilha');
+        $routes->get('TagliariSheets/view/(:segment)', 'TagliariSheets::view/$1');
+        $routes->get('TagliariSheets/edit/(:segment)', 'TagliariSheets::edit/$1');
+        $routes->get('TagliariSheets/exportar/(:alpha)', 'TagliariSheets::exportar/$1');
         $routes->get('vehicle_types', 'Vehicle_types::index');
         $routes->get('vehicle_types/create', 'Vehicle_types::create');
         $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');
@@ -529,6 +535,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/frotas', 'Sales_management::frotas');
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
+        $routes->get('sales_management/modelos/exportar/(:alpha)', 'Sales_management::exportar_modelos/$1');
         $routes->get('sales_management/email', 'Sales_management::email');
         // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop)
         $routes->get('sales_management/dashboard', 'Sales_management::dashboard');
@@ -553,6 +560,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('expeditions/edit/(:num)', 'Expeditions::edit/$1');
         $routes->get('expeditions/view/(:num)', 'Expeditions::view/$1');
         $routes->get('expeditions/imprimir/(:num)', 'Expeditions::imprimir/$1');
+        $routes->get('expeditions/canhotos/(:num)', 'Expeditions::canhotos/$1');
         $routes->get('expeditions/roteirizacao/(:num)', 'Expeditions::roteirizacao/$1');
         $routes->get('expeditions/relatorio/(:alpha)', 'Expeditions::relatorio/$1');
         $routes->get('expeditions/exportar/(:alpha)', 'Expeditions::exportar/$1');
@@ -665,6 +673,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales/exportar/itens/(:alpha)', 'Sales::exportarItens/$1');
         $routes->get('quotes/exportar/itens/(:alpha)', 'Quotes::exportarItens/$1');
         $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
+        $routes->get('work_orders/relatorio', 'Work_orders::relatorio');
+        $routes->get('work_orders/relatorio/gerar/(:alpha)', 'Work_orders::relatorioGerar/$1');
+        $routes->post('work_orders/relatorio/agendar', 'Work_orders::relatorioAgendar');
+        $routes->post('work_orders/relatorio/processar/(:num)', 'Work_orders::relatorioProcessar/$1');
         // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
         $routes->post('quotes/link/(:num)', 'Quotes::link/$1');
@@ -1450,6 +1462,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/loja/(:num)', 'Integracoes::loja/$1');
         $routes->get('integracoes/conciliadora', 'Integracoes::conciliadora');
         $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
+        $routes->get('integracoes/correios', 'Integracoes::correios');
+        $routes->get('integracoes/correios/(:num)', 'Integracoes::correios/$1');
         $routes->get('integracoes/datafrete', 'Integracoes::datafrete');
         $routes->get('integracoes/datafrete/(:num)', 'Integracoes::datafrete/$1');
         $routes->get('integracoes/qive', 'Integracoes::qive');
