@@ -87,7 +87,7 @@
                                     </div>
                                     <p class="ajuda" id="regras_empresa_login"></p>
                                     <p class="text-muted d-none" id="regras_busca_vazia">Nenhum parâmetro encontrado com essa busca.</p>
-                                    <div id="regras_assuntos"><p class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando…</p></div>
+                                    <div id="regras_assuntos" data-servidor-proprio="<?= empty(empresa_atual()['api']) ? 'N' : 'S' ?>"><p class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Carregando…</p></div>
                                 </div>
 
                                 <!-- ABA 1: PARÂMETROS Maestria ERP -->

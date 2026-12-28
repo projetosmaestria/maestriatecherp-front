@@ -2,6 +2,7 @@ import { api_get } from "../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
 import { criarEditorParametros } from "../../helpers/parametros_catalogo.js";
+import { passosConectar } from "../../helpers/assistente_ia.js";
 import { iniciarWhatsapp, preencherWhatsapp, dadosWhatsapp } from "./whatsapp.js";
 import { iniciarSysnf } from "./sysnf.js";
 import { iniciarGnre } from "./gnre.js";
@@ -57,7 +58,25 @@ const descricoesCampos = {
 
 let camposOriginais = [];
 // Aba Regras das telas: parâmetros por empresa do desktop (catálogo em GET /parametros_sistema/empresa/:filial)
-const regras = criarEditorParametros({ container: "#regras_assuntos", nivel: "empresa", busca: "#busca_regra", vazio: "#regras_busca_vazia" });
+const regras = criarEditorParametros({
+    container: "#regras_assuntos", nivel: "empresa", busca: "#busca_regra", vazio: "#regras_busca_vazia",
+    complementos: { permitir_assistente_ia: comoConectarAssistente },
+});
+// Endereço dos assistentes de IA (da API): texto, null = desligados neste servidor, undefined = API sem o campo
+let enderecoAssistente;
+
+/** Abaixo de "Permitir assistentes de IA" ligado: o endereço e os passos, ou por que ainda não dá para conectar. */
+function comoConectarAssistente(valor, gravado) {
+    if (valor !== "S" || enderecoAssistente === undefined) return "";
+    const aviso = (texto) => `<div class="alert alert-warning mt-2 mb-1">${texto}</div>`;
+    if ($("#regras_assuntos").data("servidor-proprio") === "S") return aviso("Os assistentes de IA ainda não estão disponíveis para empresas com servidor próprio.");
+    if (!enderecoAssistente) return aviso("Os assistentes de IA ainda não foram ligados neste servidor, por isso não há endereço para conectar. Fale com o suporte da MaestriaTech.");
+    return `<div class="border rounded p-3 mt-2 mb-1">
+        <div class="font-weight-bold mb-2"><i class="fas fa-plug mr-1 text-muted"></i>Como conectar o Claude ou o ChatGPT</div>
+        ${gravado === "S" ? "" : '<p class="mb-2"><i class="fas fa-exclamation-circle text-warning mr-1"></i>Salve os parâmetros antes de conectar.</p>'}
+        ${passosConectar(enderecoAssistente)}
+    </div>`;
+}
 
 const ASSUNTOS_ATALHO = { pedagogico: "Pedagógico", sped_fiscal: "Contábil: SPED Fiscal", contabil_encerramento: "Contábil: encerramento" };
 
@@ -67,6 +86,7 @@ async function carregarRegras(id) {
         $("#regras_assuntos").html('<div class="alert alert-danger">Não foi possível carregar os parâmetros da empresa.</div>');
         return;
     }
+    enderecoAssistente = r.dados.assistente_endereco;
     regras.carregar(r.dados.assuntos, r.dados.valores);
     // Atalho de um módulo (?assunto=pedagogico): a busca já vem no assunto; apagar o texto mostra todos
     const assunto = ASSUNTOS_ATALHO[new URLSearchParams(location.search).get("assunto")];
@@ -558,7 +578,13 @@ async function salvarParametrosCompletos(empresaId) {
             text: 'Todos os parâmetros da empresa foram salvos com sucesso.',
             icon: 'success',
             confirmButtonText: 'OK'
-        }).then(() => {
+        }).then(async () => {
+            // Acabou de permitir os assistentes de IA: fica na tela, no endereço que falta colar no assistente
+            if (regrasGravadas.permitir_assistente_ia === "S" && enderecoAssistente) {
+                await carregarRegras(empresaId);
+                document.querySelector('[data-complemento="permitir_assistente_ia"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
             window.location.href = getCompaniesRedirectUrl();
         });
     } catch (error) {

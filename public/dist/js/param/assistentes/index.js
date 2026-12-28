@@ -5,6 +5,7 @@ import { carregarColunasGrid, colunasEscolhidas, abrirSeletorColunas, formatarVa
 import { criarFiltroAvancado } from "../../helpers/filtro_avancado.js";
 import { abrirExportacao } from "../../helpers/exportacao.js";
 import { escapar, base, dataBr, janela, listaPaginada } from "../../helpers/acoes_registro.js";
+import { passosConectar } from "../../helpers/assistente_ia.js";
 
 /*
  * Parâmetros > Assistentes conectados: os assistentes de IA (Claude, ChatGPT) que consultam o Maestria ERP, o que cada um
@@ -52,20 +53,9 @@ async function comoConectar() {
     const { endereco } = r.dados;
     if (!endereco) return void Swal.fire({ icon: "info", title: "Ainda não disponível", text: "Os assistentes de IA não estão disponíveis neste servidor. Fale com o suporte.", confirmButtonColor: "#06afa8" });
     const $m = janela("Como conectar um assistente", "Claude ou ChatGPT", "modal-lg");
-    $m.find(".modal-body").html(`
-        <ol class="pl-3 mb-3">
-            <li class="mb-2">No Claude ou no ChatGPT, abra as configurações e procure os <strong>conectores</strong> (ou aplicativos).</li>
-            <li class="mb-2">Adicione um conector personalizado com o endereço abaixo.
-                <div class="input-group mt-1"><input type="text" class="form-control" id="endereco_mcp" readonly aria-label="Endereço do Maestria ERP para o assistente">
-                <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="copiar_mcp"><i class="far fa-copy mr-1"></i>Copiar</button></div></div></li>
-            <li class="mb-2">O assistente abre a tela de autorização do Maestria ERP: entre com o seu usuário, confira os dados e escolha <strong>Autorizar</strong>.</li>
-        </ol>
-        <div class="alert alert-light border mb-0">É preciso ter a permissão "Conectar assistente" (1073.01) e a empresa com "Permitir assistentes de IA" ligado em Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Assistentes de IA.
+    $m.find(".modal-body").html(`${passosConectar(endereco)}
+        <div class="alert alert-light border mt-3 mb-0">A empresa precisa estar com "Permitir assistentes de IA" ligado em Empresas &gt; Parâmetros da empresa &gt; Regras das telas &gt; Assistentes de IA.
             O resultado das consultas é enviado ao provedor do assistente e segue as regras da sua conta nele.</div>`);
-    $m.find("#endereco_mcp").val(endereco);
-    $m.find("#copiar_mcp").on("click", async () => {
-        try { await navigator.clipboard.writeText(endereco); toastr["success"]("Endereço copiado."); } catch (e) { $m.find("#endereco_mcp").trigger("focus").trigger("select"); }
-    });
 }
 
 $(async () => {
