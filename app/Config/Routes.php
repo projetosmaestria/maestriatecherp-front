@@ -1586,6 +1586,13 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('schedule/exportar/(:alpha)', 'Schedule::exportar/$1');
     });
 
+    // BI > Planejamento estratégico: painel dos indicadores por nível de gestão (1078) e metas e indicadores (1080)
+    $routes->group('bi', ["namespace" => "App\Controllers\Bi"], function($routes) {
+        $routes->get('planejamento_estrategico', 'PlanejamentoEstrategico::index');
+        $routes->get('planejamento_estrategico/metas', 'PlanejamentoEstrategico::metas');
+        $routes->get('planejamento_estrategico/exportar/(:alpha)', 'PlanejamentoEstrategico::exportar/$1');
+    });
+
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
         // Painel do CRM: tela inicial do módulo CRM (indicadores de leads, oportunidades e tarefas)

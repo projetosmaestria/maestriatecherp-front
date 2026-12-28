@@ -53,6 +53,10 @@ class UserLog extends BaseController
         'crm_concorrente' => ['nome' => 'Concorrentes do CRM', 'tela' => ''],
         'crm_oportunidade' => ['nome' => 'Oportunidades do CRM', 'tela' => 'crm/oportunidades/view/'],
         'crm_lead' => ['nome' => 'Leads do CRM', 'tela' => 'crm/leads/view/'],
+        // BI > Planejamento estratégico > Metas e indicadores (o registro é "<empresa>:<indicador>": a tela abre nele)
+        'pe_indicador' => ['nome' => 'Planejamento estratégico: indicadores e responsáveis', 'tela' => 'bi/planejamento_estrategico/metas?registro='],
+        'pe_meta' => ['nome' => 'Planejamento estratégico: metas dos indicadores', 'tela' => 'bi/planejamento_estrategico/metas?registro='],
+        'pe_influencia' => ['nome' => 'Planejamento estratégico: pesos de influência', 'tela' => 'bi/planejamento_estrategico/metas?registro='],
         'etiqueta_modelo' => ['nome' => 'Modelos de etiqueta', 'tela' => 'param/label_models/view/'],
         'documento_modelo' => ['nome' => 'Modelos de documentos', 'tela' => 'param/document_models/view/'],
         // Um único registro (a matriz inteira): o link abre a tela, sem o código
