@@ -5,7 +5,7 @@ import { avisoPermissao } from "../../helpers/permissao.js";
  * Loja de integrações (Parâmetros e Configurações > Parâmetros > Loja de integrações).
  * Catálogo da API: GET /integracoes/catalogo?empresa=; ativar/desativar: POST/DELETE /integracoes/:chave/empresa/:id.
  * Ativar só registra a integração para a empresa (aparece no menu Integrações); ligar é na tela de cada uma.
- * Integrações ainda não refeitas no Maestria ERP só avisam onde ficam no SAX desktop.
+ * Integrações ainda não refeitas no Maestria ERP só avisam onde ficam no SAX desktop; as em desenvolvimento, o que falta para liberar.
  */
 
 const CHAVE_FILTROS = "loja_integracoes_filtros";
@@ -57,6 +57,7 @@ function selos(i) {
     if (i.ligada) s.push('<span class="badge badge-outline-success border border-success text-success">Ligada</span>');
     if (i.web === "a_refatorar") s.push('<span class="badge badge-warning">A refatorar</span>');
     if (i.web === "descontinuada") s.push('<span class="badge badge-secondary">Descontinuada</span>');
+    if (i.web === "em_desenvolvimento") s.push('<span class="badge badge-info"><i class="fas fa-tools mr-1"></i>Em desenvolvimento</span>');
     if (i.web === "refeita" && !i.ativada) s.push('<span class="badge badge-primary">Disponível no Maestria ERP</span>');
     return s.join("");
 }
@@ -74,8 +75,8 @@ function botoes(i) {
         } else {
             principal = `<button type="button" class="btn btn-success btn-sm btn-principal btn-ativar" ${dataI}${atrBloqueio}><i class="fas fa-plus mr-1"></i> Ativar</button>`;
         }
-    } else if (i.web === "descontinuada") {
-        // Versão antiga (ex.: MaestriaTech Chat v1/V2): sem ativar; o aviso diz para qual passar
+    } else if (i.web === "descontinuada" || i.web === "em_desenvolvimento") {
+        // Versão antiga (ex.: MaestriaTech Chat v1/V2) ou ainda não liberada (ex.: Shopee): sem ativar; o aviso diz para qual passar ou o que falta
         principal = `<button type="button" class="btn btn-outline-secondary btn-sm btn-principal btn-desktop" ${dataI}><i class="fas fa-info-circle mr-1"></i> Saiba mais</button>`;
         if (i.registrada && !i.ligada) menu = `<a class="dropdown-item text-danger btn-desativar" href="#" ${dataI}${atrBloqueio}><i class="fas fa-power-off mr-2"></i>Desativar nesta empresa</a>`;
     } else if (i.web === "a_refatorar") {
@@ -100,7 +101,7 @@ function botoes(i) {
 function cartao(i, bloco) {
     const busca = normalizar(`${i.nome} ${i.descricao} ${bloco.titulo} ${i.local || ""}`);
     return `<div class="loja-cartao ${i.ativada ? "ativada" : ""}" data-chave="${escapar(i.chave)}" data-busca="${escapar(busca)}"
-            data-ativada="${i.ativada ? "S" : "N"}" data-disponivel="${!i.ativada && i.web !== "informativa" ? "S" : "N"}">
+            data-ativada="${i.ativada ? "S" : "N"}" data-disponivel="${!i.ativada && !["informativa", "em_desenvolvimento"].includes(i.web) ? "S" : "N"}">
         <div class="loja-topo">${htmlLogo(i)}<div class="loja-nome">${escapar(i.nome)}</div></div>
         <div class="loja-descricao" title="${escapar(i.descricao)}">${escapar(i.descricao)}</div>
         <div class="loja-selos">${selos(i)}</div>
@@ -165,7 +166,7 @@ function avisoDesktop(i) {
 }
 
 function saibaMais(i) {
-    if (i.web === "a_refatorar" || i.web === "descontinuada") return avisoDesktop(i);
+    if (["a_refatorar", "descontinuada", "em_desenvolvimento"].includes(i.web)) return avisoDesktop(i);
     const onde = i.web === "refeita"
         ? `Depois de ativada, a ${escapar(i.nome)} aparece no menu <b>Integrações</b>, onde você liga e configura a integração para cada empresa.`
         : i.tela ? `Fica configurada em <b>${escapar(i.local)}</b> e vale ${i.nivel === "conta" ? "por conta ou tipo de recebimento" : "para todas as empresas"}.`
