@@ -8,9 +8,10 @@ import { criarFaturamento } from "./utils/faturamento.js";
 /*
  * Parâmetros > Parâmetros da API: formulário (novo, editar e ver) de um token. Dois tipos:
  * - Integração: ligado a um usuário de integração (cad_vend.INTEGRACAO); o token pode fazer o que as permissões e as
- *   filiais desse usuário permitem. O token é gerado ao salvar e aparece uma única vez (o banco guarda só o hash).
+ *   filiais desse usuário permitem. O token é gerado ao salvar; depois, só supervisor ou acesso restrito o vê de novo,
+ *   com a senha (o banco guarda o hash e o token cifrado; base sem a coluna TOKEN_CIFRADO: aparece uma única vez).
  *   Segurança: validade, limite por minuto, IPs e até quando o token direto (sem a troca por JWT) é aceito.
- * - Aplicação: o Maestria ERP, o aplicativo e a fila; quem chama faz login de usuário. O token pode ser mostrado (470.05).
+ * - Aplicação: o Maestria ERP, o aplicativo e a fila; quem chama faz login de usuário. O token também só é mostrado a supervisor ou acesso restrito.
  * Token de aplicação antigo usado por integração vira de integração pelo botão "Converter". A API confere tudo de novo.
  */
 
@@ -59,11 +60,11 @@ async function copiar(texto) {
     }
 }
 
-/** Mostra o token uma única vez, com Copiar; só fecha pelo botão (para não perder o token sem querer). */
-async function mostrarTokenUnico(token, { titulo, aviso = "" }) {
+/** Mostra o token recém-gerado, com Copiar; só fecha pelo botão (para não perder o token sem querer). */
+async function mostrarTokenUnico(token, { titulo, aviso = "", verDepois = false }) {
     await Swal.fire({
         icon: "success", title: titulo, width: 640, allowOutsideClick: false, allowEscapeKey: false,
-        html: `<p>Copie o token agora e entregue à integração. <b>Ele não aparece de novo.</b></p>
+        html: `<p>Copie o token agora e entregue à integração. <b>${verDepois ? "Depois, só um supervisor consegue vê-lo." : "Ele não aparece de novo."}</b></p>
             <div class="input-group"><input type="text" class="form-control text-monospace token-novo" id="token_unico" readonly value="${escapar(token)}">
             <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="btn_copiar_unico"><i class="fas fa-copy mr-1"></i> Copiar</button></div></div>
             ${aviso ? `<p class="small text-muted mt-2 mb-0">${aviso}</p>` : ""}`,
@@ -128,11 +129,26 @@ async function sortearToken() {
     $("#token").val(r.dados.token);
 }
 
+/** Mostra o token gravado, com a senha de quem está usando. Senha errada: avisa e deixa tentar de novo na mesma janela. */
 async function mostrarToken() {
-    if (negado("token")) return;
-    const r = await api_requisicao("GET", `/parametros_api/${ID}/token`);
-    if (!r.ok) return avisarErroApi(r, "Não foi possível mostrar o token");
-    $("#token_mascarado").val(r.dados.token);
+    let resposta = null;
+    await Swal.fire({
+        title: "Mostrar o token", input: "password", inputLabel: "Digite a senha que você usou para entrar no sistema",
+        inputAttributes: { autocomplete: "current-password", maxlength: 100 },
+        html: '<p class="small text-muted mb-0">A visualização fica no histórico e os supervisores são avisados.</p>',
+        showCancelButton: true, confirmButtonText: "Mostrar", cancelButtonText: "Voltar",
+        showLoaderOnConfirm: true, allowOutsideClick: () => !Swal.isLoading(),
+        inputValidator: (v) => (!v ? "Digite a sua senha." : undefined),
+        preConfirm: async (senha) => {
+            const r = await api_requisicao("POST", `/parametros_api/${ID}/token`, { senha }, { silencioso: true });
+            if (!r.ok && r.dados && r.dados.campo === "senha") { Swal.showValidationMessage(escapar(r.mensagem)); return false; }
+            resposta = r;
+            return true;
+        },
+    });
+    if (!resposta) return;
+    if (!resposta.ok) return avisarErroApi(resposta, "Não foi possível mostrar o token");
+    $("#token_mascarado").val(resposta.dados.token);
     $("#btn_copiar_token").removeClass("d-none");
     $("#btn_mostrar_token").addClass("d-none");
 }
@@ -151,7 +167,7 @@ async function gerarNovoToken(p) {
     const r = await api_requisicao("POST", `/parametros_api/${ID}/novo_token`);
     if (!r.ok) return avisarErroApi(r, "Não foi possível gerar o token");
     await mostrarTokenUnico(r.dados.token, {
-        titulo: "Token novo gerado",
+        titulo: "Token novo gerado", verDepois: r.dados.ver_depois,
         aviso: r.dados.anterior_ate ? `O token anterior continua aceito até ${escapar(dataBr(r.dados.anterior_ate))}.` : "",
     });
     location.reload();
@@ -160,10 +176,14 @@ async function gerarNovoToken(p) {
 function desenharTokenExistente(p) {
     $("#token_existente").removeClass("d-none");
     $("#token_mascarado").val(p.mascarado || "");
-    $("#btn_mostrar_token").toggleClass("d-none", !p.pode_mostrar);
-    $("#ajuda_token_existente").text(p.pode_mostrar
-        ? "Para ver o token inteiro é preciso a permissão Parâmetros > API Maestria ERP > Ver / gerar novo token (470.05)."
-        : "Este token foi guardado só de forma cifrada e não pode ser mostrado de novo. Se ele se perdeu, gere um novo e atualize a integração.");
+    $("#btn_mostrar_token").toggleClass("d-none", !p.pode_mostrar || !p.pode_ver);
+    let ajuda = "Este token não pode ser mostrado de novo. Se ele se perdeu, gere um novo e atualize a integração.";
+    if (p.pode_mostrar) {
+        ajuda = p.pode_ver
+            ? "Para mostrar o token é preciso digitar a sua senha. A visualização fica no histórico e os supervisores são avisados."
+            : "Só um supervisor ou o acesso restrito pode ver o token inteiro. Se ele se perdeu, peça a um supervisor.";
+    }
+    $("#ajuda_token_existente").text(ajuda);
     if (p.anterior_ate && new Date(String(p.anterior_ate).replace(" ", "T")) > new Date()) {
         $("#aviso_anterior").text(`O token anterior ainda é aceito até ${dataBr(p.anterior_ate)}. Atualize a integração antes disso.`).removeClass("d-none");
     }
@@ -343,6 +363,9 @@ $(async function () {
     desenharRotas(op.rotas || []);
 
     // Token
+    $("#ajuda_token_depois").text(op.ver_depois
+        ? "Depois, só um supervisor ou o acesso restrito consegue vê-lo de novo."
+        : "O Maestria ERP guarda só uma assinatura dele: depois ninguém consegue vê-lo de novo (se ele se perder, gere um novo).");
     $("#btn_copiar_token_novo").on("click", () => copiar($("#token").val()));
     $("#btn_sortear_token").on("click", sortearToken);
     $("#btn_mostrar_token").on("click", mostrarToken);
@@ -395,7 +418,7 @@ $(async function () {
         sujo = false;
         if (r.dados.token) {
             await mostrarTokenUnico(r.dados.token, {
-                titulo: "Token de integração criado",
+                titulo: "Token de integração criado", verDepois: r.dados.ver_depois,
                 aviso: "A integração troca este token por um acesso de 1 hora em <code>POST /auth/integracao</code> (cabeçalho <code>token-api-sax</code>) e usa esse acesso nas chamadas.",
             });
         } else {

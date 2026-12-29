@@ -117,7 +117,7 @@ $secao = function (string $id, string $titulo, string $resumo = '') {
                         <p class="ajuda mb-0">Gerado ao acaso: 25 letras ou números, um ponto e mais 25. Vale depois de salvar.</p>
                     </div>
                     <div id="token_integracao_novo" class="d-none">
-                        <p class="mb-0"><i class="fas fa-info-circle text-primary mr-1"></i> O token é gerado ao salvar e aparece <b>uma única vez</b>, para você copiar e entregar à integração. O Maestria ERP guarda só uma assinatura dele: depois ninguém consegue vê-lo de novo (se ele se perder, gere um novo).</p>
+                        <p class="mb-0"><i class="fas fa-info-circle text-primary mr-1"></i> O token é gerado ao salvar e aparece na hora, para você copiar e entregar à integração. <span id="ajuda_token_depois"></span></p>
                     </div>
                     <div id="token_existente" class="d-none">
                         <div class="form-row align-items-end">
