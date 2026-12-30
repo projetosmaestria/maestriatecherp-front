@@ -252,7 +252,7 @@ function exibirFuncoes(no) {
     html +=
       "<tr>" +
       "<td>" +
-      escapeHtml(funcao.item) +
+      escapeHtml(itemIdxStr + " - " + funcao.item) +
       "</td>" +
       '<td class="text-center">' +
       '<div class="custom-control custom-switch d-flex justify-content-center">' +
