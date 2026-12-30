@@ -182,6 +182,8 @@ function preencher(d, { copia = false } = {}) {
     $("#aliquota_presumido").val(valorNum(d.presumido.aliquota));
     $("#incidencia_presumido").val(valorNum(d.presumido.incidencia));
     $("#soma_ipi_presumido").prop("checked", d.presumido.soma_ipi === "S");
+    $("#credito_presumido_codigo").val(d.credito_presumido?.codigo || "");
+    $("#credito_presumido_percentual").val(valorNum(d.credito_presumido?.percentual));
     $("#calcular_difal").prop("checked", d.difal.calcular === "S");
     $("#aliquota_difal").val(valorNum(d.difal.aliquota));
     $("#incidencia_difal").val(num(d.difal.incidencia));
@@ -226,6 +228,8 @@ function coletar() {
             soma_fcp: marcado("soma_fcp_st"), justificativa: $("#justificativa_st").val().trim(),
         },
         presumido: { aliquota: $("#aliquota_presumido").val(), incidencia: $("#incidencia_presumido").val(), soma_ipi: marcado("soma_ipi_presumido") },
+        // Banco sem as colunas: não envia, e a API mantém o que houver
+        credito_presumido: tela.credito_presumido ? { codigo: $("#credito_presumido_codigo").val().trim().toUpperCase(), percentual: $("#credito_presumido_percentual").val() } : undefined,
         difal: { calcular: marcado("calcular_difal"), aliquota: $("#aliquota_difal").val(), incidencia: $("#incidencia_difal").val(), base: $("#base_difal").val() },
         dados_adicionais: $("#dados_adicionais").val().trim(),
     };
@@ -254,6 +258,11 @@ function validar(d) {
     const mva = faixa("mva", "M.V.A.");
     faixa("aliquota_presumido", "Alíquota do presumido");
     faixa("incidencia_presumido", "Incidência do presumido");
+    const percentualCredito = faixa("credito_presumido_percentual", "Percentual do crédito presumido", 100);
+    const codigoCredito = $("#credito_presumido_codigo").val().trim();
+    if (codigoCredito && !/^([a-z0-9]{8}|[a-z0-9]{10})$/i.test(codigoCredito)) p.push(["#credito_presumido_codigo", "Crédito presumido: o código do benefício deve ter 8 ou 10 letras e números, sem espaço."]);
+    if (codigoCredito && percentualCredito === 0) p.push(["#credito_presumido_percentual", "Crédito presumido: informe o percentual (maior que zero)."]);
+    if (!codigoCredito && percentualCredito > 0) p.push(["#credito_presumido_codigo", "Crédito presumido: informe o código do benefício."]);
     faixa("aliquota_difal", "Alíquota do DIFAL");
     faixa("incidencia_difal", "Incidência do DIFAL");
     // Conferência do desktop: só nos tratamentos que tributam
@@ -364,6 +373,10 @@ export function iniciarFormulario(modo) {
         await iniciarAplicacao({ tela, dados, modo, aoAlterar: marcarAlterado, empresa: () => Number($("#empresa").val()) || 0 });
         atualizarDependentes();
         atualizarPrioridade();
+        if (!tela.credito_presumido) {
+            $("#card_credito_presumido").find("input").prop("disabled", true);
+            $("#ajuda_credito_presumido").text("Este banco ainda não guarda o crédito presumido na regra. Atualize o SAX desktop para usar.");
+        }
 
         if (modo !== "create") avisarPendente({ imposto: "ICMS", regra: $tela().data("id"), antesDe: "#form-cadastro" });
         if (modo === "view") {

@@ -79,9 +79,10 @@ projurisAtiva().then((ativa) => { projurisLigado = ativa; });
 let linkLigado = false;
 linkDePagamentoAtivo().then((s) => { linkLigado = s.titulos.length > 0; });
 // "Gerar contabilidade" (módulo Contábil) e "Gerar faturamento" (empresa que fatura ao receber a parcela) seguem os
-// recursos da empresa; em título não recebido o item explica.
+// recursos da empresa; em título não recebido "Gerar faturamento" explica e "Gerar contabilidade" faz o lote da criação
+// do título (a API explica quando a estrutura contábil não contabiliza a criação).
 const CONDICAO = { projuris: () => projurisLigado, contabilidade: () => recursos.contabil, "gerar-faturamento": () => recursos.faturar_parcela };
-const SO_RECEBIDO = { contabilidade: "Só títulos recebidos são contabilizados.", "gerar-faturamento": "Só títulos já recebidos são faturados pelo recebimento." };
+const SO_RECEBIDO = { "gerar-faturamento": "Só títulos já recebidos são faturados pelo recebimento." };
 function gruposVisiveis(t) {
     return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => !CONDICAO[acao] || CONDICAO[acao]()).map(([acao, icone, texto]) => {
         const rotulo = acao === "contrato-origem" && recursos.escola ? "Contrato pedagógico" : texto;
@@ -354,7 +355,7 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
             case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
-            case "contabilidade": gerarContabilidade({ tipo: "R", codigo: t.codigo, aoConcluir: aoAlterar }); break;
+            case "contabilidade": gerarContabilidade({ tipo: "R", codigo: t.codigo, criacao: !recebido(t), aoConcluir: aoAlterar }); break;
             case "gerar-faturamento": abrirFaturarRecebimento(t.codigo, { aoConcluir: aoAlterar }); break;
             case "contrato-origem": abrirContratoOrigem(t.codigo); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_receber/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
