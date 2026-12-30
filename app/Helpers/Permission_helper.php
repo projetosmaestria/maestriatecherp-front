@@ -2262,9 +2262,9 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 338 - Alterações de custos, preços e lucros dos produtos (LOG)',
                 'funcoes' => ['01' => ['consultar os eventos de custos e preços', 'Acessar']],
             ],
-            // Conferida pelo desktop, mas fora da árvore de permissões: na prática, só o supervisor passa
+            // Fora do catálogo do desktop até script_permissoes_sem_catalogo.sql da API (30/12/2026)
             '715' => [
-                'caminho' => '715 - Atualizar tabelas espelho (não aparece na árvore de permissões: peça a um supervisor)',
+                'caminho' => 'Aba Venda e Faturamento &gt; Supervisor &gt; 715 - Atualizar tabelas espelho',
                 'funcoes' => ['01' => ['atualizar as tabelas espelho', 'Acessar']],
             ],
             '315' => [
