@@ -24,7 +24,7 @@ function atualizarResumoPermissoes() {
 function bloquearPermissoes() {
     $("#arvore_permissoes").addClass("somente-leitura");
     const painel = document.getElementById("painel-detalhe");
-    new MutationObserver(() => $("#painel-detalhe .chk_opcoes").prop("disabled", true)).observe(painel, { childList: true, subtree: true });
+    new MutationObserver(() => $("#painel-detalhe").find(".chk_opcoes, .chk_todas").prop("disabled", true)).observe(painel, { childList: true, subtree: true });
 }
 
 function preencher(g) {
