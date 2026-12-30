@@ -9,6 +9,7 @@ import { configBuscaRetrabalho, textoRetrabalho } from "../../../helpers/buscas/
 import { abrirAlcada, seloAlcada, subtituloAlcada, alcadaDaSituacao } from "../utils/alcada.js";
 import { iniciarBoleto } from "./boleto.js";
 import * as parcelamento from "../../../helpers/parcelamento.js";
+import { perguntarLoteCriacao } from "../../baixa/lote_contabil.js";
 
 /*
  * Financeiro > Pagamentos: formulário único (create/edit/view) do título de contas a pagar.
@@ -431,6 +432,8 @@ async function salvar(modo) {
     alterado = false;
     toastr["success"](modo === "edit" ? "Pagamento atualizado." : "Pagamento cadastrado.", "Sucesso");
     const codigo = modo === "edit" ? $("#id").val() : resultado.dados && resultado.dados.codigo;
+    // Estrutura contábil que contabiliza a criação do título: pergunta e abre o lote antes de sair (baixa/lote_contabil.js)
+    if (modo === "create" && codigo) await perguntarLoteCriacao({ tipo: "P", codigo });
     setTimeout(() => (location.href = urlBase() + (codigo ? "/financial/payments/view/" + codigo : "/financial/payments")), 600);
 }
 
