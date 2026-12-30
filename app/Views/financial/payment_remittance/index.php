@@ -6,6 +6,7 @@
 $avisosAcoes = [
     'gerar' => '1024.02', 'descartar' => '1024.02', 'liberar' => '1024.03', 'arquivo' => '1024.03', 'retorno' => '1024.04',
     'cancelar' => '1024.05', 'convenios' => '1024.06', 'abrir-pagamento' => '115.01', 'retornos' => '1024.01',
+    'enviar' => '1024.03', 'consultar-banco' => '1024.04', 'conferir' => '1024.04',
 ];
 $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => bloqueio_permissao($codigo, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
 ?>
@@ -30,7 +31,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Pagamentos por remessa</h1>
-                <p>Pagamentos a fornecedores pelo arquivo do banco (Sicredi): títulos a enviar, remessas e retorno</p>
+                <p>Pagamentos a fornecedores pelo banco, por arquivo (Sicredi) ou direto pela API (Sicoob): títulos a enviar, remessas e situação</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-pagamentos-por-remessa', 'os pagamentos por remessa') ?>
@@ -199,7 +200,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigo) => blo
                             <label class="custom-control-label" for="pagar_hoje">Pagar hoje os vencidos selecionados</label>
                         </div>
                         <button type="button" class="btn btn-outline-danger" id="btnCancelarEnvio" <?= has_permission('1024.05') ? 'disabled' : bloqueio_permissao('1024.05') ?>
-                            title="Gera a remessa de cancelamento dos pagamentos já enviados ou agendados no banco">
+                            title="Cancela os pagamentos já enviados ou agendados no banco (no Sicredi, por uma remessa de cancelamento)">
                             <i class="fas fa-ban mr-1"></i> Cancelar envio
                         </button>
                         <button type="button" class="btn btn-primary" id="btnEnviarSelecionados" <?= has_permission('1024.02') ? 'disabled' : bloqueio_permissao('1024.02') ?>

@@ -6,7 +6,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * Financeiro > Pagamentos > Pagamentos por remessa (1024): remessas CNAB 240 de pagamento a fornecedor (Sicredi),
+ * Financeiro > Pagamentos > Pagamentos por remessa (1024): remessas de pagamento a fornecedor (CNAB 240 no Sicredi, API no Sicoob),
  * títulos a enviar, retorno do banco e convênios. Monta a página e a exportação da listagem de remessas; a listagem,
  * a geração, a liberação, o arquivo, o retorno e os convênios são feitos pelo JS na API (/pagamento_remessa), que
  * confere as permissões de novo. Regras em api/services/financeiro/remessa_pagamento/index.js.

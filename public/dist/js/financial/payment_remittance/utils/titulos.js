@@ -2,13 +2,15 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { IDIOMA_DATATABLE } from "../../../helpers/datatable_idioma.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
 import { base } from "../../../helpers/acoes_registro.js";
-import { escapar, moeda, dataBr, seloTitulo, seloForma, avisarErro, linhasErro, plural, carregarConvenios, nomeConvenio, baixarTexto } from "./comum.js";
+import { escapar, moeda, dataBr, seloTitulo, seloForma, avisarErro, linhasErro, plural, carregarConvenios, nomeConvenio, baixarTexto, resultadoBanco } from "./comum.js";
+import { botaoConferir } from "./acoes.js";
 
 /*
  * "Títulos a enviar" (GET /pagamento_remessa/titulos): títulos a pagar em aberto dos tipos de pagamento ligados aos
- * convênios, com a forma (boleto, PIX, TED, crédito Sicredi), a data de pagamento, a situação no banco e as pendências
+ * convênios, com a forma (boleto, PIX, TED, crédito em conta do mesmo banco), a data de pagamento, a situação no banco e as pendências
  * que impedem o envio. Ações em lote: "Enviar selecionados" (POST /gerar por convênio, 1024.02; "pagar hoje" para os
- * vencidos) e "Cancelar envio" (POST /cancelar, 1024.05) dos já enviados/agendados.
+ * vencidos) e "Cancelar envio" (POST /cancelar, 1024.05) dos já enviados/agendados: remessa de cancelamento no Sicredi, na hora no
+ * Sicoob (canal API).
  */
 
 const ENVIAVEIS = ["NE", "ER", "CA"];
@@ -37,7 +39,8 @@ function celulaPagamento(t) {
 
 function celulaSituacao(t) {
     const extra = t.cancelar === "S" ? '<div class="grid-subtitulo text-warning">cancelamento pedido ao banco</div>' : "";
-    return `${seloTitulo(t.situacao, t.situacao_nome)}${t.motivo ? `<div class="grid-subtitulo">${escapar(t.motivo)}</div>` : ""}${extra}`;
+    const conferir = botaoConferir(t.item_id, t.andamento, `Título ${t.codigo} · ${t.fornecedor_nome || ""} · ${moeda(t.valor)}`);
+    return `${seloTitulo(t.situacao, t.situacao_nome, "", t.andamento)}${t.motivo ? `<div class="grid-subtitulo">${escapar(t.motivo)}</div>` : ""}${extra}${conferir}`;
 }
 
 function celulaPendencias(t) {
@@ -120,10 +123,10 @@ async function mostrarGeradas(geradas, erros) {
     const html = `
         ${geradas.length ? `<p class="mb-2">${geradas.length === 1 ? "Remessa gerada:" : "Remessas geradas:"}</p>
             <ul class="text-left mb-2">${geradas.map(({ conv, r }) => `<li><strong>${escapar(r.remessa.nome_arquivo)}</strong> · ${escapar(conv)}<br>
-                <small>${plural(r.remessa.qtd, "pagamento", "pagamentos")} · ${moeda(r.remessa.valor)} · ${r.remessa.situacao === "L" ? "liberada (pode baixar o arquivo)" : "aguardando liberação"}${r.ignorados ? ` · ${plural(r.ignorados, "título ficou", "títulos ficaram")} de fora` : ""}</small></li>`).join("")}</ul>` : ""}
+                <small>${plural(r.remessa.qtd, "pagamento", "pagamentos")} · ${moeda(r.remessa.valor)} · ${r.remessa.situacao !== "L" ? "aguardando liberação" : (r.remessa.canal_api ? "liberada e enviada ao banco" : "liberada (pode baixar o arquivo)")}${r.ignorados ? ` · ${plural(r.ignorados, "título ficou", "títulos ficaram")} de fora` : ""}</small>${r.envio ? `<div class="small mt-1">${resultadoBanco(r.envio).html}</div>` : ""}</li>`).join("")}</ul>` : ""}
         ${erros.length ? `<p class="mb-1 text-danger">${geradas.length ? "Não foram enviados:" : "Nenhuma remessa foi gerada:"}</p>
             <ul class="text-left small mb-0">${erros.map(({ conv, linhas }) => `<li><strong>${escapar(conv)}</strong><ul>${linhas.map((l) => `<li>${escapar(l)}</li>`).join("")}</ul></li>`).join("")}</ul>` : ""}`;
-    const liberadas = geradas.filter(({ r }) => r.remessa.situacao === "L");
+    const liberadas = geradas.filter(({ r }) => r.remessa.situacao === "L" && !r.remessa.canal_api);
     const c = await Swal.fire({
         icon: erros.length ? (geradas.length ? "warning" : "error") : "success",
         title: geradas.length ? "Remessa gerada" : "Nada foi enviado",
@@ -191,11 +194,16 @@ export async function enviarSelecionados(tabela, { pagarHoje, aoConcluir }) {
 export async function cancelarEnvio(tabela, { aoConcluir }) {
     const lista = selecionados(tabela).filter((t) => ENVIADOS.includes(t.situacao));
     if (!lista.length) return toastr["info"]("Selecione títulos enviados ou agendados no banco (filtro \"Enviados\").");
+    const daApi = lista.filter((t) => t.canal === "API").length;
+    const doArquivo = lista.length - daApi;
     const c = await Swal.fire({
         icon: "warning",
         title: `Cancelar o envio de ${plural(lista.length, "título", "títulos")}?`,
-        html: `<p class="mb-2">${moeda(somar(lista))}</p><p class="small text-muted mb-0">É gerada uma remessa de cancelamento, que precisa ser liberada, baixada e enviada ao banco como as outras. Quando o retorno confirmar o cancelamento, os títulos voltam a poder ser enviados. Título em remessa ainda não enviada não é cancelado: descarte a remessa.</p>`,
-        showCancelButton: true, confirmButtonText: "Gerar o cancelamento", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
+        html: `<p class="mb-2">${moeda(somar(lista))}</p>
+            ${daApi ? '<p class="small text-muted mb-2"><strong>Sicoob:</strong> o cancelamento é na hora, para o que está na fila e para boleto e TED já agendados. PIX e transferência que já foram ao banco não têm cancelamento; o que espera assinatura é recusado no aplicativo do Sicoob.</p>' : ""}
+            ${doArquivo ? '<p class="small text-muted mb-2"><strong>Sicredi:</strong> é gerada uma remessa de cancelamento, que precisa ser liberada, baixada e enviada ao banco como as outras. Quando o retorno confirmar, os títulos voltam a poder ser enviados.</p>' : ""}
+            <p class="small text-muted mb-0">Título em remessa ainda não liberada não é cancelado: descarte a remessa.</p>`,
+        showCancelButton: true, confirmButtonText: doArquivo ? "Gerar o cancelamento" : "Cancelar o envio", cancelButtonText: "Voltar", confirmButtonColor: "#d33",
     });
     if (!c.isConfirmed) return;
     const r = await api_requisicao("POST", "/pagamento_remessa/cancelar", { codigos: lista.map((t) => t.codigo) });
@@ -203,11 +211,15 @@ export async function cancelarEnvio(tabela, { aoConcluir }) {
     const d = r.dados || {};
     tabela.column(0).checkboxes.deselectAll();
     if (aoConcluir) aoConcluir();
+    const remessas = (d.remessas || []).length;
+    const errosApi = d.erros_api || [];
     Swal.fire({
-        icon: "success", title: "Cancelamento gerado",
-        html: `${(d.remessas || []).map((x) => `<p class="mb-1"><strong>${escapar(x.nome_arquivo)}</strong> · ${plural(x.qtd, "pagamento", "pagamentos")}</p>`).join("")}
+        icon: errosApi.length ? "warning" : "success", title: remessas ? "Cancelamento gerado" : "Envio cancelado",
+        html: `${(d.cancelados || []).length ? `<p class="mb-1">${plural(d.cancelados.length, "título cancelado", "títulos cancelados")} no Sicoob: já ${d.cancelados.length === 1 ? "pode" : "podem"} ser ${d.cancelados.length === 1 ? "enviado" : "enviados"} de novo.</p>` : ""}
+            ${errosApi.length ? `<p class="mb-1 text-danger">Não foram cancelados:</p><ul class="text-left small mb-2">${errosApi.map((e) => `<li>Título ${escapar(e.codigo)}: ${escapar(e.mensagem)}</li>`).join("")}</ul>` : ""}
+            ${(d.remessas || []).map((x) => `<p class="mb-1"><strong>${escapar(x.nome_arquivo)}</strong> · ${plural(x.qtd, "pagamento", "pagamentos")}</p>`).join("")}
             ${(d.ja_pedidos || []).length ? `<p class="small text-muted mb-1">Já tinham o cancelamento pedido: títulos ${escapar(d.ja_pedidos.join(", "))}.</p>` : ""}
-            <p class="small text-muted mb-0">Libere e envie a remessa de cancelamento ao banco (aba Remessas).</p>`,
+            ${remessas ? '<p class="small text-muted mb-0">Libere e envie a remessa de cancelamento ao banco (aba Remessas).</p>' : ""}`,
     });
 }
 

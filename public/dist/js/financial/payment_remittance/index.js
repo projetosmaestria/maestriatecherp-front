@@ -9,7 +9,7 @@ import { ligarAcoesRemessa, acaoRemessa, baixarArquivo } from "./utils/acoes.js"
 import { criarGradeTitulos, selecionados, enviarSelecionados, cancelarEnvio, ENVIAVEIS, ENVIADOS } from "./utils/titulos.js";
 import { abrirImportarRetorno } from "./utils/retorno.js";
 import { abrirConvenios } from "./utils/convenios.js";
-import { escapar, moeda, plural, avisarErro, carregarConvenios, opcoesConvenio, nomeConvenio, guardar, ler } from "./utils/comum.js";
+import { escapar, moeda, plural, avisarErro, carregarConvenios, opcoesConvenio, nomeConvenio, guardar, ler, resultadoBanco } from "./utils/comum.js";
 
 /*
  * Financeiro > Pagamentos > Pagamentos por remessa (1024): duas visões na mesma tela (seletor no topo) —
@@ -178,7 +178,7 @@ async function abrirGerarRemessa() {
     const lista = (await carregarConvenios()).filter((c) => c.ativo !== "N");
     const $m = janela("Gerar remessa", "Todos os títulos prontos de um convênio", "modal-md");
     if (!lista.length) {
-        $m.find(".modal-body").html('<p class="mb-0">Nenhum convênio ativo. Cadastre a conta Sicredi e o convênio em <strong>Convênios</strong> para começar.</p>');
+        $m.find(".modal-body").html('<p class="mb-0">Nenhum convênio ativo. Cadastre a conta do Sicredi ou do Sicoob em <strong>Convênios</strong> para começar.</p>');
         return;
     }
     $m.find(".modal-body").html(`
@@ -238,15 +238,16 @@ async function abrirGerarRemessa() {
         $m.modal("hide");
         aposAlterar();
         const convenio = lista.find((c) => Number(c.id) === conv);
+        const temArquivo = rem.situacao === "L" && !rem.canal_api;
         const c = await Swal.fire({
             icon: "success", title: "Remessa gerada",
             html: `<p class="mb-1"><strong>${escapar(rem.nome_arquivo)}</strong>${convenio ? ` · ${escapar(nomeConvenio(convenio))}` : ""}</p>
                 <p class="mb-1">${plural(rem.qtd, "pagamento", "pagamentos")} · ${moeda(rem.valor)}</p>
                 ${r.dados.ignorados ? `<p class="small text-muted mb-1">${plural(r.dados.ignorados, "título com pendência ficou", "títulos com pendência ficaram")} de fora (veja em "Títulos a enviar").</p>` : ""}
-                <p class="small text-muted mb-0">${rem.situacao === "L" ? "A remessa já está liberada: baixe o arquivo e envie pelo Internet Banking." : "A remessa aguarda a liberação do lote pelo Financeiro."}</p>`,
-            showCancelButton: rem.situacao === "L", confirmButtonText: rem.situacao === "L" ? "Baixar o arquivo agora" : "OK", cancelButtonText: "Depois", confirmButtonColor: "#375265",
+                <p class="small text-muted mb-0">${rem.situacao !== "L" ? "A remessa aguarda a liberação do lote pelo Financeiro." : (rem.canal_api ? "A remessa já está liberada e foi enviada ao banco:" : "A remessa já está liberada: baixe o arquivo e envie pelo Internet Banking.")}</p>${r.dados.envio ? resultadoBanco(r.dados.envio).html : ""}`,
+            showCancelButton: temArquivo, confirmButtonText: temArquivo ? "Baixar o arquivo agora" : "OK", cancelButtonText: "Depois", confirmButtonColor: "#375265",
         });
-        if (c.isConfirmed && rem.situacao === "L") baixarArquivo({ id: rem.id, situacao: "L" }, aposAlterar);
+        if (c.isConfirmed && temArquivo) baixarArquivo({ id: rem.id, situacao: "L" }, aposAlterar);
     });
 }
 
