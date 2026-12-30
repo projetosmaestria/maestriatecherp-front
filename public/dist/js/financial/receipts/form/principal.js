@@ -9,6 +9,7 @@ import {
     configBuscaAtividade, textoAtividade,
 } from "../../../helpers/buscas/financeiro.js";
 import * as parcelamento from "../../../helpers/parcelamento.js";
+import { perguntarLoteCriacao } from "../../baixa/lote_contabil.js";
 
 /*
  * Financeiro > Contas a receber: formulário único (create/edit/view) do título a receber.
@@ -401,6 +402,8 @@ async function salvar(modo) {
     alterado = false;
     toastr["success"](modo === "edit" ? "Recebimento atualizado." + (resultado.dados && resultado.dados.boleto_baixado ? " A baixa do boleto foi pedida ao banco." : "") : "Recebimento cadastrado.", "Sucesso");
     const codigo = modo === "edit" ? $("#id").val() : resultado.dados && resultado.dados.codigo;
+    // Estrutura contábil que contabiliza a criação do título: pergunta e abre o lote antes de sair (baixa/lote_contabil.js)
+    if (modo === "create" && codigo) await perguntarLoteCriacao({ tipo: "R", codigo });
     setTimeout(() => (location.href = urlBase() + (codigo ? "/financial/receipts/view/" + codigo : "/financial/receipts")), 600);
 }
 
