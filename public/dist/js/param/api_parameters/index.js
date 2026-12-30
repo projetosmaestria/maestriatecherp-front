@@ -49,8 +49,8 @@ function mostrarResumo(total) {
 async function excluir(r) {
     const aviso = avisoPermissao("excluir");
     if (aviso) return Swal.fire({ icon: "warning", title: "Acesso negado", html: aviso }).then(() => false);
-    if (r.fila_integracao) {
-        await Swal.fire({ icon: "info", title: "Parâmetro da fila de integração", text: "O parâmetro 1 é o usado pelo Maestria ERP, pelo aplicativo e pela fila de integração e não pode ser excluído. Para bloquear o acesso, edite e desmarque Ativo." });
+    if (r.principal) {
+        await Swal.fire({ icon: "info", title: "Parâmetro do Maestria ERP", text: "O parâmetro 1 é o usado pelo Maestria ERP e pelo aplicativo e não pode ser excluído. Para bloquear o acesso, edite e desmarque Ativo." });
         return false;
     }
     const ok = await Swal.fire({

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\PainelEscritorio;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
 
 class Auth extends BaseController
@@ -117,7 +118,7 @@ class Auth extends BaseController
             foreach (($body->empresas ?? []) as $item) {
                 $cnpj = empresa_normalizar_cnpj((string) ($item->cnpj ?? ''));
                 if (strlen($cnpj) === 14) {
-                    $lista[] = ['cnpj' => $cnpj, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($cnpj), 'colaborador' => (string) ($item->colaborador ?? '')];
+                    $lista[] = ['cnpj' => $cnpj, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($cnpj), 'colaborador' => (string) ($item->colaborador ?? ''), 'contador' => !empty($item->contador)];
                 }
             }
             session()->set(self::XKEY_SESSAO, [
@@ -135,14 +136,19 @@ class Auth extends BaseController
         return $this->entrarPelaXkey($body, $this->request->getPost('mobile'));
     }
 
-    /* POST auth/xkey/empresa { cnpj }: entra na empresa escolhida (login pela conta MaestriaTech com várias empresas) */
+    /*
+     * POST auth/xkey/empresa { cnpj } ou { painel: 1 }: entra na empresa escolhida (login pela conta MaestriaTech com várias empresas).
+     * Com painel, entra na primeira empresa em que a conta é contadora e abre o Painel do escritório.
+     */
     public function xkeyEmpresa()
     {
         $estado = $this->xkeyAtual();
         if (!$estado) {
             return redirect()->to(base_url('auth'));
         }
-        $cnpj = empresa_normalizar_cnpj((string) $this->request->getPost('cnpj'));
+        $painel = $this->request->getPost('painel') === '1';
+        $doContador = array_values(array_filter($estado['empresas'], static fn (array $e): bool => !empty($e['contador'])));
+        $cnpj = $painel ? (string) ($doContador[0]['cnpj'] ?? '') : empresa_normalizar_cnpj((string) $this->request->getPost('cnpj'));
         if (!in_array($cnpj, array_column($estado['empresas'], 'cnpj'), true)) {
             session()->setFlashdata('error', 'Escolha uma das empresas da lista.');
             return redirect()->to(base_url('auth'));
@@ -158,6 +164,10 @@ class Auth extends BaseController
         if (session()->get('logged_in')) {
             senha_esquecer(self::XKEY_COOKIE);
             troca_empresa_guardar('xkey', (string) ($estado['email'] ?? ''), (string) $senha, $estado['empresas']);
+            if ($painel && PainelEscritorio::disponivel()) {
+                session()->set('modulo', 4);
+                return redirect()->to(base_url('accounting/office_panel'));
+            }
         }
         return $resposta;
     }
@@ -841,8 +851,9 @@ class Auth extends BaseController
     }
 
     /*
-     * POST auth/mudar_empresa { cnpj }: entra na empresa escolhida refazendo o login, com as conferências de sempre (na
-     * API dela, quando tem servidor próprio). Se não der certo, continua na empresa em que estava.
+     * POST auth/mudar_empresa { cnpj, destino? }: entra na empresa escolhida refazendo o login, com as conferências de sempre
+     * (na API dela, quando tem servidor próprio). Se não der certo, continua na empresa em que estava. O destino (Painel do
+     * escritório) é uma das telas de PainelEscritorio::DESTINOS; sem ele, a tela inicial do usuário.
      */
     public function mudarEmpresa()
     {
@@ -850,7 +861,9 @@ class Auth extends BaseController
             return $this->recusarTroca(403, 'A troca de empresa não está disponível neste acesso. Saia e entre de novo.');
         }
         $troca = session()->get(TROCA_SESSAO);
-        $cnpj = empresa_normalizar_cnpj((string) (($this->request->getJSON(true) ?: [])['cnpj'] ?? ''));
+        $pedido = $this->request->getJSON(true) ?: [];
+        $cnpj = empresa_normalizar_cnpj((string) ($pedido['cnpj'] ?? ''));
+        $tela = is_string($pedido['destino'] ?? null) ? (PainelEscritorio::DESTINOS[$pedido['destino']] ?? null) : null;
         if (!in_array($cnpj, array_column((array) $troca['empresas'], 'cnpj'), true)) {
             return $this->recusarTroca(422, 'Escolha uma das empresas da lista.');
         }
@@ -887,6 +900,10 @@ class Auth extends BaseController
 
         if (session()->get('logged_in')) {
             troca_empresa_guardar($troca['tipo'], $troca['usuario'], $senha, $troca['empresas']);
+            if ($tela) {
+                session()->set('modulo', 4);
+                return $this->response->setJSON(['ok' => true, 'destino' => base_url($tela)]);
+            }
             return $this->response->setJSON(['ok' => true, 'destino' => $resposta->getHeaderLine('Location') ?: base_url('modulos')]);
         }
 
@@ -920,7 +937,7 @@ class Auth extends BaseController
         $empresas = [];
         foreach (($corpo->empresas ?? []) as $item) {
             $deste = empresa_normalizar_cnpj((string) ($item->cnpj ?? ''));
-            $empresas[] = ['cnpj' => $deste, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($deste)];
+            $empresas[] = ['cnpj' => $deste, 'nome' => trim((string) ($item->nome ?? '')) ?: empresa_formatar_cnpj($deste), 'contador' => !empty($item->contador)];
         }
         if (empty($corpo->escolher) || !in_array($cnpj, array_column($empresas, 'cnpj'), true)) {
             return [null, $troca['empresas'], $semAcesso];
@@ -1370,7 +1387,7 @@ class Auth extends BaseController
 
     public function logout()
     {
-        session()->remove(['retomada', 'retomada_destino', 'atividade_em']);
+        session()->remove(['retomada', 'retomada_destino', 'atividade_em', PainelEscritorio::SESSAO]);
         troca_empresa_esquecer();
         if (session()->has('logged_in')) {
             // O CNPJ guardado no navegador continua para o próximo login, que volta a começar pela conta MaestriaTech

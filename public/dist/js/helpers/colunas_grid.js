@@ -21,6 +21,28 @@ export async function carregarColunasGrid(tela) {
     return { colunas, padrao, atuais: r && Array.isArray(r.escolhidas) ? r.escolhidas : padrao };
 }
 
+/**
+ * Colunas guardadas no navegador, para a tela sem catálogo na API (ex.: Painel do escritório, que não é de uma empresa só).
+ * Passe a mesma `chaveLocal` para abrirSeletorColunas.
+ */
+export function colunasLocais(chaveLocal, colunas) {
+    const padrao = colunas.filter((c) => c.padrao || c.fixa).map((c) => c.coluna);
+    let salvas = null;
+    try { salvas = JSON.parse(localStorage.getItem(chaveLocal) || "null"); } catch (e) { /* armazenamento indisponível */ }
+    const validas = Array.isArray(salvas) ? salvas.filter((c) => colunas.some((x) => x.coluna === c)) : [];
+    const fixas = colunas.filter((c) => c.fixa && !validas.includes(c.coluna)).map((c) => c.coluna);
+    return { colunas, padrao, atuais: validas.length ? [...fixas, ...validas] : padrao };
+}
+
+/** Grava (ou, sem `chaves`, apaga) a escolha: no navegador com `chaveLocal`, senão na API. */
+async function gravarEscolha({ tela, chaveLocal, chaves }) {
+    if (!chaveLocal) return chaves ? api_requisicao("PUT", `/grid_preferencia/${tela}`, { colunas: chaves }) : api_requisicao("DELETE", `/grid_preferencia/${tela}`);
+    try {
+        if (chaves) localStorage.setItem(chaveLocal, JSON.stringify(chaves)); else localStorage.removeItem(chaveLocal);
+    } catch (e) { /* armazenamento indisponível: vale até sair da tela */ }
+    return { ok: true, dados: null };
+}
+
 /** Metadados das colunas escolhidas, na ordem. */
 export function colunasEscolhidas(estado) {
     const porChave = new Map(estado.colunas.map((c) => [c.coluna, c]));
@@ -69,7 +91,7 @@ const TEXTOS_SELETOR = {
 };
 
 /** Modal "Colunas da grid": marcar/desmarcar, buscar, mudar a ordem e restaurar o padrão (`textos` troca os textos). */
-export function abrirSeletorColunas({ tela, estado, aoAplicar, textos = {} }) {
+export function abrirSeletorColunas({ tela, chaveLocal = "", estado, aoAplicar, textos = {} }) {
     const t = { ...TEXTOS_SELETOR, ...textos };
     const porChave = new Map(estado.colunas.map((c) => [c.coluna, c]));
     // Lista de trabalho: as escolhidas na ordem atual, depois as demais na ordem do catálogo
@@ -154,14 +176,14 @@ export function abrirSeletorColunas({ tela, estado, aoAplicar, textos = {} }) {
     $modal.on("click", "#btn_colunas_aplicar", async () => {
         const chaves = lista.filter((c) => c.marcada).map((c) => c.coluna);
         if (!lista.some((c) => c.marcada && !c.fixa)) return toastr["warning"](t.minimo);
-        const r = await api_requisicao("PUT", `/grid_preferencia/${tela}`, { colunas: chaves });
+        const r = await gravarEscolha({ tela, chaveLocal, chaves });
         if (!r.ok) return avisarErroApi(r, "Não foi possível salvar as colunas");
         estado.atuais = (r.dados && r.dados.escolhidas) || chaves;
         $modal.modal("hide");
         aoAplicar(estado.atuais);
     });
     $modal.on("click", "#btn_colunas_padrao", async () => {
-        const r = await api_requisicao("DELETE", `/grid_preferencia/${tela}`);
+        const r = await gravarEscolha({ tela, chaveLocal });
         if (!r.ok) return avisarErroApi(r, "Não foi possível restaurar o padrão");
         estado.atuais = (r.dados && r.dados.escolhidas) || estado.padrao;
         $modal.modal("hide");

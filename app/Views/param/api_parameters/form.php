@@ -37,8 +37,8 @@ $secao = function (string $id, string $titulo, string $resumo = '') {
     <?= bloqueio_permissao('470.05', 'data-aviso-token') ?> <?= bloqueio_permissao('470.03', 'data-aviso-alterar') ?>>
     <div class="container-fluid">
         <form id="form-parametro-api" novalidate onsubmit="return false" autocomplete="off">
-            <div class="alert alert-info d-none" id="aviso_fila" role="status">
-                <i class="fas fa-stream mr-1"></i> Este é o parâmetro 1, usado pelo Maestria ERP, pelo aplicativo e pela fila de integração. Ele continua como token de aplicação e não pode ser excluído.
+            <div class="alert alert-info d-none" id="aviso_principal" role="status">
+                <i class="fas fa-info-circle mr-1"></i> Este é o parâmetro 1, usado pelo Maestria ERP e pelo aplicativo. Ele continua como token de aplicação e não pode ser excluído.
             </div>
             <div class="alert alert-danger d-none" id="erros_formulario" role="alert"></div>
 
@@ -189,10 +189,11 @@ $secao = function (string $id, string $titulo, string $resumo = '') {
                     </div>
                 </div>
 
-                <div class="card">
-                    <?= $secao('secao_basic', 'Basic Auth', 'usuário e senha usados por integrações antigas da API do desktop') ?>
-                    <div id="secao_basic" class="collapse">
+                <div class="card d-none" id="card_demander">
+                    <?= $secao('secao_demander', 'Acesso da Demander (pronta entrega)', 'usuário, senha e empresa dos pedidos que a Demander envia') ?>
+                    <div id="secao_demander" class="collapse">
                         <div class="card-body">
+                            <p class="ajuda">Preencha só no token usado pela Demander. Ela envia os pedidos ao Maestria ERP com este usuário e esta senha; o endereço está em Integrações &gt; Demander.</p>
                             <div class="form-row">
                                 <div class="form-group col-md-4">
                                     <label for="usuario">Usuário</label>
@@ -202,83 +203,17 @@ $secao = function (string $id, string $titulo, string $resumo = '') {
                                     <label for="senha">Senha</label>
                                     <input type="password" id="senha" class="form-control" maxlength="100" autocomplete="new-password">
                                     <p class="ajuda" id="ajuda_senha">A senha gravada não é exibida. Deixe em branco para manter.</p>
-                                </div>
-                                <div class="form-group col-md-4 d-flex align-items-center">
                                     <div class="custom-control custom-checkbox d-none" id="grupo_limpar_senha">
                                         <input type="checkbox" class="custom-control-input" id="limpar_senha">
                                         <label class="custom-control-label" for="limpar_senha">Apagar a senha gravada</label>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <?= $secao('secao_pedidos', 'Pedidos e produtos', 'situações dos pedidos, identificação do produto, dados do cliente') ?>
-                    <div id="secao_pedidos" class="collapse">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label class="d-block">Situações de pedido de venda</label>
-                                    <p class="ajuda">Pedidos de venda nestas situações aparecem para a integração.</p>
-                                    <div id="situacoes_venda" class="mb-3"></div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="d-block">Situações de pedido de compra</label>
-                                    <p class="ajuda">Pedidos de compra nestas situações aparecem para a integração.</p>
-                                    <div id="situacoes_compra" class="mb-3"></div>
-                                </div>
-                            </div>
-                            <div class="form-row">
                                 <div class="form-group col-md-4">
-                                    <label for="identificacao">Identificar produtos por</label>
-                                    <select id="identificacao" class="form-control"></select>
-                                    <p class="ajuda">Campo do produto que a integração usa para achar o produto.</p>
-                                </div>
-                                <div class="form-group col-md-8 d-flex align-items-center">
-                                    <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" id="atualizar_cliente">
-                                        <label class="custom-control-label" for="atualizar_cliente">Atualizar os dados do cliente ao importar pedido</label>
-                                    </div>
+                                    <label for="empresa_demander">Empresa dos pedidos</label>
+                                    <select id="empresa_demander" class="form-control"></select>
+                                    <p class="ajuda">Com a Demander ativa em mais de uma empresa, escolha uma: sem isso, os pedidos são recusados.</p>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <?= $secao('secao_fila', 'Fila de integração', 'o que entra na fila, setores de estoque e tabelas de preço') ?>
-                    <div id="secao_fila" class="collapse">
-                        <div class="card-body">
-                            <div class="custom-control custom-switch mb-3">
-                                <input type="checkbox" class="custom-control-input" id="fila_ativa">
-                                <label class="custom-control-label" for="fila_ativa">Fila ativa <small class="text-muted">· registra na fila as alterações de produtos, preços, estoque e pedidos para a integração buscar</small></label>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-6">
-                                    <label for="produto_fila">Produtos que entram na fila</label>
-                                    <select id="produto_fila" class="form-control"></select>
-                                </div>
-                                <div class="form-group col-md-6">
-                                    <label for="pedido_fila">Pedidos que entram na fila</label>
-                                    <select id="pedido_fila" class="form-control"></select>
-                                </div>
-                            </div>
-                            <div class="row" id="listas_fila"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <?= $secao('secao_faturamento', 'Faturamento de pedido de compra', 'transação, série e plano por empresa') ?>
-                    <div id="secao_faturamento" class="collapse">
-                        <div class="card-body">
-                            <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">
-                                <span class="ajuda mb-0 mr-auto">Como faturar, por empresa, os pedidos de compra recebidos pela API e, se quiser, o pedido de venda correspondente. Uma linha por empresa.</span>
-                                <button type="button" class="btn btn-sm btn-primary acao-edicao" id="btn_novo_faturamento"><i class="fas fa-plus mr-1"></i> Adicionar empresa</button>
-                            </div>
-                            <div id="tabela_faturamento"></div>
                         </div>
                     </div>
                 </div>

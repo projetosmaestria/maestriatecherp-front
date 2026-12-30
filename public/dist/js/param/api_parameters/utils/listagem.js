@@ -53,8 +53,8 @@ function descricao(r) {
         sub = r.colaborador_id
             ? `<div class="grid-subtitulo"><i class="fas fa-user-cog mr-1"></i>${escapar(r.colaborador_id)} - ${escapar(r.colaborador_nome)}${r.colaborador_ativo === "N" ? ' <span class="badge badge-secondary">usuário inativo</span>' : ""}</div>`
             : '<div class="grid-subtitulo text-danger">Sem usuário de integração</div>';
-    } else if (r.fila_integracao) {
-        sub = '<div class="grid-subtitulo"><i class="fas fa-stream mr-1"></i>Maestria ERP, aplicativo e fila de integração</div>';
+    } else if (r.principal) {
+        sub = '<div class="grid-subtitulo"><i class="fas fa-desktop mr-1"></i>Maestria ERP e aplicativo</div>';
     }
     return `<div class="grid-titulo">${escapar(r.descricao || "(sem descrição)")}</div>${sub}`;
 }
@@ -66,7 +66,6 @@ const DESENHOS = {
     situacao: (r) => (r.ativo === "S" ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-secondary">Inativo</span>'),
     validade: seloValidade,
     uso: textoUso,
-    fila: (r) => (r.fila_integracao ? (r.fila_ativa === "S" ? '<span class="badge badge-success">Fila ativa</span>' : '<span class="badge badge-secondary">Fila parada</span>') : '<span class="grid-subtitulo">—</span>'),
     codigo: (r) => `<span class="grid-numero">${escapar(r.id)}</span>`,
 };
 const PRIORIDADE = { descricao: 1, tipo: 3, ativo: 4, ultimo_uso: 5, validade: 6, codigo: 7, mascarado: 8 };

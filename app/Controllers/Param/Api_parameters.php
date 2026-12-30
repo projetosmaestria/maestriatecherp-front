@@ -8,7 +8,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Parâmetros > Parâmetros da API (SAX desktop: uFrmConsultaParametroAPISAX.pas e uFrmParametrosAPISAX.pas).
- * Tokens de acesso à API Maestria ERP. Dois tipos: de aplicação (o Maestria ERP, o aplicativo e a fila; quem chama também faz login
+ * Tokens de acesso à API Maestria ERP. Dois tipos: de aplicação (o Maestria ERP e o aplicativo; quem chama também faz login
  * de usuário) e de integração (ligado a um usuário de integração: o que o token pode fazer são as permissões e as
  * filiais desse usuário, em Cadastros > Colaboradores). A listagem e o formulário são feitos pelo JS na API
  * (/parametros_api), que confere as permissões de novo; aqui ficam as páginas e a exportação.
@@ -164,7 +164,6 @@ class Api_parameters extends BaseController
                 'situacao' => fn($c) => [[$c->rotulo, fn($r) => $r->ativo === 'S' ? 'Ativo' : 'Inativo', false]],
                 'validade' => fn($c) => [[$c->rotulo, fn($r) => $data($r->validade), false]],
                 'uso' => fn($c) => [[$c->rotulo, fn($r) => $dataHora($r->ultimo_uso), false], ['Forma do último uso', fn($r) => $r->ultima_forma === 'DIRETO' ? 'Token direto' : ($r->ultima_forma === 'JWT' ? 'Acesso de 1 hora (JWT)' : ''), false]],
-                'fila' => fn($c) => [[$c->rotulo, fn($r) => $r->fila_integracao ? ($r->fila_ativa === 'S' ? 'Fila ativa' : 'Fila parada') : '', false]],
                 'codigo' => fn($c) => [[$c->rotulo, fn($r) => (int) $r->id, false]],
             ]);
             if ($linhas) {

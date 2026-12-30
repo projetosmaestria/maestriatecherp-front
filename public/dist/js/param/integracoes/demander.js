@@ -157,7 +157,7 @@ function prontaEntrega(pe) {
     $("#dm_pe_parametros").html(lista.length
         ? lista.map((p) => `<li class="mb-1"><i class="fas fa-key text-muted mr-1"></i><b>${escapar(p.descricao || `Parâmetro ${p.id}`)}</b> <span class="text-muted">· usuário ${escapar(p.usuario)}</span>${p.empresas_ativas > 1
             ? ` <span class="badge badge-warning" title="A Demander só pode enviar por um parâmetro que libere uma empresa com a integração ativa">libera ${p.empresas_ativas} empresas com a Demander: restrinja a uma</span>` : ""}</li>`).join("")
-        : '<li class="text-muted">Nenhum parâmetro ativo com usuário e senha libera esta empresa. Cadastre em Parâmetros &gt; Parâmetros da API.</li>');
+        : '<li class="text-muted">Nenhum parâmetro ativo com usuário e senha libera esta empresa. Cadastre em Parâmetros &gt; Parâmetros da API, na seção "Acesso da Demander".</li>');
     const u = pe.ultimo_recebimento;
     $("#dm_pe_ultimo").html(u ? `${dataHoraBr(u.data)} <span class="badge ${u.status >= 400 ? "badge-danger" : "badge-success"}" title="${escapar(u.resumo || "")}">${u.status}</span>` : "nenhum ainda");
 }

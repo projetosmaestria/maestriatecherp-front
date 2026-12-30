@@ -337,6 +337,8 @@ const ROTAS = [
   { rota: 'accounting/tax_mirror', modulo: 4, nome: 'Espelho fiscal' },
   { rota: 'accounting/month_check', modulo: 4, nome: 'Conferência do mês', telaInicial: 'conferência por empresa e mês: sem grid; confere abertura, cabeçalho com Ajuda, erros e o celular' },
   { rota: 'accounting/tax_guides', modulo: 4, nome: 'Guias e impostos' },
+  // accounting/office_panel (Painel do escritório) fica de fora: só abre para o contador que entra pela conta MaestriaTech com mais de uma
+  // empresa, e o demo entra como supervisor de uma empresa só
   { rota: 'accounting/accountant_requests', modulo: 4, nome: 'Pendências com o contador' },
   { rota: 'accounting/accountant_documents', modulo: 4, nome: 'Documentos com o contador' },
   { rota: 'accounting/sped_fiscal', modulo: 4, nome: 'Gerar SPED Fiscal' },
