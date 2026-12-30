@@ -612,7 +612,7 @@ function GetEmpresa() {
         const filialSelect = document.getElementById("filial");
         if (filialSelect && response && Array.isArray(response.data)) {
             empresasListaGlobal = response.data;
-            filialSelect._defaultHTML = '<option value="">Todas as filiais</option>';
+            filialSelect._defaultHTML = '<option value="">Todas as minhas</option>';
             filialSelect.innerHTML = filialSelect._defaultHTML;
 
             const empresasOrdenadas = [...response.data].sort((a, b) => (a.codigo || 0) - (b.codigo || 0));
@@ -868,7 +868,7 @@ function carregarDashboard() {
         const { considerarImpostos, considerarFrete, paramImpostos, paramFrete } = getOpcoesFaturamento();
 
         // Parâmetros otimizados utilizando agregação direta no banco de dados
-        const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsYearFaturamento = { data_inicial: `${ano}-01-01`, data_final: `${ano}-12-31`, painel: 'vendedores', gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsYearFaturamento.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -884,7 +884,7 @@ function carregarDashboard() {
             paramsPeriodo.vendedores = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
         }
 
-        const paramsPrevYear = { data_inicial: `${anoAnterior}-01-01`, data_final: `${anoAnterior}-12-31`, gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsPrevYear = { data_inicial: `${anoAnterior}-01-01`, data_final: `${anoAnterior}-12-31`, painel: 'vendedores', gerar_bi: 'S', resumo_mensal: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsPrevYear.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -892,7 +892,7 @@ function carregarDashboard() {
             paramsPrevYear.vendedor = vendVal;
         }
 
-        const paramsMonthVendFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_vendedor: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsMonthVendFat = { data_inicial: dataInicial, data_final: dataFinal, painel: 'vendedores', gerar_bi: 'S', resumo_vendedor: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthVendFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -900,7 +900,7 @@ function carregarDashboard() {
             paramsMonthVendFat.vendedor = vendVal;
         }
 
-        const paramsMonthClientFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_cliente: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsMonthClientFat = { data_inicial: dataInicial, data_final: dataFinal, painel: 'vendedores', gerar_bi: 'S', resumo_cliente: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthClientFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -908,7 +908,7 @@ function carregarDashboard() {
             paramsMonthClientFat.vendedor = vendVal;
         }
 
-        const paramsMonthDailyFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_diario: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsMonthDailyFat = { data_inicial: dataInicial, data_final: dataFinal, painel: 'vendedores', gerar_bi: 'S', resumo_diario: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthDailyFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -916,7 +916,7 @@ function carregarDashboard() {
             paramsMonthDailyFat.vendedor = vendVal;
         }
 
-        const paramsMonthFilialFat = { data_inicial: dataInicial, data_final: dataFinal, gerar_bi: 'S', resumo_filial: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
+        const paramsMonthFilialFat = { data_inicial: dataInicial, data_final: dataFinal, painel: 'vendedores', gerar_bi: 'S', resumo_filial: 'S', cli_for: 'C', considerar_impostos: paramImpostos, considerar_frete: paramFrete };
         if (filial) paramsMonthFilialFat.filial = filial;
         if (vendedoresIds !== null) {
             const vendVal = vendedoresIds.length > 0 ? vendedoresIds.join(',') : '-1';
@@ -983,7 +983,8 @@ function carregarDashboard() {
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoAtual).catch(() => ({ saldo: 0 })),
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevMes).catch(() => ({ saldo: 0 })),
             api_get('/lancamento_conta_corrente/saldo', paramsSaldoPrevAno).catch(() => ({ saldo: 0 })),
-            api_get('/cliente/', paramsCarteira).catch(() => ({ total: 0 })),
+            // Departamento sem vendedores: carteira vazia (a listagem de clientes ignoraria o filtro)
+            paramsCarteira.vendedores === '-1' ? { total: 0 } : api_get('/cliente/', paramsCarteira).catch(() => ({ total: 0 })),
             api_get('/pedido/dashboard', paramsPedidos).catch(() => ({ total_pedidos: 0, total_geral: 0, valor_total: 0, produtos_vendidos: 0, positivacao: 0 }))
         ]).then(([resYearFat, resPeriodo, resPrevYear, resDeptos, resColabs, resMonthVendFat, resMonthClientFat, resMonthDailyFat, resMonthFilialFat, resSaldoAtual, resSaldoPrevMes, resSaldoPrevAno, resCarteira, resPedidos]) => {
             try {
@@ -1035,7 +1036,7 @@ function carregarDashboard() {
                     percentVsPrev = 100;
                 }
                 
-                const textVsPrev = `${percentVsPrev >= 0 ? '+' : ''}${percentVsPrev.toFixed(2)}%`;
+                const textVsPrev = `${percentVsPrev >= 0 ? '+' : ''}${percentVsPrev.toFixed(2).replace(".", ",")}%`;
                 $("#card-meta-vs-ano")
                     .text(textVsPrev)
                     .removeClass("text-success text-danger")
@@ -1066,7 +1067,7 @@ function carregarDashboard() {
                     percentClientesVsMes = 100;
                 }
                 $("#card-clientes-vs-mes")
-                    .text(`${percentClientesVsMes >= 0 ? '+' : ''}${percentClientesVsMes.toFixed(2)}%`)
+                    .text(`${percentClientesVsMes >= 0 ? '+' : ''}${percentClientesVsMes.toFixed(2).replace(".", ",")}%`)
                     .removeClass("text-success text-danger")
                     .addClass(percentClientesVsMes >= 0 ? "text-success" : "text-danger");
 
@@ -1079,7 +1080,7 @@ function carregarDashboard() {
                     percentClientesVsAno = 100;
                 }
                 $("#card-clientes-vs-ano")
-                    .text(`${percentClientesVsAno >= 0 ? '+' : ''}${percentClientesVsAno.toFixed(2)}%`)
+                    .text(`${percentClientesVsAno >= 0 ? '+' : ''}${percentClientesVsAno.toFixed(2).replace(".", ",")}%`)
                     .removeClass("text-success text-danger")
                     .addClass(percentClientesVsAno >= 0 ? "text-success" : "text-danger");
 
@@ -1090,7 +1091,7 @@ function carregarDashboard() {
                 if (totalClientesCarteira > 0) {
                     percCarteiraAtual = (countClientesAtual / totalClientesCarteira) * 100;
                 }
-                $("#card-carteira-total").text(`${percCarteiraAtual.toFixed(2)}%`);
+                $("#card-carteira-total").text(`${percCarteiraAtual.toFixed(2).replace(".", ",")}%`);
 
                 let percCarteiraMesAnterior = 0;
                 if (totalClientesCarteira > 0) {
@@ -1099,7 +1100,7 @@ function carregarDashboard() {
                 
                 let diffCarteiraVsMes = percCarteiraAtual - percCarteiraMesAnterior;
                 $("#card-carteira-vs-mes")
-                    .text(`${diffCarteiraVsMes >= 0 ? '+' : ''}${diffCarteiraVsMes.toFixed(2)}%`)
+                    .text(`${diffCarteiraVsMes >= 0 ? '+' : ''}${diffCarteiraVsMes.toFixed(2).replace(".", ",")}%`)
                     .removeClass("text-success text-danger")
                     .addClass(diffCarteiraVsMes >= 0 ? "text-success" : "text-danger");
 
@@ -1110,7 +1111,7 @@ function carregarDashboard() {
                 
                 let diffCarteiraVsAno = percCarteiraAtual - percCarteiraAnoAnterior;
                 $("#card-carteira-vs-ano")
-                    .text(`${diffCarteiraVsAno >= 0 ? '+' : ''}${diffCarteiraVsAno.toFixed(2)}%`)
+                    .text(`${diffCarteiraVsAno >= 0 ? '+' : ''}${diffCarteiraVsAno.toFixed(2).replace(".", ",")}%`)
                     .removeClass("text-success text-danger")
                     .addClass(diffCarteiraVsAno >= 0 ? "text-success" : "text-danger");
 
@@ -1637,7 +1638,7 @@ function renderTabelaCurvaABC(clientesData, colabNomeMap = {}, vendedorSeleciona
         }
 
         const fatFormatado = totalNf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const pctFormatado = percentual.toFixed(2) + '%';
+        const pctFormatado = percentual.toFixed(2).replace('.', ',') + '%';
 
         return {
             rank,
@@ -2191,7 +2192,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (typeof is_pag_unica !== 'undefined' && is_pag_unica) {
                 location.href = (typeof base_url !== 'undefined' ? base_url.replace(/\/$/, '') : '') + '/auth/logout';
             } else {
-                // Aberto pelo CRM e BI volta para o CRM; pelo módulo Vendas, para a tela inicial de Vendas
+                // Aberto pelo BI volta para o Dashboard de vendas do BI; pelo módulo Vendas, para a tela inicial de Vendas
                 location.href = base_url + (location.pathname.indexOf('/crm/') !== -1 ? 'crm/home' : 'sales/dashboard');
             }
         });

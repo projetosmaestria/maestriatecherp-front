@@ -75,13 +75,15 @@ export async function abrirEntrega(r) {
     if (!resposta.ok) { avisarErroApi(resposta, "Não foi possível carregar as notas da expedição"); return false; }
     const d = resposta.dados;
     if (d.separar_caixas) {
-        await Swal.fire({ icon: "info", title: "Separe as caixas", text: "Você deve separar as caixas para alterar a situação dessa expedição. A separação de caixas é feita no SAX desktop." });
+        await Swal.fire({ icon: "info", title: "Separe as caixas", text: `Você deve separar as caixas para alterar a situação dessa expedição: falta(m) ${d.caixas.pendentes} de ${d.caixas.total}. A separação de caixas é feita no SAX desktop.` });
         return false;
     }
     ligar();
     return new Promise((resolver) => {
         estado = { codigo: r.codigo, pendentes: d.pendentes, entregues: d.entregues, resolver };
         desenhar(d);
+        // Parâmetro "Separar as caixas antes da entrega" ligado, mas nenhuma nota tem caixa: a entrega é liberada com o aviso
+        $("#entrega_sem_caixas").toggleClass("d-none", !(d.caixas && d.caixas.exige && !d.caixas.total));
         $("#modal_entrega").modal("show");
     });
 }

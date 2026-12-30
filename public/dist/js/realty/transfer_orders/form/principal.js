@@ -124,6 +124,7 @@ async function carregarOpcoes() {
     const r = await api_requisicao("GET", "/ordem_repasse/opcoes");
     const d = r.ok && r.dados ? r.dados : {};
     opcoes = {
+        filial_inicial: Number(d.filial_inicial) || 0,
         empresas: Array.isArray(d.empresas) ? d.empresas : [],
         tipos: Array.isArray(d.tipos_recebimento) ? d.tipos_recebimento : [],
         opcao_inicial: d.opcao_inicial || "considerar_titulos",
@@ -540,7 +541,8 @@ export function iniciarFormulario(modoTela) {
             $("#data_vencimento").val(hoje());
             // Aluguel garantido quando a empresa tem contrato garantido; senão, recebidos
             $(`#${opcoes.opcao_inicial}`).prop("checked", true);
-            if (opcoes.empresas.length === 1) $("#filial").val(String(opcoes.empresas[0].filial));
+            // Uma empresa só, ou a do login com "Exigir a empresa nos cadastros" (Parâmetros do sistema)
+            if (opcoes.filial_inicial) $("#filial").val(String(opcoes.filial_inicial));
         } else {
             iniciarHistorico({ tabela: "ordens_contrato_adm", registroId: $("#id").val() });
             if (!(await carregar())) return;

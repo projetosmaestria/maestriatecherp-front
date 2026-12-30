@@ -9,20 +9,26 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 
 let empresa = null;
 let carregada = false;
+let ambienteDce = "homologacao"; // o gravado, para confirmar só a troca para produção
 
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const selo = (cadastrado) => (cadastrado
     ? '<span class="badge badge-success ml-1"><i class="fas fa-check mr-1"></i>cadastrado</span>'
     : '<span class="badge badge-secondary ml-1">não cadastrado</span>');
 
+const mostrarDce = () => $("#sysnf_grupo_dce").toggleClass("d-none", !$("#sysnf_tipo_dce").is(":checked"));
+
 function preencher(c) {
     $("#sysnf_url").val(c.url || "");
     const tipos = Array.isArray(c.tipos) ? c.tipos : [];
     $(".sysnf-tipo").each(function () { $(this).prop("checked", tipos.includes(String($(this).val()))); });
-    $("#sysnf_token_estado").html(c.token_aplicacao
+    ambienteDce = c.ambiente_dce === "producao" ? "producao" : "homologacao";
+    $("#sysnf_ambiente_dce").val(ambienteDce);
+    mostrarDce();
+    $("#sysnf_token_estado").html(c.possui_token_aplicacao
         ? '<span class="badge badge-success ml-1"><i class="fas fa-check mr-1"></i>configurado no servidor</span>'
         : '<span class="badge badge-warning ml-1">não configurado no servidor</span>');
-    $("#sysnf_token_emitente_estado").html(selo(c.token_emitente));
+    $("#sysnf_token_emitente_estado").html(selo(c.possui_token_emitente));
     $("#sysnf_token_emitente").val("");
     $("#sysnf_url_ajuda").text(c.url ? c.url.replace(/^https?:\/\//, "") : "endereço ainda não informado");
 }
@@ -44,10 +50,11 @@ async function salvar() {
     const corpo = { url, tipos };
     const tokenEmitente = $("#sysnf_token_emitente").val().trim();
     if (tokenEmitente) corpo.token_emitente = tokenEmitente;
+    if (tipos.includes("dce")) corpo.ambiente_dce = $("#sysnf_ambiente_dce").val();
 
     if (!url) {
         const c = await Swal.fire({
-            icon: "warning", title: "Desligar o SysNF desta empresa?", text: "Sem o endereço, a empresa deixa de emitir NFS-e, NFC-e, NF-e, CT-e e MDF-e pelo SysNF.",
+            icon: "warning", title: "Desligar o SysNF desta empresa?", text: "Sem o endereço, a empresa deixa de emitir NFS-e, NFC-e, NF-e, CT-e, MDF-e e DC-e pelo SysNF.",
             showCancelButton: true, confirmButtonText: "Desligar", cancelButtonText: "Cancelar",
         });
         if (!c.isConfirmed) return;
@@ -55,6 +62,14 @@ async function salvar() {
         const c = await Swal.fire({
             icon: "question", title: "Nenhum documento marcado", text: "Com o endereço informado mas nenhum documento marcado, a empresa não emite nada pelo SysNF. Gravar assim mesmo?",
             showCancelButton: true, confirmButtonText: "Gravar", cancelButtonText: "Cancelar",
+        });
+        if (!c.isConfirmed) return;
+    }
+
+    if (corpo.ambiente_dce === "producao" && ambienteDce !== "producao") {
+        const c = await Swal.fire({
+            icon: "warning", title: "DC-e em PRODUÇÃO?", text: "As declarações passam a ser registradas na SEFAZ com validade. Para testes use homologação.",
+            showCancelButton: true, confirmButtonText: "Usar produção", cancelButtonText: "Cancelar", confirmButtonColor: "#d33",
         });
         if (!c.isConfirmed) return;
     }
@@ -178,6 +193,7 @@ async function cadastrarEmitente() {
 export function iniciarSysnf(empresaId) {
     empresa = empresaId;
     $("#btn_sysnf_salvar").on("click", salvar);
+    $("#sysnf_tipo_dce").on("change", mostrarDce);
     $("#btn_sysnf_remover_token_emitente").on("click", () => removerToken("token_emitente", "token do emitente"));
     $("#btn_sysnf_situacao").on("click", consultarSituacao);
     $("#btn_sysnf_emitente").on("click", cadastrarEmitente);

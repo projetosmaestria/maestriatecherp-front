@@ -4,8 +4,9 @@
 <?php
 // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
 $avisoEtiquetas = has_permission('112.01') || has_permission('033.11') ? '' : bloqueio_permissao('033.11');
-// Etiqueta dos Correios: só aparece com a integração ligada na empresa
+// Etiquetas dos Correios e da Precode: só aparecem com a integração ligada na empresa
 $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
+$empresasPrecode = \App\Controllers\Param\Integracoes::empresasCom('precode');
 ?>
 
 <div class="content-header">
@@ -26,6 +27,8 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
                     <div class="dropdown-menu dropdown-menu-right">
                         <!-- Transmissão de GNRe em lote do desktop: notas marcadas ou, sem marcar, as filtradas -->
                         <a class="dropdown-item" href="#" id="btnGnreLote" <?= bloqueio_permissao('710.01') ?>><i class="fas fa-file-invoice text-secondary mr-2"></i>Guias GNRE das notas filtradas</a>
+                        <!-- Nota que não está no SAX; aparece só com empresa que emite NF-e pelo SysNF (utils/carta_correcao.js) -->
+                        <a class="dropdown-item d-none" href="#" id="btnCartaChave" <?= bloqueio_permissao('033.20') ?>><i class="fas fa-edit text-secondary mr-2"></i>Carta de correção pela chave</a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-secondary" id="btnSituacaoSefaz" <?= bloqueio_permissao('033.20') ?> title="Ver se a SEFAZ está recebendo a NF-e e a NFC-e">
@@ -35,10 +38,15 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
                     <button type="button" class="btn btn-outline-secondary" id="btnEtiquetas" <?= $avisoEtiquetas ?> title="Imprimir etiquetas das notas selecionadas (Parâmetros &gt; Configurações de etiquetas)">
                         <i class="fas fa-tags mr-1"></i> Etiquetas
                     </button>
-                    <?php if ($empresasCorreios): ?>
+                    <?php if ($empresasCorreios || $empresasPrecode): ?>
                         <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Outras etiquetas"></button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="#" id="btnCorreiosLote" <?= bloqueio_permissao('433.20') ?>><i class="fas fa-mail-bulk text-secondary mr-2"></i>Etiquetas dos Correios das notas marcadas</a>
+                            <?php if ($empresasCorreios): ?>
+                                <a class="dropdown-item" href="#" id="btnCorreiosLote" <?= bloqueio_permissao('433.20') ?>><i class="fas fa-mail-bulk text-secondary mr-2"></i>Etiquetas dos Correios das notas marcadas</a>
+                            <?php endif ?>
+                            <?php if ($empresasPrecode): ?>
+                                <a class="dropdown-item" href="#" id="btnPrecodeLote" <?= bloqueio_permissao('433.01') ?>><i class="fas fa-shipping-fast text-secondary mr-2"></i>Etiquetas da Precode das notas marcadas</a>
+                            <?php endif ?>
                         </div>
                     <?php endif ?>
                 </div>
@@ -71,18 +79,7 @@ $empresasCorreios = \App\Controllers\Param\Integracoes::empresasCom('correios');
     </div>
 </div>
 
-<?php
-// Ações do menu "Mais ações" (linha e prévia): sem a permissão o item aparece e o clique mostra o aviso
-$avisosAcoes = [
-    'correios' => '433.20', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
-    'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
-    'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
-    'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
-];
-$atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
-if ($avisoEtiquetas !== '') $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
-?>
-<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" <?= $atributosAvisos ?>>
+<div class="content tela" data-correios-empresas="<?= implode(',', $empresasCorreios) ?>" data-precode-empresas="<?= implode(',', $empresasPrecode) ?>" <?= avisos_acoes_faturamento() ?>>
     <div class="container-fluid">
         <div class="card">
             <div class="card-body pb-2">

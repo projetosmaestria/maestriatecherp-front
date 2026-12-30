@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../helpers/datatable_idioma.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Serviços (GET /analise_servicos e /analise_servicos/opcoes).
+ * BI > Vendas e Faturamento > Serviços (GET /analise_servicos e /analise_servicos/opcoes).
  * Indicadores com o mês e o ano anterior, evolução (faturamento e notas em gráficos alinhados, sem eixo duplo, com a
  * média mensal), faturamento × ano anterior, serviços e grupos (clique filtra), Pareto/curva ABC dos clientes com a
  * posição no ano anterior (clique filtra) e serviços recorrentes. Filtros guardados na sessão do navegador.

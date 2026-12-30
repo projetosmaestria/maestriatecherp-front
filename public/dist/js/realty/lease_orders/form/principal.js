@@ -100,6 +100,7 @@ async function carregarOpcoes() {
     const r = await api_requisicao("GET", "/ordem_locacao/opcoes");
     const d = r.ok && r.dados ? r.dados : {};
     opcoes = {
+        filial_inicial: Number(d.filial_inicial) || 0,
         empresas: Array.isArray(d.empresas) ? d.empresas : [],
         tipos: Array.isArray(d.tipos_recebimento) ? d.tipos_recebimento : [],
     };
@@ -533,8 +534,8 @@ export function iniciarFormulario(modoTela) {
             descricaoAutomatica = descricaoDoMes(mes);
             $("#descricao").val(descricaoAutomatica);
             $("#considerar_parcelas").prop("checked", true);
-            // Uma empresa só: já escolhida
-            if (opcoes.empresas.length === 1) $("#filial").val(String(opcoes.empresas[0].filial));
+            // Uma empresa só, ou a do login com "Exigir a empresa nos cadastros" (Parâmetros do sistema)
+            if (opcoes.filial_inicial) $("#filial").val(String(opcoes.filial_inicial));
         } else {
             iniciarHistorico({ tabela: "ordens_locacao_parcelas", registroId: $("#id").val() });
             if (!(await carregar())) return;

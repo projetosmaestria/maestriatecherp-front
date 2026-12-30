@@ -101,6 +101,7 @@ $select = fn(string $id, string $rotulo, string $ajuda = '') =>
                                 <tbody></tbody>
                             </table>
                         </div>
+                        <p class="ajuda d-none" id="aviso_itens_ocultos"></p>
                     </div>
                 </div>
             </div>

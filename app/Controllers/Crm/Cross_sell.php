@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Cross-sell: o que é vendido junto com um grupo, marca ou produto (cesta de
+ * BI > Vendas e Faturamento > Cross-sell: o que é vendido junto com um grupo, marca ou produto (cesta de
  * compras), com a força da associação (GET /cross_sell_vendas). Permissões 394 - Dashboard de Vendas: .01 Acessar;
  * .02/.03 ampliam o escopo; sem .05 o período é o mês atual.
  */

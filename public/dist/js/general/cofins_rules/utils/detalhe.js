@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { linhaItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade } from "./listagem.js";
 
@@ -37,7 +38,7 @@ export function textoProdutos(p, tela) {
 
 /** Lista simples (serviços, CFOP, transações): itens quando específica, senão o texto. */
 const textoParte = (parte, texto, tela, listas) => (parte.tipo === "E"
-    ? `${listas ? `<b>Específica por ${escapar(((tela[listas] || {})[parte.lista] || {}).rotulo || "").toLowerCase()}</b><br>` : ""}${textoItens(parte.itens)}`
+    ? `${listas ? `<b>Específica por ${escapar(((tela[listas] || {})[parte.lista] || {}).rotulo || "").toLowerCase()}</b><br>` : ""}${textoItens(parte.itens)}${linhaItensOcultos(Number(parte.ocultas) || 0, "transacoes", parte.itens.length > 0)}`
     : `<span class="${parte.tipo === "N" ? "text-muted" : ""}">${escapar(texto)}</span>`);
 
 function contribuicao(c, tx) {

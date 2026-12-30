@@ -27,12 +27,15 @@ class Marketplace_commission_types extends BaseController
             'pagetitle' => 'Tipos de Lançamento de Comissão Marketplace',
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => ['/plugins/toastr/toastr.min.css'],
+            'styles' => ['/plugins/toastr/toastr.min.css', '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css', '/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css'],
             'scripts' => [
                 '/plugins/datatables/jquery.dataTables.min.js',
                 '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
                 '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
                 '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+                '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+                '/plugins/select2/js/select2.full.min.js',
+                '/plugins/select2/js/i18n/pt-BR.js',
                 '/plugins/toastr/toastr.min.js',
             ],
             'scripts_m' => ['/dist/js/general/marketplace_commission_types/index.js'],
@@ -46,8 +49,13 @@ class Marketplace_commission_types extends BaseController
         if (!in_array($formato, ['csv', 'xlsx', 'pdf'], true)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        $g = fn($c) => mb_substr(trim((string) $this->request->getGet($c)), 0, 100);
+        $g = fn($c) => mb_substr(trim((string) $this->request->getGet($c)), 0, 600);
+        // Filtro avançado (JSON): sem o corte dos demais campos
+        $avancado = trim((string) $this->request->getGet('avancado'));
         $query = ['offset' => 0, 'limit' => -1, 'texto' => $g('texto'), 'ativo' => $g('ativo'), 'forma_lancamento' => $g('forma_lancamento'), 'layout' => $g('layout')];
+        if ($avancado !== '') {
+            $query['avancado'] = $avancado;
+        }
         if ($g('ordem') !== '') {
             $query['ordem'] = json_encode([['campo' => $g('ordem'), 'ordem' => $g('direcao') === 'asc' ? 'asc' : 'desc']]);
         }
@@ -59,6 +67,9 @@ class Marketplace_commission_types extends BaseController
         }
         $cadastro = fn($r, $c) => $r->{$c} ? $r->{$c} . ' - ' . $r->{$c . '_nome'} : '';
         $descricao = $g('descricao_filtros') !== '' ? $g('descricao_filtros') : 'Todos os tipos';
+        if ($avancado !== '') {
+            $descricao .= ' · Filtro avançado: ' . ($g('avancado_texto') !== '' ? mb_strimwidth($g('avancado_texto'), 0, 400, '…') : 'aplicado');
+        }
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'tipos-lancamento-comissao-marketplace-' . date('Ymd-Hi');
         if ($formato === 'pdf') {

@@ -29,7 +29,7 @@ export async function avisarSeNoBanco(codigos, acao = "baixar") {
     const lista = presos.slice(0, 10).map(([c, s]) => `<li>Título ${escapar(c)}: ${escapar(s.situacao_nome || "no banco")}${s.data_agendada ? ` para ${dataBr(s.data_agendada)}` : ""}</li>`).join("");
     await Swal.fire({
         icon: "warning", title: "Pagamento enviado ao banco",
-        html: `<p>${um ? "Este título foi enviado" : `${presos.length} títulos foram enviados`} ao banco pela remessa de pagamento e não ${um ? "pode" : "podem"} ser ${acao === "excluir" ? (um ? "excluído" : "excluídos") : (um ? "baixado" : "baixados")} aqui: a baixa vem do retorno do banco.</p>
+        html: `<p>${um ? "Este título foi enviado" : `${presos.length} títulos foram enviados`} ao banco pela remessa de pagamento e não ${um ? "pode" : "podem"} ser ${acao === "excluir" ? (um ? "excluído" : "excluídos") : (um ? "baixado" : "baixados")} aqui: a baixa é feita quando o banco confirma o pagamento.</p>
             <ul class="text-left small mb-2">${lista}${presos.length > 10 ? "<li>…</li>" : ""}</ul>
             <p class="small text-muted mb-0">Para pagar de outro jeito, cancele antes o envio em Financeiro &gt; Pagamentos &gt; Pagamentos por remessa.</p>`,
         confirmButtonColor: "#375265",
@@ -41,7 +41,7 @@ export async function avisarSeNoBanco(codigos, acao = "baixar") {
 export function seloBanco(s) {
     if (!s || !s.situacao || s.situacao === "NE") return "";
     const detalhe = [s.forma_nome, s.data_agendada ? `agendado para ${dataBr(s.data_agendada)}` : "", s.motivo, s.cancelar === "S" ? "cancelamento pedido ao banco" : ""].filter(Boolean).join(" · ");
-    return seloTitulo(s.situacao, s.situacao_nome, detalhe ? `No banco: ${detalhe}` : "Situação no banco");
+    return seloTitulo(s.situacao, s.situacao_nome, detalhe ? `No banco: ${detalhe}` : "Situação no banco", s.andamento);
 }
 
 /**
@@ -60,7 +60,7 @@ export async function preencherSelosBanco(raiz) {
 export function linhasBanco(t) {
     const linha = (rotulo, valor) => (valor ? `<div class="pd-linha"><span>${rotulo}</span><span>${valor}</span></div>` : "");
     if (!t || !t.situacao) return "";
-    return linha("No banco", `${seloTitulo(t.situacao, t.situacao_nome)}${t.forma ? ` ${seloForma(t.forma, t.forma_nome)}` : ""}`)
+    return linha("No banco", `${seloTitulo(t.situacao, t.situacao_nome, "", t.andamento)}${t.forma ? ` ${seloForma(t.forma, t.forma_nome)}` : ""}`)
         + linha("Agendado para", t.data_agendada ? dataBr(t.data_agendada) : "")
         + linha("Motivo", t.motivo ? escapar(t.motivo) : "")
         + (t.cancelar === "S" ? linha("Cancelamento", "pedido ao banco") : "");
@@ -88,7 +88,7 @@ export async function abrirEnviosBanco(codigo, subtitulo = "") {
     try { d = await consultar(`/pagamento_remessa/titulo/${encodeURIComponent(codigo)}`); } catch (r) { return falhou($m, r); }
     $m.find(".modal-body").html(`
         <div class="pd-indicadores mb-3">
-            <div class="pd-indicador"><small>Situação no banco</small><strong>${seloTitulo(d.situacao, d.situacao_nome) || "—"}</strong></div>
+            <div class="pd-indicador"><small>Situação no banco</small><strong>${seloTitulo(d.situacao, d.situacao_nome, "", d.andamento) || "—"}</strong></div>
             <div class="pd-indicador"><small>Forma</small><strong>${d.forma ? seloForma(d.forma, d.forma_nome) : "—"}</strong></div>
             <div class="pd-indicador"><small>Agendado para</small><strong>${dataBr(d.data_agendada) || "—"}</strong></div>
         </div>

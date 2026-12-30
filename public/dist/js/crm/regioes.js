@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Vendas e Faturamento > Vendas por região (GET /regioes_vendas).
+ * BI > Vendas e Faturamento > Vendas por região (GET /regioes_vendas).
  * Indicadores com a comparação com o mês anterior, tabela Estado → Cidade → Bairro e mapa (Leaflet) com bolhas por
  * cidade. Clicar numa cidade (na tabela ou no mapa) ou aproximar o mapa até uma cidade mostra os bairros dela.
  */

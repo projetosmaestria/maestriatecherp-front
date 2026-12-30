@@ -10,7 +10,7 @@ import { ligarAcoesOportunidade } from "./utils/acoes.js";
 import { moedaBr, rota } from "./utils/comum.js";
 
 /*
- * CRM e BI > Oportunidades (190 - CRM Lista de Oportunidades do desktop): listagem no padrão das telas, com filtros
+ * CRM > Oportunidades (190 - CRM Lista de Oportunidades do desktop): listagem no padrão das telas, com filtros
  * na barra (situação, estratégia, fase, status, probabilidade, colaborador, responsável e período), filtro avançado,
  * colunas escolhidas pelo usuário, prévia com as fases, Mais ações, exportação e os totais dos filtrados.
  */

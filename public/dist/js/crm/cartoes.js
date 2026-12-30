@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { abrirExportacao } from "../helpers/exportacao.js";
 
 /*
- * CRM e BI > Financeiro > Cartões (GET /analise_cartoes e /analise_cartoes/lancamentos).
+ * BI > Financeiro > Cartões (GET /analise_cartoes e /analise_cartoes/lancamentos).
  * Lançamentos de cartão pela data de lançamento ou de crédito: indicadores comparados com o mês anterior, mês a mês,
  * por cartão (clique filtra), crédito × débito, agenda das próximas 8 semanas, atrasados por faixa, por conta e a
  * lista dos lançamentos com "Carregar mais".

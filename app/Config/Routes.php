@@ -10,6 +10,10 @@ use CodeIgniter\Router\RouteCollection;
  */
 
 $routes->group('', ['filter'=>'auth'], function($routes) {
+    // Autorização do assistente de IA (Claude, ChatGPT), aberta por ele no navegador
+    $routes->get('assistente/autorizar', 'Assistente::autorizar');
+    $routes->post('assistente/responder', 'Assistente::responder');
+    $routes->get('assistente/endereco', 'Assistente::endereco');
     $routes->get('modulos', 'Modulos::index');
     $routes->get('modulos/(:num)', 'Modulos::index/$1');
     // Tela inicial (busca de telas, banner XKEY e notificações): ir/ entra no módulo e abre a tela
@@ -308,6 +312,12 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_ranking/exportar/(:alpha)', 'Sales_ranking::exportar/$1');
         $routes->get('sales_ranking/tempo_real', 'Sales_ranking::tempo_real');
         $routes->get('sales_ranking/tempo_real/exportar/(:alpha)', 'Sales_ranking::exportar_tempo_real/$1');
+        $routes->get('TagliariSheets', 'TagliariSheets::index');
+        $routes->get('TagliariSheets/importar', 'TagliariSheets::importar');
+        $routes->post('TagliariSheets/lerPlanilha', 'TagliariSheets::lerPlanilha');
+        $routes->get('TagliariSheets/view/(:segment)', 'TagliariSheets::view/$1');
+        $routes->get('TagliariSheets/edit/(:segment)', 'TagliariSheets::edit/$1');
+        $routes->get('TagliariSheets/exportar/(:alpha)', 'TagliariSheets::exportar/$1');
         $routes->get('vehicle_types', 'Vehicle_types::index');
         $routes->get('vehicle_types/create', 'Vehicle_types::create');
         $routes->get('vehicle_types/edit/(:num)', 'Vehicle_types::edit/$1');
@@ -529,6 +539,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales_management/frotas', 'Sales_management::frotas');
         $routes->get('sales_management/lotes', 'Sales_management::lotes');
         $routes->get('sales_management/modelos', 'Sales_management::modelos');
+        $routes->get('sales_management/modelos/exportar/(:alpha)', 'Sales_management::exportar_modelos/$1');
         $routes->get('sales_management/email', 'Sales_management::email');
         // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas do desktop)
         $routes->get('sales_management/dashboard', 'Sales_management::dashboard');
@@ -553,6 +564,7 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('expeditions/edit/(:num)', 'Expeditions::edit/$1');
         $routes->get('expeditions/view/(:num)', 'Expeditions::view/$1');
         $routes->get('expeditions/imprimir/(:num)', 'Expeditions::imprimir/$1');
+        $routes->get('expeditions/canhotos/(:num)', 'Expeditions::canhotos/$1');
         $routes->get('expeditions/roteirizacao/(:num)', 'Expeditions::roteirizacao/$1');
         $routes->get('expeditions/relatorio/(:alpha)', 'Expeditions::relatorio/$1');
         $routes->get('expeditions/exportar/(:alpha)', 'Expeditions::exportar/$1');
@@ -665,6 +677,10 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sales/exportar/itens/(:alpha)', 'Sales::exportarItens/$1');
         $routes->get('quotes/exportar/itens/(:alpha)', 'Quotes::exportarItens/$1');
         $routes->get('work_orders/exportar/itens/(:alpha)', 'Work_orders::exportarItens/$1');
+        $routes->get('work_orders/relatorio', 'Work_orders::relatorio');
+        $routes->get('work_orders/relatorio/gerar/(:alpha)', 'Work_orders::relatorioGerar/$1');
+        $routes->post('work_orders/relatorio/agendar', 'Work_orders::relatorioAgendar');
+        $routes->post('work_orders/relatorio/processar/(:num)', 'Work_orders::relatorioProcessar/$1');
         // Enviar por e-mail com o PDF do modelo de documento (RELATORIO_ORCAMENTO_ANEXO_EMAIL da empresa)
         $routes->post('quotes/email_pdf/(:num)', 'Quotes::emailPdf/$1');
         $routes->post('quotes/link/(:num)', 'Quotes::link/$1');
@@ -1289,6 +1305,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('fiscal_term_text', 'Fiscal_term_text::index');
         $routes->get('payslip_text', 'Payslip_text::index');
         $routes->get('product_index', 'Product_index::index');
+        // Parâmetros > Assistentes conectados (assistentes de IA; 1073)
+        $routes->get('assistentes', 'Assistentes::index');
+        $routes->get('assistentes/exportar/(:alpha)', 'Assistentes::exportar/$1');
         // Parâmetros > Tabela IBPT (percentuais aproximados dos tributos; 1072)
         $routes->get('ibpt', 'Ibpt::index');
         $routes->get('ibpt/exportar/(:alpha)', 'Ibpt::exportar/$1');
@@ -1450,6 +1469,8 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('integracoes/loja/(:num)', 'Integracoes::loja/$1');
         $routes->get('integracoes/conciliadora', 'Integracoes::conciliadora');
         $routes->get('integracoes/conciliadora/(:num)', 'Integracoes::conciliadora/$1');
+        $routes->get('integracoes/correios', 'Integracoes::correios');
+        $routes->get('integracoes/correios/(:num)', 'Integracoes::correios/$1');
         $routes->get('integracoes/datafrete', 'Integracoes::datafrete');
         $routes->get('integracoes/datafrete/(:num)', 'Integracoes::datafrete/$1');
         $routes->get('integracoes/qive', 'Integracoes::qive');
@@ -1565,8 +1586,17 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('schedule/exportar/(:alpha)', 'Schedule::exportar/$1');
     });
 
+    // BI > Planejamento estratégico: painel dos indicadores por nível de gestão (1078) e metas e indicadores (1080)
+    $routes->group('bi', ["namespace" => "App\Controllers\Bi"], function($routes) {
+        $routes->get('planejamento_estrategico', 'PlanejamentoEstrategico::index');
+        $routes->get('planejamento_estrategico/metas', 'PlanejamentoEstrategico::metas');
+        $routes->get('planejamento_estrategico/exportar/(:alpha)', 'PlanejamentoEstrategico::exportar/$1');
+    });
+
     $routes->group('crm', ["namespace" => "App\Controllers\Crm"], function($routes) {
         $routes->get('home', 'Sales_dashboard::index');
+        // Painel do CRM: tela inicial do módulo CRM (indicadores de leads, oportunidades e tarefas)
+        $routes->get('painel', 'Painel::index');
         // Cadastros do CRM (Aba CRM > Cadastro do desktop): Mídias 197, Campanhas 196 e Eventos 195
         $routes->get('midias', 'Midias::index');
         $routes->get('midias/create', 'Midias::create');

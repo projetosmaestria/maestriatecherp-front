@@ -2,7 +2,7 @@ import { api_requisicao, avisarErroApi } from "../helpers/api/requisicao.js";
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * Tela inicial de Vendas (sales/home) e Dashboard de vendas do CRM e BI (crm/sales_dashboard) — painel "Visão comercial"
+ * Tela inicial de Vendas (sales/home) e Dashboard de vendas do BI (crm/sales_dashboard) — painel "Visão comercial"
  * (GET /painel_vendas):
  * - indicadores com o valor em destaque e a comparação justa: a API já compara com o mesmo período do mês anterior e do
  *   ano anterior; aqui, sem base (zero no período de comparação) ou com o período em andamento há até 3 dias, a

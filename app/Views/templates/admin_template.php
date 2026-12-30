@@ -287,7 +287,13 @@
             max-width: 40vw;
         }
         @media (max-width: 767.98px) {
-            .main-header .navbar-nav .nav-item.empresa-conectada { margin-left: 8px; }
+            .main-header .navbar-nav .nav-item.empresa-conectada { margin-left: 8px; max-width: none; }
+            /* O nome da empresa ocupa só o espaço que sobra dos botões da direita */
+            .main-header > .navbar-nav:first-child { flex: 0 1 auto; min-width: 0; }
+            .main-header > .navbar-nav.ml-auto { flex: none; }
+        }
+        @media (max-width: 575.98px) {
+            .main-header .username-mini { display: none; } /* a foto abre o menu, com o nome completo */
         }
 
         /* Estilos para o modal modernizado */

@@ -85,7 +85,7 @@ export function blocosLink(d) {
             d.linha_digitavel ? linha("Linha digitável", `<span class="text-break">${escapar(d.linha_digitavel)}</span>`) : "",
             linha("Descrição", escapar(d.nome_link)),
             linha("Criado em", dataBr(d.criado_em)),
-            linha("Origem", d.origem === "ORCAMENTO" ? "Orçamento/pedido" : d.agrupamento ? "Contas a receber (agrupa vários títulos)" : "Contas a receber"),
+            linha("Origem", d.origem === "ORCAMENTO" ? (d.orcamento_os ? "Ordem de serviço" : "Orçamento/pedido") : d.agrupamento ? "Contas a receber (agrupa vários títulos)" : "Contas a receber"),
             linha("Valor do link", d.valor_link !== null ? moeda(d.valor_link) : ""),
             d.valor_juros ? linha("Juros", moeda(d.valor_juros)) : "",
             d.valor_desconto ? linha("Desconto", moeda(d.valor_desconto)) : "",

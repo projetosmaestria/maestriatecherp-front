@@ -148,6 +148,7 @@ $textoComMarcas = fn(string $id, string $rotulo, string $campo = '') => '<div cl
                 <div class="card-body pb-1">
                     <div class="row"><?= $select('aplic_trans', 'Tipo de aplicação', 'col-12 col-md-6') ?></div>
                     <?= $lista('trans', 'Adicionar transação') ?>
+                    <p class="ajuda" id="aviso_trans_ocultas" style="display:none"></p>
                 </div>
             </div>
 
@@ -237,6 +238,20 @@ $textoComMarcas = fn(string $id, string $rotulo, string $campo = '') => '<div cl
                         <?= $chave('soma_ipi_presumido', 'Somar o IPI na base do ICMS presumido', 'presumido') ?>
                         <p class="ajuda mb-0" id="ajuda_presumido"></p>
                     </div>
+                </div>
+            </div>
+
+            <div class="card" id="card_credito_presumido">
+                <div class="card-header"><h2 class="card-title">Crédito presumido (benefício fiscal)</h2></div>
+                <div class="card-body pb-1">
+                    <div class="row">
+                        <div class="col-12 col-md-4 col-xl-3"><div class="form-group">
+                            <label for="credito_presumido_codigo">Código do benefício</label>
+                            <input type="text" id="credito_presumido_codigo" class="form-control text-uppercase" maxlength="10" autocomplete="off" <?= $bloqueio ?>>
+                        </div></div>
+                        <?= $numero('credito_presumido_percentual', 'Percentual', 'col-12 col-md-4 col-xl-3') ?>
+                    </div>
+                    <p class="ajuda mt-0" id="ajuda_credito_presumido">Código do benefício fiscal da UF (8 ou 10 letras e números) e percentual do crédito, confirmados com a contabilidade. Não é o ICMS presumido do ST. A nota ainda não usa estes dados sozinha: informe o crédito nos produtos da nota de saída.</p>
                 </div>
             </div>
 

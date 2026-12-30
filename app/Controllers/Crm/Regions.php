@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Vendas por região: faturamento por estado, cidade (com mapa) e bairro, com a
+ * BI > Vendas e Faturamento > Vendas por região: faturamento por estado, cidade (com mapa) e bairro, com a
  * comparação com o mesmo período do mês anterior (GET /regioes_vendas). Permissões 394 - Dashboard de Vendas:
  * .01 Acessar; .02/.03 ampliam o escopo; sem .05 o período é o mês atual; margem de lucro só com .04.
  */

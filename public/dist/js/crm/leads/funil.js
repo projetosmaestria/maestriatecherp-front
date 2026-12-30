@@ -9,7 +9,7 @@ import { seloProbabilidade, seloCor, seloConvertido, seloVencido, seloRetorno, r
 import { corParaHex } from "../../general/status/utils/cores.js";
 
 /*
- * CRM e BI > Funil de leads (Funil de Leads do desktop, u_dashboardcrmleadpipeline.pas; permissão 191.01): uma coluna
+ * CRM > Funil de leads (Funil de Leads do desktop, u_dashboardcrmleadpipeline.pas; permissão 191.01): uma coluna
  * por fase da estratégia (GET /crm_lead/funil) com a quantidade de leads; cartões com nome, contato, probabilidade,
  * situação, vendedor, vencimento, retorno e tarefas, os mais quentes primeiro. Os filtros são os da listagem de leads
  * (a fase vira a coluna) e valem também nas quantidades. Clique no cartão: prévia; duplo clique ou Enter: abre o lead;
@@ -139,7 +139,7 @@ function coluna(c, maior) {
 function desenhar() {
     const $q = $("#funil_quadro");
     if (!dados || !dados.colunas.length) {
-        $q.html('<div class="alert alert-info w-100 mb-0">Esta estratégia não tem fases. Cadastre as fases em CRM e BI &gt; Cadastros &gt; Estratégias.</div>');
+        $q.html('<div class="alert alert-info w-100 mb-0">Esta estratégia não tem fases. Cadastre as fases em CRM &gt; Cadastros &gt; Estratégias.</div>');
         return;
     }
     const maior = Math.max(...dados.colunas.map((c) => c.quantidade), 0);
@@ -152,7 +152,7 @@ async function carregar() {
     const filtros = lerFiltros();
     if (!filtros.estrategia) {
         dados = null;
-        $("#funil_quadro").html('<div class="alert alert-info w-100 mb-0">Cadastre uma estratégia com fases em CRM e BI &gt; Cadastros &gt; Estratégias para ver o funil.</div>');
+        $("#funil_quadro").html('<div class="alert alert-info w-100 mb-0">Cadastre uma estratégia com fases em CRM &gt; Cadastros &gt; Estratégias para ver o funil.</div>');
         resumo();
         return;
     }

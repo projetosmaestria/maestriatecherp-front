@@ -44,7 +44,7 @@ function resumo(d) {
 
 /** Abre o modal; aoConcluir() depois de importar (recarrega as grids). */
 export function abrirImportarRetorno({ aoConcluir }) {
-    const $m = janela("Importar retorno do banco", "Arquivo .RET baixado do Internet Banking do Sicredi", "modal-lg");
+    const $m = janela("Importar retorno do banco", "Arquivo .RET baixado do Internet Banking do Sicredi (o Sicoob não usa arquivo: a situação vem sozinha)", "modal-lg");
     $m.find(".modal-body").html(`
         <div class="form-group">
             <label for="arquivo_retorno" class="obrigatorio">Arquivo de retorno</label>

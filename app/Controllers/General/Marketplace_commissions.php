@@ -51,12 +51,15 @@ class Marketplace_commissions extends BaseController
             'pagetitle' => 'Gerenciador de Comissão Marketplace',
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => ['/plugins/toastr/toastr.min.css'],
+            'styles' => ['/plugins/toastr/toastr.min.css', '/plugins/datatables-checkboxes/css/dataTables.checkboxes.css', '/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css'],
             'scripts' => [
                 '/plugins/datatables/jquery.dataTables.min.js',
                 '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
                 '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
                 '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+                '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+                '/plugins/select2/js/select2.full.min.js',
+                '/plugins/select2/js/i18n/pt-BR.js',
                 '/plugins/toastr/toastr.min.js',
             ],
             'scripts_m' => ['/dist/js/general/marketplace_commissions/index.js'],
@@ -115,6 +118,11 @@ class Marketplace_commissions extends BaseController
             $q[$f] = mb_substr(trim((string) $this->request->getGet($f)), 0, 60);
         }
         $query = array_merge(array_filter($q, fn($v) => $v !== ''), ['offset' => 0, 'limit' => -1]);
+        // Filtro avançado (JSON): sem o corte dos demais campos
+        $avancado = trim((string) $this->request->getGet('avancado'));
+        if ($avancado !== '') {
+            $query['avancado'] = $avancado;
+        }
         $ordem = (string) $this->request->getGet('ordem');
         if (in_array($ordem, self::ORDENACOES, true)) {
             $query['ordem'] = json_encode([['campo' => $ordem, 'ordem' => $this->request->getGet('direcao') === 'desc' ? 'desc' : 'asc']]);
@@ -126,6 +134,10 @@ class Marketplace_commissions extends BaseController
             return $this->response->setStatusCode($status)->setBody(strip_tags(str_replace('<br>', ' ', $dados->message ?? 'Não foi possível gerar a exportação agora.')) . ' Volte e tente de novo.');
         }
         $descricao = $this->descricao($q);
+        if ($avancado !== '') {
+            $textoAvancado = trim((string) $this->request->getGet('avancado_texto'));
+            $descricao .= ' · Filtro avançado: ' . ($textoAvancado !== '' ? mb_strimwidth($textoAvancado, 0, 400, '…') : 'aplicado');
+        }
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'comissoes-marketplace-' . date('Ymd-Hi');
         $pedido = fn($r) => $r->pedido . ($r->id_interna ? ' (' . $r->id_interna . ')' : '');

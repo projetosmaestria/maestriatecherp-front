@@ -234,7 +234,12 @@ function exibirFuncoes(no) {
     '<thead class="thead-light">' +
     "<tr>" +
     "<th>O que esta permissão libera</th>" +
-    '<th class="text-center" style="width:90px">Conceder</th>' +
+    '<th class="text-center" style="width:110px">Conceder' +
+    '<div class="custom-control custom-switch d-flex justify-content-center" title="Marcar ou desmarcar todas as permissões deste item">' +
+    '<input type="checkbox" class="custom-control-input chk_todas" id="chk-painel-todas" aria-label="Marcar todas as permissões deste item">' +
+    '<label class="custom-control-label" for="chk-painel-todas">Todas</label>' +
+    "</div>" +
+    "</th>" +
     "</tr>" +
     "</thead>" +
     "<tbody>";
@@ -282,6 +287,29 @@ function exibirFuncoes(no) {
       // Remove permissão desmarcada
       _permissoesConcedidas.delete(valor);
     }
+    atualizarMarcarTodas();
+  });
+
+  // Marca ou desmarca todas as permissões do item aberto; o change de cada linha atualiza as concedidas
+  $painel.find(".chk_todas").on("change", function () {
+    const marcar = $(this).is(":checked");
+    $painel
+      .find(".chk_opcoes")
+      .filter((_, chk) => chk.checked !== marcar)
+      .prop("checked", marcar)
+      .trigger("change");
+  });
+
+  atualizarMarcarTodas();
+}
+
+// "Todas" acompanha as linhas do item aberto: ligada com todas concedidas, intermediária com só algumas
+function atualizarMarcarTodas() {
+  const $opcoes = $("#painel-detalhe .chk_opcoes");
+  const marcadas = $opcoes.filter(":checked").length;
+  $("#painel-detalhe .chk_todas").prop({
+    checked: marcadas > 0 && marcadas === $opcoes.length,
+    indeterminate: marcadas > 0 && marcadas < $opcoes.length,
   });
 }
 
@@ -298,6 +326,7 @@ function adicionar_permissoes(lista) {
   $("#painel-detalhe .chk_opcoes").each(function () {
     $(this).prop("checked", _permissoesConcedidas.has(String($(this).val())));
   });
+  atualizarMarcarTodas();
   return novas;
 }
 

@@ -58,8 +58,12 @@ class Modulos extends BaseController
                 session()->keepFlashdata('error_permissao');
                 return redirect()->to(base_url($inicio));
             }
-            //CRM E BI
+            //CRM: abre no Painel do CRM
             elseif($id == 6) {
+                return redirect()->to('/crm/painel');
+            }
+            //BI: abre no Dashboard de vendas
+            elseif($id == \App\Libraries\MapaTelas::BI) {
                 return redirect()->to('/crm/home');
             }
             //PEDAGOGIA
@@ -129,6 +133,10 @@ class Modulos extends BaseController
     {
         $id = (int) $id;
         $rota = trim((string) $this->request->getGet('tela'), '/');
+        // Favoritos, recentes e links de notificação gravados quando o CRM e o BI eram um módulo só (6): o painel abre no BI
+        if ($id === 6 && $rota !== '' && !\App\Libraries\MapaTelas::existe(6, $rota) && \App\Libraries\MapaTelas::existe(\App\Libraries\MapaTelas::BI, $rota)) {
+            $id = \App\Libraries\MapaTelas::BI;
+        }
         if (!isset(\App\Libraries\MapaTelas::modulos()[$id])) {
             return redirect()->to(base_url('modulos'));
         }

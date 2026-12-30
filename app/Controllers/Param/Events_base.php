@@ -53,7 +53,7 @@ abstract class Events_base extends Supervisor_base
             throw PageNotFoundException::forPageNotFound();
         }
         foreach ([static::PERMISSAO, static::PERMISSAO_RELATORIO] as $permissao) {
-            if ($negado = sem_permissao($permissao)) {
+            if ($negado = $this->negado($permissao)) {
                 return $negado;
             }
         }

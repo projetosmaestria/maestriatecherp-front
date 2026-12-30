@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Vendas e Faturamento > Serviços: serviços faturados nas notas (GET /analise_servicos) — indicadores
+ * BI > Vendas e Faturamento > Serviços: serviços faturados nas notas (GET /analise_servicos) — indicadores
  * comparados com o mês e o ano anterior, evolução, faturamento × ano anterior, serviços e grupos, Pareto/curva ABC dos
  * clientes com a posição no ano anterior e serviços recorrentes (mensalidades).
  * Permissões 394 - Dashboard de Vendas, como o painel de vendas: .01 Acessar (também para exportar); .02/.03 ampliam o

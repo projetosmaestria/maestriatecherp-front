@@ -33,7 +33,7 @@ export function seloLiquidacao(r) {
 
 /** Título ou orçamento do link, com o código. */
 export function referencia(r) {
-    if (r.origem === "ORCAMENTO") return `<div class="grid-titulo">Orçamento ${escapar(r.orcamento_id)}</div><div class="grid-subtitulo">${r.ct_receb_id ? `Título gerado ${escapar(r.ct_receb_id)}` : "Título gerado na efetivação"}</div>`;
+    if (r.origem === "ORCAMENTO") return `<div class="grid-titulo">${r.orcamento_os ? "OS" : "Orçamento"} ${escapar(r.orcamento_id)}</div><div class="grid-subtitulo">${r.ct_receb_id ? `Título gerado ${escapar(r.ct_receb_id)}` : "Título gerado na efetivação"}</div>`;
     if (r.agrupamento) return `<div class="grid-titulo">${escapar(r.titulo_documento || `Título ${r.ct_receb_id}`)}</div><div class="grid-subtitulo">Agrupa vários títulos</div>`;
     return `<div class="grid-titulo">${escapar(r.titulo_documento || "—")}</div><div class="grid-subtitulo">${r.ct_receb_id ? `Título ${escapar(r.ct_receb_id)}` : ""}</div>`;
 }

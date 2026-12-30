@@ -22,7 +22,7 @@ abstract class Supervisor_base extends BaseController
 
     public function index()
     {
-        if ($negado = sem_permissao(static::PERMISSAO)) {
+        if ($negado = $this->negado(static::PERMISSAO)) {
             return $negado;
         }
         return view('param/' . static::PAGINA . '/index', $this->contexto() + [
@@ -33,6 +33,12 @@ abstract class Supervisor_base extends BaseController
             'scripts'    => $this->scripts,
             'scripts_m'  => ['/dist/js/param/' . static::PAGINA . '/index.js'],
         ]);
+    }
+
+    /** Volta com o aviso quando falta a permissão, ou null. A tela que abre com mais de uma permissão redefine. */
+    protected function negado(string $permissao)
+    {
+        return sem_permissao($permissao);
     }
 
     /** Dados próprios da view (ex.: permissões das ações). */

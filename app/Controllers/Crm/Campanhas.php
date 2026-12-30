@@ -2,7 +2,7 @@
 
 namespace App\Controllers\Crm;
 
-/** CRM e BI > Cadastros do CRM > Campanhas — Aba CRM > Cadastro > 196 - Lista de Campanhas (TFRM_ConsultaCampanhas do desktop). */
+/** CRM > Cadastros do CRM > Campanhas — Aba CRM > Cadastro > 196 - Lista de Campanhas (TFRM_ConsultaCampanhas do desktop). */
 class Campanhas extends CadastroCrm
 {
     protected const TIPO = 'campanha';

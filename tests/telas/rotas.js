@@ -11,7 +11,7 @@
 // Campos de cada tela:
 //   rota    caminho depois do endereço base (ex.: 'general/providers')
 //   modulo  módulo que precisa estar selecionado na sessão: 1 Venda e Faturamento, 2 Compra e Estoque,
-//           3 Financeiro, 6 CRM e BI, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações
+//           3 Financeiro, 6 CRM, 7 Projetos, 8 Imobiliária, 9 PPCP, 10 Editora, 11 Parâmetros e Configurações, 14 BI
 //   nome    nome da tela no menu (aparece no relatório)
 //
 // Marcações opcionais, só para o que NÃO SE APLICA à tela (sempre com o motivo, que aparece no relatório).
@@ -52,6 +52,9 @@ const ROTAS = [
     semBaixarCsv: 'o menu Exportar desta tela exporta a prévia da alteração (de → para), que só existe depois de "Ver prévia"' },
   { rota: 'general/cofins_rules', modulo: 1, nome: 'Regras de Cofins, PIS/Pasep e CSLL' },
   { rota: 'general/collaborators', modulo: 1, nome: 'Colaboradores' },
+  { rota: 'general/marketplace_commission_rules', modulo: 1, nome: 'Regras de comissão do marketplace' },
+  { rota: 'general/marketplace_commission_types', modulo: 1, nome: 'Tipos de lançamento de comissão' },
+  { rota: 'general/marketplace_commissions', modulo: 1, nome: 'Gerenciador de comissões do marketplace' },
   { rota: 'general/commission_rules', modulo: 1, nome: 'Regras de comissão' },
   { rota: 'general/cte_icms_rules', modulo: 1, nome: 'Regras de ICMS do CT-e' },
   { rota: 'general/cte_pis_cofins_rules', modulo: 1, nome: 'Regras de PIS/COFINS do CT-e' },
@@ -93,6 +96,7 @@ const ROTAS = [
   { rota: 'general/sales', modulo: 1, nome: 'Pedidos' },
   { rota: 'general/order_control', modulo: 1, nome: 'Controle de pedidos',
     sessionStorage: { controle_pedidos_filtros: JSON.stringify({ visao: 'lista' }) } },
+  { rota: 'general/sales_management/modelos', modulo: 1, nome: 'Gestão de Vendas: Configuração de Email' },
   { rota: 'general/sales_management/dashboard', modulo: 1, nome: 'Gestão de Vendas: Dashboard (carteira)' },
   { rota: 'general/sales_goals', modulo: 1, nome: 'Metas de vendas' },
   { rota: 'general/sales_goals/dashboard', modulo: 1, nome: 'Dashboard de metas' },
@@ -100,6 +104,7 @@ const ROTAS = [
   { rota: 'general/sales_ranking/tempo_real', modulo: 1, nome: 'Ranqueamento em Tempo Real' },
   { rota: 'general/scrap_control', modulo: 1, nome: 'Controle de Sucata' },
   { rota: 'general/series', modulo: 1, nome: 'Séries' },
+  { rota: 'general/seller_current_account', modulo: 1, nome: 'Conta corrente do vendedor' },
   { rota: 'general/service_groups', modulo: 1, nome: 'Grupos de serviços' },
   { rota: 'general/service_kits', modulo: 1, nome: 'Serviços padronizados' },
   { rota: 'general/service_types', modulo: 1, nome: 'Tipos de serviços' },
@@ -107,6 +112,7 @@ const ROTAS = [
   { rota: 'general/social_security_rules', modulo: 1, nome: 'Regras de contribuição previdenciária' },
   { rota: 'general/standard_kits', modulo: 1, nome: 'Padronizados' },
   { rota: 'general/status', modulo: 1, nome: 'Status' },
+  { rota: 'general/street_sale_settlements', modulo: 1, nome: 'Acerto de venda ambulante' },
   { rota: 'crm/midias', modulo: 6, nome: 'Mídias' },
   { rota: 'crm/campanhas', modulo: 6, nome: 'Campanhas' },
   { rota: 'crm/eventos', modulo: 6, nome: 'Eventos' },
@@ -123,6 +129,7 @@ const ROTAS = [
   { rota: 'general/transactions', modulo: 1, nome: 'Transações' },
   { rota: 'general/unit_measurement', modulo: 1, nome: 'Unidades de medida' },
   { rota: 'general/user_groups', modulo: 1, nome: 'Grupos de usuários' },
+  { rota: 'general/TagliariSheets', modulo: 1, nome: 'Planilhas de emplacamento' },
   { rota: 'general/vehicle_types', modulo: 1, nome: 'Tipos de veículo' },
   { rota: 'general/vehicles', modulo: 1, nome: 'Veículos' },
   { rota: 'general/vehicles_brands', modulo: 1, nome: 'Marcas de veículos' },
@@ -138,6 +145,10 @@ const ROTAS = [
   { rota: 'sales/mdfe', modulo: 1, nome: 'MDF-e' },
   { rota: 'general/cte_consultation', modulo: 1, nome: 'CT-e' },
   { rota: 'sales/received_documents', modulo: 1, nome: 'Documentos fiscais recebidos' },
+  { rota: 'general/qive_invoices', modulo: 1, nome: 'Notas fiscais Qive',
+    semFiltroAvancado: 'os dados vêm da Qive, não do banco: os filtros são os da consulta do desktop' },
+  { rota: 'general/qive_transport_documents', modulo: 1, nome: 'Conhecimentos de transporte Qive',
+    semFiltroAvancado: 'os dados vêm da Qive, não do banco: os filtros são os da consulta do desktop' },
   { rota: 'sales/nota_debito_antecipacao', modulo: 1, nome: 'Notas de débito de antecipações' },
   { rota: 'sales/separation_occurrences', modulo: 1, nome: 'Ocorrências da separação' },
   { rota: 'sales/sales_cost_profit', modulo: 1, nome: 'Vendas, custos e lucros' },
@@ -148,6 +159,8 @@ const ROTAS = [
   { rota: 'sales/products_without_movement', modulo: 1, nome: 'Produtos sem movimentação' },
   { rota: 'sales/billing_summary', modulo: 1, nome: 'Resumo de faturamentos' },
   { rota: 'general/billing_orders', modulo: 1, nome: 'Ordens de faturamento' },
+  { rota: 'general/order_batch_print', modulo: 1, nome: 'Impressão de pedidos em lote' },
+  { rota: 'general/billing_batch_print', modulo: 1, nome: 'Impressão de faturamentos em lote' },
 
   // ---- Módulo 2 · Compra e Estoque ----
   { rota: 'purchase/additional_margins', modulo: 2, nome: 'Margens adicionais' },
@@ -423,6 +436,7 @@ const ROTAS = [
   { rota: 'param/api_parameters', modulo: 11, nome: 'Parâmetros da API' },
   { rota: 'param/novidades', modulo: 11, nome: 'Novidades' },
   { rota: 'param/user_log', modulo: 11, nome: 'Log de usuário' },
+  { rota: 'param/assistentes', modulo: 11, nome: 'Assistentes conectados' },
   { rota: 'param/ibpt', modulo: 11, nome: 'Tabela IBPT' },
   { rota: 'param/print_events', modulo: 11, nome: 'Eventos de impressão de usuário' },
   { rota: 'param/cost_events', modulo: 11, nome: 'Eventos de custos e preços' },
@@ -473,19 +487,21 @@ const FORA_DO_TESTE = [
   { rota: 'ppcp/op_generator', modulo: 9, nome: 'Gerador de OPs', motivo: 'tela de operação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/structure_importer', modulo: 9, nome: 'Importador de estruturas', motivo: 'utilitário de importação em etapas; a grid só escolhe o pedido' },
   { rota: 'ppcp/reworks/analysis', modulo: 9, nome: 'Análise de retrabalhos', motivo: 'painel de análise (indicadores e gráficos; as tabelas são o detalhe do painel)' },
-  { rota: 'crm/cards', modulo: 6, nome: 'Cartões', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/cash_flow', modulo: 6, nome: 'Fluxo de caixa realizado', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/cross_sell', modulo: 6, nome: 'Cross-sell', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/customers', modulo: 6, nome: 'Segmentação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/reactivation', modulo: 6, nome: 'Reativação de clientes', motivo: 'painel do CRM e BI (indicadores e gráficos; a lista de clientes para reativar é o detalhe do painel)' },
-  { rota: 'crm/payables', modulo: 6, nome: 'Contas a pagar', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/products', modulo: 6, nome: 'Segmentação de produtos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/grades', modulo: 6, nome: 'Segmentação de grade', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/profitability', modulo: 6, nome: 'Lucratividade de pedidos', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/purchase_orders', modulo: 6, nome: 'Pedidos de compra', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/receivables', modulo: 6, nome: 'Contas a receber', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/services', modulo: 6, nome: 'Serviços', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
-  { rota: 'crm/stock_evolution', modulo: 6, nome: 'Evolução do estoque', motivo: 'painel do CRM e BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'bi/planejamento_estrategico', modulo: 14, nome: 'Planejamento estratégico', motivo: 'painel do BI (mapa de indicadores por nível de gestão, sem grid de listagem)' },
+  { rota: 'bi/planejamento_estrategico/metas', modulo: 14, nome: 'Metas e indicadores', motivo: 'tela de configuração (indicadores, responsáveis, metas do ano e pesos), sem grid de listagem' },
+  { rota: 'crm/cards', modulo: 14, nome: 'Cartões', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/cash_flow', modulo: 14, nome: 'Fluxo de caixa realizado', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/cross_sell', modulo: 14, nome: 'Cross-sell', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/customers', modulo: 14, nome: 'Segmentação de clientes', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/reactivation', modulo: 6, nome: 'Reativação de clientes', motivo: 'painel do CRM (indicadores e gráficos; a lista de clientes para reativar é o detalhe do painel)' },
+  { rota: 'crm/payables', modulo: 14, nome: 'Contas a pagar', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/products', modulo: 14, nome: 'Segmentação de produtos', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/grades', modulo: 14, nome: 'Segmentação de grade', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/profitability', modulo: 14, nome: 'Lucratividade de pedidos', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/purchase_orders', modulo: 14, nome: 'Pedidos de compra', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/receivables', modulo: 14, nome: 'Contas a receber', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/services', modulo: 14, nome: 'Serviços', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
+  { rota: 'crm/stock_evolution', modulo: 14, nome: 'Evolução do estoque', motivo: 'painel do BI (indicadores e gráficos; a tabela é o detalhe do painel)' },
 ];
 
 // Listagens dos módulos contratados à parte instalados ao lado do front (rotas_modulos.js): sem o módulo, nada muda

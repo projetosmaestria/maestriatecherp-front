@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-// Cadastro de CRM e BI > Cadastros > Estratégias (App\Controllers\Crm\Estrategias, 194)
+// Cadastro de CRM > Cadastros > Estratégias (App\Controllers\Crm\Estrategias, 194)
 $leitura = $method == 'view';
 $bloqueio = $leitura ? 'disabled' : '';
 $titulo = ['create' => 'Nova estratégia', 'edit' => 'Editar estratégia', 'view' => 'Estratégia'][$method] ?? 'Estratégia';

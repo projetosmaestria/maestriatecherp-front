@@ -428,12 +428,12 @@ export function iniciarListagemVendas() {
         // Remover selecionados (orçamentos e OS): tudo ou nada
         $("#datatable-list-vendas").on("change", "#datatable-vendas input[type=checkbox]", () => setTimeout(atualizarRemover));
         $("#btnRemover[data-sem-permissao]").prop("disabled", false);
-        // Etiquetas dos selecionados (helpers/etiquetas.js; a API confere 322.01 ou 017.27)
+        // Etiquetas dos selecionados (helpers/etiquetas.js; a API confere 322.01 ou 017.27; na tela de OS, etiqueta da OS, 017.27)
         $("#btnEtiquetas").on("click", function () {
             if ($(this).is("[data-sem-permissao]")) return;
             const ids = selecionados();
             if (!ids.length) return toastr["info"]("Marque na grid os registros para imprimir as etiquetas.");
-            abrirGeracaoEtiquetas({ origem: "PEDIDO", ids });
+            abrirGeracaoEtiquetas({ origem: c.tela === "os" ? "ORDEM_SERVICO" : "PEDIDO", ids });
         });
         // Atualizar custos e valores dos selecionados (017.70): prévia com o antes e o depois, grava ao confirmar
         $("#btnAtualizarValores").on("click", function () {
@@ -542,7 +542,7 @@ export function iniciarListagemVendas() {
             const params = new URLSearchParams(Object.fromEntries(Object.entries({
                 ...filtros, avancado_texto: filtros.avancado ? filtroAvancado.descricao() : "", codigos: ids.join(","),
             }).filter(([, v]) => v)));
-            location.href = `${base()}/general/quotes/relatorio?${params}`;
+            location.href = `${base()}/${c.rota}/relatorio?${params}`;
         });
 
         $("#filtro_texto").trigger("focus");

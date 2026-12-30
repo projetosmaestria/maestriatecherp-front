@@ -14,7 +14,7 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
         <header class="tela-cabecalho">
             <div class="tn-titulo">
                 <h1>Configurações de etiquetas</h1>
-                <p>Modelos de etiqueta de pedidos, faturamentos e caixas da separação</p>
+                <p>Modelos de etiqueta de vendas, cadastros, recebimentos e produção</p>
             </div>
             <div class="tela-acoes">
                 <?= botao_ajuda('saxweb-configuracoes-de-etiquetas', 'as configurações de etiquetas') ?>
@@ -60,17 +60,22 @@ $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bl
                     </div>
                     <div class="form-group">
                         <label for="filtro_origem">Etiquetas de</label>
-                        <select id="filtro_origem" class="form-control" data-segmentos>
+                        <select id="filtro_origem" class="form-control">
                             <option value="">Todas</option>
                             <option value="PEDIDO">Pedidos</option>
-                            <option value="FATURAMENTO" data-rotulo="Faturamento">Faturamentos</option>
-                            <option value="CAIXA" data-rotulo="Caixas">Caixas da separação</option>
-                            <option value="ENDERECO" data-rotulo="Endereços">Endereços do estoque</option>
-                            <option value="CLIENTE" data-rotulo="Clientes">Clientes (mala direta)</option>
-                            <option value="PRODUTO" data-rotulo="Produtos">Produtos (mala direta)</option>
-                            <option value="GRADE" data-rotulo="Grades">Grades (mala direta)</option>
-                            <option value="SERIE_LOTE" data-rotulo="Séries/lotes">Séries/lotes (mala direta)</option>
-                            <option value="VEICULO" data-rotulo="Veículos">Veículos (mala direta)</option>
+                            <option value="FATURAMENTO">Faturamentos</option>
+                            <option value="CAIXA">Caixas da separação</option>
+                            <option value="ENDERECO">Endereços do estoque</option>
+                            <option value="CLIENTE">Clientes (mala direta)</option>
+                            <option value="PRODUTO">Produtos (mala direta)</option>
+                            <option value="GRADE">Grades (mala direta)</option>
+                            <option value="SERIE_LOTE">Séries/lotes (mala direta)</option>
+                            <option value="VEICULO">Veículos (mala direta)</option>
+                            <option value="ORDEM_SERVICO">Ordens de serviço</option>
+                            <option value="RECEBIMENTO">Recebimentos (títulos)</option>
+                            <option value="ENTRADA">Entradas da operação (produção)</option>
+                            <option value="APONTAMENTO">Apontamentos da operação (produção)</option>
+                            <option value="ORDEM_PRODUCAO">Ordens / lotes de produção</option>
                         </select>
                     </div>
                     <div class="form-group">

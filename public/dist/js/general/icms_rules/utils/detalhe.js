@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { linhaOcultas } from "../../../helpers/transacoes_ocultas.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade } from "./listagem.js";
 
@@ -59,12 +60,13 @@ function desenhar(d, tela) {
                 linha("Cálculo", escapar((tela.calculos_st || {})[st.calculo] || "")), linha("Base", escapar((tela.bases_st || {})[st.base] || st.base)),
                 Number(d.presumido.aliquota) ? linha("Presumido", `${num(d.presumido.aliquota)}% sobre ${num(d.presumido.incidencia)}%`) : "",
             ].join("")) : "",
+            d.credito_presumido?.codigo ? bloco("Crédito presumido", linha("Benefício fiscal", `${escapar(d.credito_presumido.codigo)} · ${num(d.credito_presumido.percentual)}%`)) : "",
             d.difal.calcular === "S" ? bloco("DIFAL", linha("Pela alíquota da regra", `${num(d.difal.aliquota)}% · incidência ${num(d.difal.incidencia)}% · ${escapar(((tela.bases_difal || {})[d.difal.base] || "").toLowerCase())}`)) : "",
             bloco("Aplicação", [
                 linha("Empresa", escapar(tx.empresa)), linha("Emitente", escapar(tx.emitente)), linha("Destinatário", escapar(tx.destinatario)),
                 linha("Origens", d.origens.length ? escapar(d.origens.join(", ")) : "Todas"),
                 linha("UFs e cidades", escapar(tx.destino) + (d.localidades.tipo === "E" ? `<br>${textoItens(d.localidades.itens)}` : "")),
-                linha("Transações", d.transacoes.tipo === "E" ? textoItens(d.transacoes.itens) : escapar(tx.transacoes)),
+                linha("Transações", d.transacoes.tipo === "E" ? textoItens(d.transacoes.itens) + linhaOcultas(Number(d.transacoes.ocultas) || 0, d.transacoes.itens.length > 0) : escapar(tx.transacoes)),
                 linha("Produtos", textoProdutos(d.produtos, tela)),
                 linha("Atividades (CNAE)", d.atividades.tipo === "E" ? textoItens(d.atividades.itens) : escapar(tx.atividades)),
             ].join("")),

@@ -194,7 +194,9 @@ if (!function_exists('permissoes_grupos')) {
                     '06' => ['alterar os contatos de clientes', 'Contatos'],
                     '12' => ['alterar os descontos especiais de produtos do cliente', 'Descontos especiais para produtos'],
                     '23' => ['alterar os avalistas de clientes', 'Avalistas'],
-                    '10' => ['consultar os históricos do cliente', 'Consultar observações'],
+                    '10' => ['consultar os históricos e as observações do cliente', 'Consultar observações'],
+                    '19' => ['inserir observações do cliente', 'Inserir observações'],
+                    '20' => ['excluir observações do cliente', 'Excluir observações'],
                     '30' => ['ver as promessas de pagamento do cliente', 'Visualizar/Consultar Promessas'],
                     '31' => ['incluir promessas de pagamento do cliente', 'Inserir Promessas'],
                     '32' => ['excluir promessas de pagamento do cliente', 'Excluir Promessas'],
@@ -925,15 +927,15 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => ['01' => ['consultar e exportar detalhamentos GNRe', 'Consulta']],
             ],
             '1004' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 1004 - Status', 'objeto' => 'status'],
-            // CRM e BI > Cadastros do CRM
+            // CRM > Cadastros do CRM
             '195' => $cadastroCrm('195 - Lista de Eventos', 'eventos do CRM'),
             '196' => $cadastroCrm('196 - Lista de Campanhas', 'campanhas do CRM'),
             '197' => $cadastroCrm('197 - Lista de Mídias', 'mídias do CRM'),
-            // CRM e BI > Cadastros > Estratégias: a .05 do desktop é "Inativar"
+            // CRM > Cadastros > Estratégias: a .05 do desktop é "Inativar"
             '194' => array_replace_recursive($cadastroCrm('194 - Lista de Estratégias', 'estratégias do CRM'), [
                 'funcoes' => ['05' => ['ativar ou inativar estratégias do CRM', 'Inativar']],
             ]),
-            // CRM e BI > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
+            // CRM > Configurações > Status de oportunidades (código do SAX Web; no desktop a tela não tinha permissão)
             '1049' => [
                 'caminho' => 'Aba CRM &gt; Cadastro &gt; 1049 - Status de oportunidades',
                 'objeto' => 'status de oportunidades',
@@ -943,6 +945,36 @@ if (!function_exists('permissoes_grupos')) {
                     '03' => ['alterar status de oportunidades', 'Alterar'],
                     '04' => ['excluir status de oportunidades', 'Excluir'],
                     '05' => ['exportar os status de oportunidades', 'Relatórios'],
+                ],
+            ],
+            // BI > Planejamento estratégico (códigos do SAX Web; ficam ao lado da 1049 na aba "CRM e BI", que é o nome do módulo em Configurar Permissões)
+            '1078' => [
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1078 - Planejamento estratégico',
+                'objeto' => 'planejamento estratégico',
+                'funcoes' => [
+                    '01' => ['consultar o painel do planejamento estratégico', 'Consultar'],
+                    '02' => ['exportar os indicadores do planejamento estratégico', 'Exportar'],
+                ],
+            ],
+            '1079' => [
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1079 - Objetivos e planos de ação',
+                'objeto' => 'objetivos e planos de ação',
+                'funcoes' => [
+                    '01' => ['consultar os objetivos e planos de ação', 'Consultar'],
+                    '02' => ['cadastrar objetivos e planos de ação', 'Novo'],
+                    '03' => ['alterar objetivos e planos de ação', 'Alterar'],
+                    '04' => ['excluir objetivos e planos de ação', 'Excluir'],
+                    '05' => ['exportar os objetivos e planos de ação', 'Relatórios'],
+                ],
+            ],
+            '1080' => [
+                'caminho' => 'Aba CRM e BI &gt; Cadastro &gt; 1080 - Metas e indicadores',
+                'objeto' => 'metas e indicadores',
+                'funcoes' => [
+                    '01' => ['consultar as metas e os indicadores', 'Consultar'],
+                    '02' => ['escolher os indicadores e os responsáveis', 'Alterar indicadores e responsáveis'],
+                    '03' => ['alterar as metas dos indicadores', 'Alterar metas'],
+                    '04' => ['alterar os pesos de influência entre os indicadores', 'Alterar pesos de influência'],
                 ],
             ],
             // Concorrentes: sem tela própria no SAX Web (cadastrados pela busca da aba Concorrentes da oportunidade); o desktop não tem a .05
@@ -1270,6 +1302,7 @@ if (!function_exists('permissoes_grupos')) {
                 'funcoes' => [
                     '01' => ['consultar a data da última compra', 'Consultar Data da Última Compra'],
                     '02' => ['ver a última compra de clientes de outros vendedores', 'Visualizar Data da Última Compra, Outros Vendedores'],
+                    '03' => ['enviar e-mail personalizado', 'Enviar Email Personalizado'],
                 ],
             ],
             '479' => [
@@ -1301,6 +1334,11 @@ if (!function_exists('permissoes_grupos')) {
                     '09' => ['ver os contatos efetuados dos clientes de outros vendedores', 'Visualizar Outros Vendedores'],
                     '10' => ['registrar contatos e retornos dos clientes de outros vendedores', 'Alterar Outros Vendedores'],
                 ],
+            ],
+            // Vendas > Gestão de Vendas > Configuração de Email (TFRM_ConsultaConfiguracaoModelosEmail)
+            '484' => [
+                'caminho' => 'Gestão Vendas &gt; 484 - Configuração Modelo Email',
+                'objeto' => 'modelos de e-mail',
             ],
             // Vendas > Gestão de Vendas > Dashboard (TFRM_DashboardGestaoVendas): 483 para acessar, 478 para escolher o vendedor
             '483' => [
@@ -2035,6 +2073,17 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['consultar e exportar o relatório de pedidos por produto', 'Acessar'],
                 ],
             ],
+            // Tagliari > Planilhas de emplacamento (tela feita sob medida, sem equivalente no desktop)
+            '1075' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1075 - Planilhas de emplacamento',
+                'objeto' => 'as planilhas de emplacamento',
+                'funcoes' => [
+                    '01' => ['consultar as planilhas de emplacamento', 'Consultar'],
+                    '02' => ['importar planilhas de emplacamento', 'Importar'],
+                    '03' => ['alterar o acompanhamento dos emplacamentos', 'Alterar'],
+                    '05' => ['exportar os emplacamentos', 'Relatórios'],
+                ],
+            ],
             // Vendas > Relatórios gerenciais > Produtos locados (desktop RelProdutosLocados.pas, que não tinha permissão)
             '1042' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Relatório Gerencial &gt; 1042 - Relatório de produtos locados',
@@ -2193,6 +2242,12 @@ if (!function_exists('permissoes_grupos')) {
                 'caminho' => 'Aba Financeiro &gt; Cadastros &gt; 109 - Talão de cheques',
                 'funcoes' => ['01' => ['cadastrar talões de cheques', 'Acessar']],
             ],
+            // Parâmetros > Assistentes conectados (permissão criada pelo SAX Web; .02 Ações pelo assistente está reservada)
+            '1073' => [
+                'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1073 - Assistentes de IA',
+                'funcoes' => ['01' => ['conectar assistentes de IA', 'Conectar assistente'], '02' => ['fazer ações pelo assistente de IA', 'Ações pelo assistente'],
+                    '03' => ['ver e cancelar os assistentes de outros colaboradores', 'Ver e cancelar conexões de todos']],
+            ],
             // Parâmetros > Tabela IBPT (permissão criada pelo SAX Web; no desktop a importação não confere nenhuma)
             '1072' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Configurações &gt; 1072 - Tabela IBPT',
@@ -2230,7 +2285,7 @@ if (!function_exists('permissoes_grupos')) {
                 ],
             ],
             '409' => ['caminho' => 'Aba Venda e Faturamento &gt; Cadastros &gt; 409 - Departamentos', 'objeto' => 'departamentos'],
-            // Tela inicial de Vendas (painel "Visão comercial") e CRM e BI > Lucratividade de pedidos
+            // Tela inicial de Vendas (painel "Visão comercial") e BI > Lucratividade de pedidos
             '394' => [
                 'caminho' => 'Aba Venda e Faturamento &gt; Faturamento &gt; Comissões &gt; 394 - Dashboard de Vendas',
                 'funcoes' => [
@@ -2297,7 +2352,12 @@ if (!function_exists('permissoes_grupos')) {
                 'objeto' => 'os parâmetros das integrações',
                 'funcoes' => ['03' => ['alterar os parâmetros das integrações', 'Alterar'], '06' => ['testar a conexão das integrações', 'Testar conexão']],
             ],
-            // Contas a receber (Financeiro > Contas a receber e CRM e BI > Financeiro > Contas a receber; a API confere de novo)
+            // Etiquetas dos títulos a receber (TForm_EtiqReceb do desktop; contas a receber > Cobrança > Etiquetas)
+            '151' => [
+                'caminho' => 'Aba Financeiro &gt; Utilitários &gt; Etiquetas &gt; 151 - Recebimentos',
+                'funcoes' => ['01' => ['imprimir etiquetas de recebimentos', 'Acessar']],
+            ],
+            // Contas a receber (Financeiro > Contas a receber e BI > Financeiro > Contas a receber; a API confere de novo)
             '102' => [
                 'caminho' => 'Aba Financeiro &gt; Recebimentos &gt; Lançamentos/baixas &gt; 102 - Geral',
                 'objeto' => 'o contas a receber',
@@ -2389,7 +2449,7 @@ if (!function_exists('permissoes_grupos')) {
                     '01' => ['usar a alteração dinâmica dos pagamentos', 'Acessar'],
                 ],
             ],
-            // Financeiro > Movimento de contas > Fluxo de caixa e CRM e BI > Financeiro > Fluxo de caixa realizado
+            // Financeiro > Movimento de contas > Fluxo de caixa e BI > Financeiro > Fluxo de caixa realizado
             '150' => [
                 'caminho' => 'Aba Financeiro &gt; Movimentação &gt; 150 - Fluxo de caixa',
                 'funcoes' => ['01' => ['consultar o fluxo de caixa', 'Acessar']],
@@ -2449,6 +2509,7 @@ if (!function_exists('permissoes_grupos')) {
                     '107' => ['sincronizar o contas a receber do ProJuris', 'Sincronizar Contas a Receber ProJuris'],
                     '108' => ['enviar as pendências de integração do ProJuris', 'Dados ProJuris'],
                     '109' => ['consultar as notas fiscais da Qive', 'Notas Fiscais Qive'],
+                    '110' => ['configurar o contrato dos Correios do cliente', 'Cliente Correios API'],
                     '47' => ['enviar as notas fiscais à Datafrete (pendências de integração)', 'Integrar Objetos Datafrete'],
                     '48' => ['excluir pendências da integração Datafrete', 'Excluir Pendências Datafrete'],
                     '111' => ['abrir a cotação de frete por volumes', 'Cotação de Volumes DataFrete'],
@@ -2456,6 +2517,7 @@ if (!function_exists('permissoes_grupos')) {
                     '114' => ['cotar o frete (pela Datafrete ou manual) na cotação de volumes', 'Pemitir cotar frete manual/por integração na cotação de volumes'],
                     '116' => ['consultar as notas fiscais de serviço da Qive', 'Notas Fiscais de Serviço Qive'],
                     '112' => ['excluir pendências de integração do ProJuris', 'Excluir Pendências ProJuris'],
+                    '01' => ['imprimir as etiquetas da Precode', 'Sincronizar Dados Precode'],
                     '20' => ['gerar e imprimir as etiquetas dos Correios e montar a pré-lista de postagem', 'Sincronizar Dados Correios'],
                     '11' => ['alterar os vínculos dos cadastros com a Mercos e enviar a fila de envio à Mercos', 'Sincronizar Dados Mercos'],
                     '13' => ['sincronizar e reprocessar os pedidos da Mercos', 'Sincronizar Pedidos Mercos'],
@@ -2651,7 +2713,7 @@ if (!function_exists('tela_inicial_modulo')) {
     function tela_inicial_modulo($modulo = null): string
     {
         $modulo = (int) ($modulo ?? session()->get('modulo'));
-        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/home', 7 => 'project/home', 9 => 'ppcp/home'];
+        $rotas = [1 => 'sales/home', 2 => 'purchase/home', 3 => 'financial/home', 4 => 'accounting/home', 5 => 'pedagogia/home', 6 => 'crm/painel', 7 => 'project/home', 9 => 'ppcp/home', \App\Libraries\MapaTelas::BI => 'crm/home'];
         if (isset($rotas[$modulo])) {
             return $rotas[$modulo];
         }
@@ -2700,5 +2762,25 @@ if (!function_exists('url_anterior')) {
             return $url;
         }
         return '';
+    }
+}
+
+if (!function_exists('avisos_acoes_faturamento')) {
+    /**
+     * Atributos data-aviso-* da .tela das telas com o "Mais ações" do faturamento (Gerenciador de faturamentos e
+     * Impressão em lote): sem a permissão o item aparece e o clique mostra o aviso.
+     */
+    function avisos_acoes_faturamento(): string
+    {
+        $avisosAcoes = [
+            'correios' => '433.20', 'precode' => '433.01', 'transmitir' => '033.20', 'cancelar' => '033.03', 'xml' => '033.20', 'xml-cancelamento' => '033.20', 'email' => '033.20', 'pagar' => '115.01',
+            'vendedor-alterar' => '033.06', 'vendedor-excluir' => '033.13', 'chave' => '033.07',
+            'imprimir' => '033.02', 'declaracao' => '033.18', 'remessa' => '033.02', 'envio' => '033.02', 'email-faturamento' => '033.20',
+            'tributos' => '033.19', 'tributos-espelho' => '033.35', 'gnre-gerar' => '033.34', 'gnre-alterar' => '033.40', 'gnre-transmitir' => '033.37', 'gnre-consultar' => '033.39', 'gnre-imprimir' => '033.38', 'gnre-divergencias' => '710.02', 'impostos-xml' => '033.44', 'exportar-fiscais' => '033.05', 'transmitir-lote' => ['471.02', '033.20'],
+        ];
+        $atributosAvisos = implode(' ', array_filter(array_map(fn($acao, $codigos) => bloqueio_permissao($codigos, 'data-aviso-' . $acao), array_keys($avisosAcoes), $avisosAcoes)));
+        // Etiquetas de faturamento: 112.01 Etiquetas - Faturamentos ou 033.11 Gerenciador > Etiquetas
+        if (!has_permission('112.01') && !has_permission('033.11')) $atributosAvisos .= ' ' . bloqueio_permissao('033.11', 'data-aviso-etiquetas');
+        return $atributosAvisos;
     }
 }

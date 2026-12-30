@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 
 <style>
-    /* Ordens de produção (CRM e BI): só o que é exclusivo desta tela */
+    /* Ordens de produção (BI): só o que é exclusivo desta tela */
     .op-linha { display: flex; flex-wrap: wrap; gap: 1rem; }
     .op-linha > .card { margin-bottom: 0; min-width: 0; }
     .op-linha > .op-largo { flex: 2 1 520px; }

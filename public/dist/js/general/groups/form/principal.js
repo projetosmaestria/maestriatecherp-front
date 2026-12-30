@@ -1,11 +1,13 @@
 import { api_get } from "../../../helpers/api/get.js";
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { iniciarHistorico } from "../../../helpers/historico.js";
+import { iniciarFotosCadastro } from "../../../helpers/fotos_cadastro.js";
 import { escapar } from "../utils/listagem.js";
-import { itensMenu, ligarAcoes } from "../utils/acoes.js";
+import { itensMenu, ligarAcoes, abrirSecaoFotos } from "../utils/acoes.js";
 
 /*
  * Cadastro de grupo (criar, editar e visualizar). Site = NO_SITE (fila das integrações ao gravar, na API);
+ * fotos em seção recolhível (helpers/fotos_cadastro.js), gravadas na hora pela API (/grupo/:id/fotos);
  * o código no Xkey Marketplace só aparece e só é enviado com a integração ligada (GET /grupo/contexto).
  */
 
@@ -143,6 +145,14 @@ export function iniciarFormulario(modo) {
             ligarAcoes();
             carregarSubgrupos();
             iniciarHistorico({ tabela: "cad_pgru", registroId: $("#id").val() });
+            // Fotos do grupo: gravam na hora (também na visualização), conforme a permissão 011.03 conferida na API
+            iniciarFotosCadastro({
+                caminho: `/grupo/${$("#id").val()}/fotos`,
+                ids: { lista: "#lista_fotos_grupo", qtd: "#fotos_grupo_qtd", situacao: "#fotos_grupo_situacao", aviso: "#fotos_grupo_aviso", botao: "#btn_incluir_foto_grupo", arquivo: "#foto_grupo_arquivo" },
+                avisoPermissao: () => $("#grupo_fotos").attr("data-aviso-fotos") || "",
+                texto: "Foto do grupo",
+            });
+            if (location.hash === "#fotos") abrirSecaoFotos();
         } else {
             await carregarCategorias(0);
         }

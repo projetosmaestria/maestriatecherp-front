@@ -1,7 +1,7 @@
 import { api_get } from "../helpers/api/get.js";
 
 /*
- * CRM e BI > Financeiro > Fluxo de caixa realizado (GET /fluxo_caixa_realizado).
+ * BI > Financeiro > Fluxo de caixa realizado (GET /fluxo_caixa_realizado).
  * Recebido e pago por dia, semana ou mês, saldo conciliado no fim de cada período, contas, composição e os planos
  * financeiros que mais receberam e pagaram.
  */

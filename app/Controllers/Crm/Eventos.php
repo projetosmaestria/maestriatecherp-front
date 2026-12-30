@@ -2,7 +2,7 @@
 
 namespace App\Controllers\Crm;
 
-/** CRM e BI > Cadastros do CRM > Eventos — Aba CRM > Cadastro > 195 - Lista de Eventos (TFRM_ConsultaEventos do desktop). */
+/** CRM > Cadastros do CRM > Eventos — Aba CRM > Cadastro > 195 - Lista de Eventos (TFRM_ConsultaEventos do desktop). */
 class Eventos extends CadastroCrm
 {
     protected const TIPO = 'evento';

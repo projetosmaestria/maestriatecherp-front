@@ -32,6 +32,7 @@
                         <a class="dropdown-item btn-exportar" href="#" data-formato="xlsx"><i class="fas fa-file-excel text-success mr-2"></i>Planilha Excel (XLSX)</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="csv"><i class="fas fa-file-csv text-secondary mr-2"></i>CSV</a>
                         <a class="dropdown-item btn-exportar" href="#" data-formato="pdf"><i class="fas fa-file-pdf text-danger mr-2"></i>Extrato em PDF</a>
+                        <a class="dropdown-item btn-exportar" href="#" data-formato="pdf" data-agrupar="cliente"><i class="fas fa-users text-danger mr-2"></i>Relatório por cliente (PDF)</a>
                     </div>
                 </div>
                 <button type="button" class="btn btn-primary" id="btnNovo" <?= bloqueio_permissao('718.02') ?>><i class="fas fa-plus mr-1"></i> Lançamento direto</button>
@@ -242,5 +243,7 @@
         </form>
     </div>
 </div>
+
+<?= $this->include('includes/modelo_historico') ?>
 
 <?= $this->endSection() ?>

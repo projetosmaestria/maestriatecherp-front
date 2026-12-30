@@ -37,10 +37,10 @@ class Dashboard extends BaseController
     }
 
     /**
-     * Tela inicial de Vendas (sales/home e sales/dashboard) e CRM e BI > Dashboard de vendas: atalhos e o painel
+     * Tela inicial de Vendas (sales/home e sales/dashboard) e BI > Dashboard de vendas: atalhos e o painel
      * "Visão comercial" (GET /painel_vendas; permissões 394 - Dashboard de Vendas), com o CSS só desta tela, escopado
      * em .vendas-nova. Os atalhos aparecem sempre; sem permissão, o clique mostra o aviso. Com $crm (Sales_dashboard),
-     * vira o Dashboard de vendas do CRM e BI (sem as ações de vendas).
+     * vira o Dashboard de vendas do BI (sem as ações de vendas).
      */
     public function index()
     {

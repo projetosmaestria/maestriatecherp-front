@@ -30,17 +30,21 @@ class Street_sale_settlements extends BaseController
     private function pagina(string $view, string $titulo, string $script, array $extra = [])
     {
         $scripts = $this->scripts;
+        $styles = array_merge($this->styles, ['/plugins/datatables-checkboxes/css/dataTables.checkboxes.css', '/plugins/select2/css/select2.min.css', '/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css']);
         array_unshift($scripts,
             '/plugins/datatables/jquery.dataTables.min.js',
             '/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js',
             '/plugins/datatables-responsive/js/dataTables.responsive.min.js',
-            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js'
+            '/plugins/datatables-responsive/js/responsive.bootstrap4.min.js',
+            '/plugins/datatables-checkboxes/js/dataTables.checkboxes.min.js',
+            '/plugins/select2/js/select2.full.min.js',
+            '/plugins/select2/js/i18n/pt-BR.js'
         );
         return view($view, $extra + [
             'pagetitle' => $titulo,
             'controller' => service('router')->controllerName(),
             'method' => service('router')->methodName(),
-            'styles' => $this->styles,
+            'styles' => $styles,
             'scripts' => $scripts,
             'scripts_m' => ['/dist/js/general/street_sale_settlements/' . $script],
         ]);
@@ -74,6 +78,8 @@ class Street_sale_settlements extends BaseController
         }
         $g = fn($c) => trim((string) $this->request->getGet($c));
         $query = ['offset' => 0, 'limit' => -1, 'texto' => $g('texto'), 'situacoes' => $g('situacoes')];
+        $avancado = $g('avancado');
+        if ($avancado !== '') $query['avancado'] = $avancado;
         if ($g('ordem') !== '') $query['ordem'] = json_encode([['campo' => $g('ordem'), 'ordem' => $g('direcao') === 'asc' ? 'asc' : 'desc']]);
         $resposta = $this->curl->request('GET', 'acerto_ambulante', ['http_errors' => false, 'query' => $query, 'timeout' => 300]);
         $dados = json_decode((string) $resposta->getBody());
@@ -84,6 +90,9 @@ class Street_sale_settlements extends BaseController
         $dataHora = fn($v) => $v ? date('d/m/Y H:i', strtotime((string) $v)) : '';
         $moeda = fn($v) => number_format((float) $v, 2, ',', '.');
         $descricao = $g('descricao_filtros') !== '' ? mb_strimwidth($g('descricao_filtros'), 0, 600, '…') : 'Com os filtros da tela';
+        if ($avancado !== '') {
+            $descricao .= ' · Filtro avançado: ' . ($g('avancado_texto') !== '' ? mb_strimwidth($g('avancado_texto'), 0, 400, '…') : 'aplicado');
+        }
         $exportacao = new Exportacao($this->curl);
         $arquivo = 'acertos-venda-ambulante-' . date('Ymd-Hi');
         if ($formato === 'pdf') {

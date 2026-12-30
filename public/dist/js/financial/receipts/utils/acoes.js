@@ -1,6 +1,7 @@
 import { api_requisicao, avisarErroApi } from "../../../helpers/api/requisicao.js";
 import { escapar, moeda, dataBr, base, itensMenu as montarItens, janela, consultar, falhou, tabela, cartao } from "../../../helpers/acoes_registro.js";
 import { avisoPermissao } from "../../../helpers/permissao.js";
+import { abrirGeracaoEtiquetas } from "../../../helpers/etiquetas.js";
 import { abrirBaixa, estornarBaixa } from "../../baixa/baixa_titulos.js";
 import { abrirAgrupamento, cancelarAgrupamento } from "../../title_grouping/acoes.js";
 import { abrirRateio } from "../../rateio/rateio.js";
@@ -59,6 +60,7 @@ const GRUPOS = [
         ["anexos", "fa-paperclip", "Anexos"],
         ITEM_TAREFA,
         ["duplicar", "fa-clone", "Duplicar título"],
+        ["etiquetas", "fa-tags", "Imprimir etiqueta"],
         ["agrupar", "fa-object-group", "Agrupar/desmembrar a partir deste título"],
         ["cancelar-agrupamento", "fa-object-ungroup", "Cancelar agrupamento/desmembramento"],
         ["projuris", "fa-balance-scale", "Vínculo ProJuris"],
@@ -77,9 +79,10 @@ projurisAtiva().then((ativa) => { projurisLigado = ativa; });
 let linkLigado = false;
 linkDePagamentoAtivo().then((s) => { linkLigado = s.titulos.length > 0; });
 // "Gerar contabilidade" (módulo Contábil) e "Gerar faturamento" (empresa que fatura ao receber a parcela) seguem os
-// recursos da empresa; em título não recebido o item explica.
+// recursos da empresa; em título não recebido "Gerar faturamento" explica e "Gerar contabilidade" faz o lote da criação
+// do título (a API explica quando a estrutura contábil não contabiliza a criação).
 const CONDICAO = { projuris: () => projurisLigado, contabilidade: () => recursos.contabil, "gerar-faturamento": () => recursos.faturar_parcela };
-const SO_RECEBIDO = { contabilidade: "Só títulos recebidos são contabilizados.", "gerar-faturamento": "Só títulos já recebidos são faturados pelo recebimento." };
+const SO_RECEBIDO = { "gerar-faturamento": "Só títulos já recebidos são faturados pelo recebimento." };
 function gruposVisiveis(t) {
     return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => !CONDICAO[acao] || CONDICAO[acao]()).map(([acao, icone, texto]) => {
         const rotulo = acao === "contrato-origem" && recursos.escola ? "Contrato pedagógico" : texto;
@@ -345,13 +348,14 @@ export function ligarAcoesReceber({ aoAlterar } = {}) {
             case "recibo": window.open(`${base()}/financial/receipts/recibo/${encodeURIComponent(t.codigo)}`, "_blank"); break;
             case "whatsapp": whatsapp(t); break;
             case "link-pagamento": abrirGerarLink({ origem: "RECEBER", codigo: t.codigo, subtitulo: titulo(t), aoAlterar }); break;
+            case "etiquetas": abrirGeracaoEtiquetas({ origem: "RECEBIMENTO", ids: [t.codigo] }); break;
             case "linha": copiar(String(t.linha_digitavel || ""), "Linha digitável"); break;
             case "baixa":
                 if (!recebido(t)) return toastr["info"]("Este título ainda não foi recebido.");
                 baixa(t); break;
             case "agrupamento": agrupamento(t); break;
             case "ratear": abrirRateio({ tipo: "R", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
-            case "contabilidade": gerarContabilidade({ tipo: "R", codigo: t.codigo, aoConcluir: aoAlterar }); break;
+            case "contabilidade": gerarContabilidade({ tipo: "R", codigo: t.codigo, criacao: !recebido(t), aoConcluir: aoAlterar }); break;
             case "gerar-faturamento": abrirFaturarRecebimento(t.codigo, { aoConcluir: aoAlterar }); break;
             case "contrato-origem": abrirContratoOrigem(t.codigo); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_receber/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;

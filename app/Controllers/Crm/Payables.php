@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Financeiro > Contas a pagar: títulos pelo vencimento — a pagar, pago, a vencer, vencido, provisão,
+ * BI > Financeiro > Contas a pagar: títulos pelo vencimento — a pagar, pago, a vencer, vencido, provisão,
  * juros e descontos, comparados com o mês anterior, mês a mês, por plano financeiro, centro de custo, forma e tipo
  * de pagamento, posição de hoje por atraso, próximas semanas e maiores fornecedores (GET /analise_contas_pagar).
  * Permissão 115 - Pagamentos (Lançamentos/baixas): .01 Consultar (também para exportar); a API aplica .23

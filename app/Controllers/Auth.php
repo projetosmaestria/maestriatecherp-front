@@ -11,6 +11,8 @@ class Auth extends BaseController
 
     /** Dados da empresa na consulta do CNPJ feita no login (ver consultarEmpresa) */
     protected $dadosEmpresa = null;
+    // Entrada pela troca de empresa do cabeçalho (mudarEmpresa), e não pelo login: vai no registro de acesso
+    private bool $trocandoEmpresa = false;
 
     public function __construct()
     {
@@ -891,6 +893,7 @@ class Auth extends BaseController
         $this->salvarEmpresa($dados);
         $this->dadosEmpresa = $dados;
         $this->curl = \Config\Services::curlrequest(curl_opts(), null, null, false);
+        $this->trocandoEmpresa = true;
         $resposta = $troca['tipo'] === 'xkey'
             ? $this->autenticar((string) ($entrada->xkey->email ?? $troca['usuario']), '', 'xkey', $mobile, $entrada)
             : $this->autenticar($troca['usuario'], $senha, 'admin', $mobile);
@@ -944,6 +947,28 @@ class Auth extends BaseController
             return [null, $troca['empresas'], $erro ?: ($entrada->mensagem ?? $entrada->message ?? 'Não foi possível entrar nesta empresa.')];
         }
         return [$entrada, $empresas, null];
+    }
+
+    /**
+     * Registra a entrada no log do sistema da empresa (login ou troca de empresa). Nunca atrapalha o login: a API própria
+     * de um cliente pode ser anterior a esta rota, e a falha vai só para o log do front.
+     */
+    private function registrarAcesso(string $token): void
+    {
+        try {
+            $resposta = $this->curl->request('POST', 'auth/registro_acesso', [
+                'json' => ['troca' => $this->trocandoEmpresa],
+                'headers' => ['x-access-token' => $token, 'x-forwarded-for' => ip_visitante($this->request)],
+                'timeout' => 4,
+                'connect_timeout' => 2,
+                'http_errors' => false,
+            ]);
+            if ($resposta->getStatusCode() >= 400) {
+                log_message('notice', 'Login: a API não registrou o acesso (HTTP ' . $resposta->getStatusCode() . ')');
+            }
+        } catch (\Throwable $e) {
+            log_message('notice', 'Login: a API não registrou o acesso: ' . $e->getMessage());
+        }
     }
 
     private function recusarTroca(int $status, string $mensagem)
@@ -1070,6 +1095,7 @@ class Auth extends BaseController
             }
             session()->set('mobile', $mobile);
             sessao_registrar_atividade();
+            $this->registrarAcesso((string) $body->token);
 
             $destino = $this->resolverDestinoPosLogin($body, is_array($permissoes) ? $permissoes : [], $supervisor);
             if (session()->has('retomada')) {

@@ -2,7 +2,7 @@ import { api_get } from "../helpers/api/get.js";
 import { IDIOMA_DATATABLE } from "../helpers/datatable_idioma.js";
 
 /*
- * CRM e BI > Compras e Estoque > Pedidos de compra (GET /analise_pedidos_compra).
+ * BI > Compras e Estoque > Pedidos de compra (GET /analise_pedidos_compra).
  * Indicadores com a comparação com o mês anterior, compras por mês, valor por forma de pagamento, fornecedor,
  * comprador e situação (clique filtra), produtos mais comprados e a lista de pedidos (clique abre o pedido).
  */

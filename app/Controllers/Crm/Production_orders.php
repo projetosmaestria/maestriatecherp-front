@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > PPCP > Ordens de produção: acompanhamento das OPs (como o painel "PCP > Visão Geral" do BI) — OPs do
+ * BI > PPCP > Ordens de produção: acompanhamento das OPs (como o painel "PCP > Visão Geral" do BI) — OPs do
  * período pela data de início ou pela previsão de término, quantidade a produzir e produzida, em atraso, comparadas
  * com o período anterior; operações por etapa e situação; abertas × encerradas; e a lista das OPs com as operações
  * (GET /analise_ordens_producao, /lista e /:id/operacoes).

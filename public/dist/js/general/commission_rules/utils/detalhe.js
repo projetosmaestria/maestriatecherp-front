@@ -2,6 +2,7 @@ import { api_requisicao } from "../../../helpers/api/requisicao.js";
 import { criarPainelDetalhe } from "../../../helpers/painel_detalhe.js";
 import { rodapePrevia, escapar, base } from "../../../helpers/acoes_registro.js";
 import { linkPermitido } from "../../../helpers/permissao.js";
+import { linhaItensOcultos } from "../../../helpers/itens_ocultos.js";
 import { menuAcoes } from "./acoes.js";
 import { registros, seloPrioridade, textoComissao } from "./listagem.js";
 
@@ -21,7 +22,7 @@ export function textoDimensao(dim, a, aplicacoes) {
     const lista = dim.listas[a.lista] || Object.values(dim.listas)[0];
     const nomes = a.itens.slice(0, MAX_ITENS).map((x) => escapar(`${x.codigo} - ${x.nome}`)).join("<br>");
     const resto = a.itens.length > MAX_ITENS ? `<br><small class="text-muted">e mais ${a.itens.length - MAX_ITENS}</small>` : "";
-    return `<b>${escapar(lista.rotulo)}</b><br><span class="pd-itens">${nomes}</span>${resto}`;
+    return `<b>${escapar(lista.rotulo)}</b><br><span class="pd-itens">${nomes}</span>${resto}${linhaItensOcultos(Number(a.ocultas) || 0, dim.chave)}`;
 }
 
 function desenhar(d, meta) {

@@ -10,7 +10,8 @@ use CodeIgniter\Exceptions\PageNotFoundException;
  * Venda e Faturamento > Vendas > Mapa de carga (TForm_MapaCarga / TCad_MapaCarga / TRel_MapaCarga do desktop, permissão
  * 356 - Mapas de entrega): junta pedidos numa carga (responsável, transportadora, veículo e a ordem de entrega), marca
  * como entregue ou aguardando, imprime o mapa (Detalhado ou Simples) e o relatório de mapas. Os dados e as regras ficam
- * na API /mapa_carga. A separação de caixas continua no desktop.
+ * na API /mapa_carga. A separação de caixas do mapa não existe na web (no desktop ela gravava
+ * na expedição de mesmo número) e não impede a entrega.
  */
 class Load_maps extends BaseController
 {

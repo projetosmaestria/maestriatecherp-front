@@ -7,7 +7,7 @@ use App\Libraries\Exportacao;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
- * CRM e BI > Oportunidades — Aba CRM > Cadastro > 190 - CRM Lista de Oportunidades do desktop (TFRM_ListaOportunidades
+ * CRM > Oportunidades — Aba CRM > Cadastro > 190 - CRM Lista de Oportunidades do desktop (TFRM_ListaOportunidades
  * e TFRM_DetalhesOportunidade). Dados pela API /crm_oportunidade (listagem, cadastro com produtos, serviços e
  * concorrentes, notas, fase e prévia).
  *

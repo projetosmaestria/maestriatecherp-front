@@ -22,7 +22,9 @@ class MapaTelas
         3  => ['Financeiro', 'fa-wallet', 'Recebimentos, pagamentos, conciliações, DRE e painéis'],
         4  => ['Contábil e Escrita', 'fa-calculator', 'Competências, lançamentos contábeis, livros e SPED'],
         5  => ['Pedagogia', 'fa-graduation-cap', 'Turmas, chamadas, avaliações, cursos e atividades extra classe'],
-        6  => ['CRM e BI', 'fa-chart-pie', 'Painéis de vendas, clientes, estoque e financeiro'],
+        6  => ['CRM', 'fa-handshake', 'Leads, oportunidades, funis, reativação de clientes e marketing'],
+        // Até 28/12/2026 o CRM e o BI eram um módulo só (6 - CRM e BI); as rotas dos painéis continuam em crm/*
+        self::BI => ['BI', 'fa-chart-pie', 'Painéis de vendas, clientes, produtos, estoque e financeiro'],
         7  => ['Gerenciamento de Projetos', 'fa-project-diagram', 'Projetos e acompanhamento das etapas'],
         8  => ['Imobiliária', 'fa-building', 'Imóveis, locatários, proprietários e tipos de administração'],
         9  => ['PPCP', 'fa-industry', 'Ordens de produção, apontamentos e roteiros'],
@@ -34,6 +36,9 @@ class MapaTelas
 
     /** Só aparece na empresa com o módulo liberado (modulo_shopping(), como o ModuloBool do desktop) */
     public const SHOPPING = 13;
+
+    /** BI: os painéis que ficavam no módulo 6 (CRM e BI) */
+    public const BI = 14;
 
     private static ?array $cache = null;
 
