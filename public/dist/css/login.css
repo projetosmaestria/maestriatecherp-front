@@ -196,6 +196,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
     border: 1px solid transparent; border-radius: 8px; background: var(--cartao); cursor: pointer;
     transition: border-color .15s, background .15s;
 }
+.empresa-opcao-painel { margin-bottom: 10px; border-color: var(--borda-campo); }
 .empresa-opcao:hover { border-color: var(--xk-principal); background: var(--xk-claro); }
 .empresa-opcao[aria-busy="true"] { opacity: .7; cursor: progress; }
 .empresa-opcao-icone {

@@ -54,7 +54,11 @@ final class EmpresaTrocaTest extends CIUnitTestCase
     {
         $this->guardar(self::EMPRESAS);
         $this->assertTrue(troca_empresa_pode());
-        $this->assertSame(['cnpj', 'nome'], array_keys(session()->get(TROCA_SESSAO)['empresas'][0]));
+        $this->assertSame(['cnpj', 'nome', 'contador'], array_keys(session()->get(TROCA_SESSAO)['empresas'][0]));
+
+        // Acesso de contador (Painel do escritório): só quando a API informou
+        $this->guardar([self::EMPRESAS[0], self::EMPRESAS[1] + ['contador' => true]]);
+        $this->assertSame([false, true], array_column(session()->get(TROCA_SESSAO)['empresas'], 'contador'));
 
         // Uma empresa só, ou sem senha: nada fica guardado, nem o do login anterior
         $this->guardar([self::EMPRESAS[0]]);

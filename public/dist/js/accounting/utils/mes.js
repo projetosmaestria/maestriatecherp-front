@@ -33,6 +33,10 @@ export function criarLinks({ mes, filial }) {
         sped_contribuicoes: { rota: "accounting/sped_contributions", aviso: "sped", chave: "contabil_sped_contribuicoes_filtros", avancado: "contabil_sped_contribuicoes_filtro_avancado", filtro: sped },
         competencia: { rota: "accounting/competences", aviso: "competencia", chave: "competencias_contabeis_filtros", avancado: "competencias_contabeis_filtro_avancado", filtro: () => ({ texto: mesBr(mes()), filial: filial() }) },
         guias: { rota: "accounting/tax_guides", aviso: "guias", chave: "contador_guia_filtros", avancado: "contador_guia_filtro_avancado", filtro: () => ({ texto: "", filial: filial(), mes_inicial: mes(), mes_final: mes() }) },
+        // situacao: a do item clicado no Painel do escritório
+        pendencias: { rota: "accounting/accountant_requests", chave: "contador_pendencia_filtros", avancado: "contador_pendencia_filtro_avancado", filtro: (situacao = "PENDENTES") => ({ texto: "", situacao, filial: filial() }) },
+        documentos: { rota: "accounting/accountant_documents", chave: "contador_documento_filtros", avancado: "contador_documento_filtro_avancado", filtro: (situacao = "") => ({ texto: "", situacao, filial: filial() }) },
+        inicio: { rota: "accounting/home", chave: "contabil_tela_inicial_filtros", filtro: () => ({ mes: mes(), filial: filial() }) },
         cbs: { rota: "accounting/cbs_panel", aviso: "cbs", chave: "painel_cbs_filtros", filtro: () => ({ empresa: filial(), semaforo: "" }) },
         faturamentos: { rota: "financial/billings", aviso: "faturamentos", chave: "faturamentos_filtros", avancado: "faturamentos_filtro_avancado", filtro: () => ({ texto: "", filial: filial(), data_inicial: periodo()[0], data_final: periodo()[1] }) },
         series: { rota: "general/series", aviso: "series", chave: "series_filtros", avancado: "series_filtro_avancado", filtro: () => ({ texto: "", filial: filial() }) },
@@ -59,5 +63,8 @@ export function criarLinks({ mes, filial }) {
             } catch (e) { /* armazenamento indisponível: abre sem o filtro */ }
         });
     }
-    return { link, ligar };
+
+    /** Rota e filtro ({ chave: valor }) de um destino, para abrir a tela por outro caminho (ex.: em outra empresa). */
+    const abertura = (destino, situacao) => ({ rota: DESTINOS[destino].rota, filtros: { [DESTINOS[destino].chave]: DESTINOS[destino].filtro(situacao) }, limpar: DESTINOS[destino].avancado });
+    return { link, ligar, abertura };
 }

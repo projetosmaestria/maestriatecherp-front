@@ -57,6 +57,11 @@
 /* Conteúdo das células: título em destaque + linha secundária; números alinhados */
 .grid-titulo { font-weight: 600; color: #111827; line-height: 1.25; }
 .grid-subtitulo { font-size: .8rem; color: #6b7280; line-height: 1.25; }
+/* Grid com muitas colunas de situação (Painel do escritório): o texto quebra em vez de empurrar as outras para o "+" */
+.grid-celula-curta { max-width: 6.3rem; white-space: normal; }
+.grid-celula-media { max-width: 10.5rem; white-space: normal; }
+table.dataTable > tbody > tr.child .grid-celula-curta, table.dataTable > tbody > tr.child .grid-celula-media { max-width: none; }
+@media (max-width: 767.98px) { .grid-celula-media { max-width: none; } }
 .grid-numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Rodapé da grid: alinhamento perfeito do seletor de registros por página com o texto informativo e paginação */
@@ -196,8 +201,8 @@
 .arvore-permissoes.somente-leitura .chk_todas + .custom-control-label { pointer-events: none; opacity: .75; }
 .custom-switch .chk_todas + .custom-control-label { line-height: 1.5rem; }
 /* "Todas" com só parte das permissões do item concedida: bolinha no meio da chave */
-.custom-switch .chk_todas:indeterminate ~ .custom-control-label::before { background-color: #9fb0bf; border-color: #9fb0bf; }
-.custom-switch .chk_todas:indeterminate ~ .custom-control-label::after { background-color: #fff; transform: translateX(.375rem); }
+body.tela-nova .custom-switch .custom-control-input.chk_todas:indeterminate ~ .custom-control-label::before { background-color: #9fb0bf; border-color: #9fb0bf; }
+body.tela-nova .custom-switch .custom-control-input.chk_todas:indeterminate ~ .custom-control-label::after { background-color: #fff; transform: translateX(.375rem); }
 
 /* Bloco travado por falta de permissão: o clique num campo desabilitado chega ao bloco, que mostra o "Acesso Negado"
    (ex.: card Previsão de viagem do orçamento, general/sales/previsao_viagem.js) */

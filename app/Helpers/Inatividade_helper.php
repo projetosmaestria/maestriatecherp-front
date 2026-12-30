@@ -46,7 +46,7 @@ function sessao_registrar_atividade(): void
 /** Encerra o login, como o "Sair", mas mantém o jeito de entrar (conta Xkey ou usuário e senha) e a empresa guardada */
 function sessao_encerrar_por_inatividade(): void
 {
-    session()->remove(['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte', 'atividade_em']);
+    session()->remove(['logged_in', 'user_data', 'empresa', 'token', 'modulo', 'tamanho_fonte', 'atividade_em', \App\Libraries\PainelEscritorio::SESSAO]);
     troca_empresa_esquecer();
 }
 
