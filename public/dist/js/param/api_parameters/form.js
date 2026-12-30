@@ -2,8 +2,6 @@ import { api_requisicao, avisarErroApi } from "../../helpers/api/requisicao.js";
 import { escapar, base, dataBr } from "../../helpers/acoes_registro.js";
 import { iniciarHistorico } from "../../helpers/historico.js";
 import { avisoPermissao } from "../../helpers/permissao.js";
-import { criarLista } from "./utils/listas.js";
-import { criarFaturamento } from "./utils/faturamento.js";
 
 /*
  * Parâmetros > Parâmetros da API: formulário (novo, editar e ver) de um token. Dois tipos:
@@ -11,35 +9,28 @@ import { criarFaturamento } from "./utils/faturamento.js";
  *   filiais desse usuário permitem. O token é gerado ao salvar; depois, só supervisor ou acesso restrito o vê de novo,
  *   com a senha (o banco guarda o hash e o token cifrado; base sem a coluna TOKEN_CIFRADO: aparece uma única vez).
  *   Segurança: validade, limite por minuto, IPs e até quando o token direto (sem a troca por JWT) é aceito.
- * - Aplicação: o SAX Web, o aplicativo e a fila; quem chama faz login de usuário. O token também só é mostrado a supervisor ou acesso restrito.
+ * - Aplicação: o SAX Web e o aplicativo; quem chama faz login de usuário. O token também só é mostrado a supervisor ou acesso restrito.
  * Token de aplicação antigo usado por integração vira de integração pelo botão "Converter". A API confere tudo de novo.
+ * O acesso da Demander (usuário, senha e empresa) só aparece com essa integração ativa em alguma empresa do usuário. O que
+ * só a API do desktop usava (fila, situações, faturamento) é configurado no SAX desktop.
  */
 
 const $tela = $(".tela");
 const MODO = $tela.data("modo");
 const ID = Number($tela.data("id")) || 0;
 const LEITURA = MODO === "view";
-const LISTAS_FILA = ["setores_fila", "tabelas_preco"];
 
 let sujo = false;
 let colaboradores = [];
 
 /** Nome sugerido para o usuário de integração: "Integração <descrição>", sem repetir a palavra. */
 const nomeSugerido = (descricao) => (/^integra/i.test(descricao.trim()) ? descricao.trim() : `Integração ${descricao.trim()}`.trim()).slice(0, 50);
-const opcoesSelect = (lista, atual) => lista.map((o) => `<option value="${o.codigo}" ${o.codigo === atual ? "selected" : ""}>${escapar(o.nome)}</option>`).join("");
 const tipoEscolhido = (p) => (ID ? p.tipo : $("input[name=tipo]:checked").val());
 const negado = (acao) => {
     const aviso = avisoPermissao(acao);
     if (aviso) Swal.fire({ icon: "warning", title: "Acesso negado", html: aviso });
     return !!aviso;
 };
-
-function situacoes($alvo, prefixo, lista, marcadas) {
-    $alvo.html(lista.map((s) => `<div class="custom-control custom-checkbox custom-control-inline mb-1" style="min-width:10rem">
-        <input type="checkbox" class="custom-control-input" id="${prefixo}_${s.codigo}" value="${s.codigo}" ${marcadas.includes(s.codigo) ? "checked" : ""}>
-        <label class="custom-control-label" for="${prefixo}_${s.codigo}">${escapar(s.nome)}</label></div>`).join(""));
-}
-const lerSituacoes = ($alvo) => $alvo.find("input:checked").map((_, el) => el.value).get();
 
 function mostrarErros(r) {
     const erros = (r.dados && r.dados.erros) || [];
@@ -253,6 +244,20 @@ function desenharRotas(rotas) {
     desenhar("");
 }
 
+/** Empresa dos pedidos da Demander: todas, uma, ou a lista marcada no SAX desktop (mantida). Devolve o valor atual. */
+function desenharEmpresas(empresas, gravadas) {
+    const nome = (codigo) => { const e = empresas.find((x) => x.codigo === codigo); return e ? `${e.codigo} - ${e.nome}` : `${codigo}`; };
+    const opcoes = [["0", "Todas as empresas"], ...empresas.map((e) => [String(e.codigo), nome(e.codigo)])];
+    let atual = "0";
+    if (gravadas) {
+        atual = gravadas.length === 1 ? String(gravadas[0]) : "atual";
+        if (atual === "atual") opcoes.unshift(["atual", gravadas.length ? `Empresas ${gravadas.join(", ")}` : "Nenhuma empresa"]);
+        else if (!opcoes.some(([v]) => v === atual)) opcoes.unshift([atual, `Empresa ${atual} (sem a Demander ativa)`]);
+    }
+    $("#empresa_demander").html(opcoes.map(([v, t]) => `<option value="${v}">${escapar(t)}</option>`).join("")).val(atual);
+    return atual;
+}
+
 // Tela --------------------------------------------------------------------------------------------------------------
 
 function aplicarTipo(p) {
@@ -297,15 +302,14 @@ $(async function () {
     }
     const op = ro.dados;
     const p = rp.dados || {
-        descricao: "", tipo: "INTEGRACAO", usuario: "", possui_senha: false, ativo: "S", fila_ativa: "N", pedido_fila: "TODOS", produto_fila: "DESTACADO",
-        atualizar_cliente: "S", identificacao: "CODIGO", situacoes_compra: ["AI"], situacoes_venda: ["AI"], itens: {}, faturamento: [],
+        descricao: "", tipo: "INTEGRACAO", usuario: "", possui_senha: false, ativo: "S", empresas: null,
         colaborador_id: null, validade: "", direto_ate: "", limite_minuto: null, ips_permitidos: "",
     };
 
     // Identificação e tipo
     $("#descricao").val(p.descricao);
     $("#ativo").prop("checked", p.ativo === "S");
-    $("#aviso_fila").toggleClass("d-none", !p.fila_integracao);
+    $("#aviso_principal").toggleClass("d-none", !p.principal);
     if (ID) {
         const integracao = p.tipo === "INTEGRACAO";
         $("#grupo_tipo_novo").addClass("d-none");
@@ -314,7 +318,7 @@ $(async function () {
         $("#ajuda_tipo").text(integracao
             ? "Entra como o usuário de integração abaixo e pode fazer o que as permissões e as filiais dele permitem."
             : "Quem usa este token também faz login com um usuário (SAX Web, aplicativo). Se ele é usado por uma integração sem login, converta.");
-        $("#btn_converter").toggleClass("d-none", integracao || !!p.fila_integracao);
+        $("#btn_converter").toggleClass("d-none", integracao || !!p.principal);
         desenharTokenExistente(p);
     }
     $("input[name=tipo]").on("change", () => aplicarTipo(p));
@@ -337,27 +341,14 @@ $(async function () {
     $("#limite_minuto").val(p.limite_minuto || "").attr("placeholder", `${(op.limites && op.limites.limite_padrao) || 120} (padrão)`);
     $("#ips_permitidos").val(p.ips_permitidos || "");
 
-    // Basic Auth
+    // Acesso da Demander (a API só manda as empresas com a integração ativa)
+    const empresasDemander = (op.demander && op.demander.empresas) || [];
+    const comDemander = empresasDemander.length > 0;
+    $("#card_demander").toggleClass("d-none", !comDemander);
+    const empresaAtual = desenharEmpresas(empresasDemander, p.empresas);
     $("#usuario").val(p.usuario);
     $("#grupo_limpar_senha").toggleClass("d-none", !p.possui_senha);
     $("#ajuda_senha").text(p.possui_senha ? "Há uma senha gravada (não é exibida). Deixe em branco para manter." : "Nenhuma senha gravada.");
-
-    // Pedidos e produtos
-    situacoes($("#situacoes_venda"), "sv", op.situacoes, p.situacoes_venda);
-    situacoes($("#situacoes_compra"), "sc", op.situacoes, p.situacoes_compra);
-    $("#identificacao").html(opcoesSelect(op.identificacoes, p.identificacao));
-    $("#atualizar_cliente").prop("checked", p.atualizar_cliente === "S");
-
-    // Fila
-    $("#fila_ativa").prop("checked", p.fila_ativa === "S");
-    $("#produto_fila").html(opcoesSelect(op.produto_fila, p.produto_fila));
-    $("#pedido_fila").html(opcoesSelect(op.pedido_fila, p.pedido_fila));
-    const listas = {};
-    for (const nome of LISTAS_FILA) listas[nome] = criarLista($("#listas_fila"), nome, op.listas[nome], { itens: (p.itens || {})[nome] || [] });
-
-    // Faturamento
-    const faturamento = criarFaturamento($("#tabela_faturamento"), { empresas: op.empresas, linhas: p.faturamento, editavel: !LEITURA, aoMudar: () => {} });
-    $("#btn_novo_faturamento").on("click", () => { faturamento.adicionar(); sujo = true; });
 
     // Rotas que o token de integração pode acessar
     desenharRotas(op.rotas || []);
@@ -386,7 +377,6 @@ $(async function () {
 
     // Aviso de alterações não salvas
     $("#form-parametro-api").on("input change", "input, select, textarea", function () { if (this.id !== "busca_rotas") sujo = true; });
-    $("#listas_fila").on("lista:mudou", () => { sujo = true; });
     window.addEventListener("beforeunload", (e) => { if (sujo && !LEITURA) { e.preventDefault(); e.returnValue = ""; } });
     sujo = false;
 
@@ -397,13 +387,14 @@ $(async function () {
         const integracao = tipo === "INTEGRACAO";
         const dados = {
             descricao: $("#descricao").val().trim(), ativo: $("#ativo").is(":checked") ? "S" : "N", tipo,
-            usuario: $("#usuario").val().trim(), senha: $("#senha").val(), limpar_senha: $("#limpar_senha").is(":checked") ? "S" : "N",
-            fila_ativa: $("#fila_ativa").is(":checked") ? "S" : "N", pedido_fila: $("#pedido_fila").val(), produto_fila: $("#produto_fila").val(),
-            atualizar_cliente: $("#atualizar_cliente").is(":checked") ? "S" : "N", identificacao: $("#identificacao").val(),
-            situacoes_compra: lerSituacoes($("#situacoes_compra")), situacoes_venda: lerSituacoes($("#situacoes_venda")),
-            listas: Object.fromEntries(Object.entries(listas).map(([n, l]) => [n, l.codigos()])),
-            faturamento: faturamento.ler(),
         };
+        if (comDemander) {
+            Object.assign(dados, {
+                usuario: $("#usuario").val().trim(), senha: $("#senha").val(), limpar_senha: $("#limpar_senha").is(":checked") ? "S" : "N",
+            });
+            // Só vai quando muda: a lista de empresas marcada no SAX desktop fica como está
+            if ($("#empresa_demander").val() !== empresaAtual) dados.empresa_demander = Number($("#empresa_demander").val());
+        }
         if (!ID && !integracao) dados.token = $("#token").val();
         if (integracao) {
             Object.assign(dados, {
