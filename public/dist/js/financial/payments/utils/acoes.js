@@ -52,10 +52,10 @@ const GRUPOS = [
 
 const pago = (t) => Number(t.valor_pago) > 0 || (/^\d{4}-\d{2}-\d{2}/.test(String(t.data_pagamento || "")) && String(t.data_pagamento) > "1900-01-01");
 
-// "Gerar contabilidade" só com o módulo Contábil contratado; em título não pago o clique explica
+// "Gerar contabilidade" só com o módulo Contábil contratado: no título pago, o lote da baixa; no título em aberto, o
+// lote da criação do título (a API explica quando a estrutura contábil não contabiliza a criação)
 function gruposVisiveis(t) {
-    return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "contabilidade" || recursos.contabil)
-        .map((i) => (i[0] === "contabilidade" && !pago(t) ? [...i, { indisponivel: "Só títulos pagos são contabilizados." }] : i))]);
+    return GRUPOS.map(([nome, itens]) => [nome, itens.filter(([acao]) => acao !== "contabilidade" || recursos.contabil)]);
 }
 
 export function itensMenu(t) {
@@ -263,7 +263,7 @@ export function ligarAcoesPagar({ aoAlterar, aoAlterarAlcada } = {}) {
             case "comissoes": comissoes(t); break;
             case "ratear": abrirRateio({ tipo: "P", codigo: t.codigo, subtitulo: titulo(t), aoGravar: aoAlterar }); break;
             case "recalcular-rateio": recalcularRateio(t, { subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
-            case "contabilidade": gerarContabilidade({ tipo: "P", codigo: t.codigo, aoConcluir: aoAlterar }); break;
+            case "contabilidade": gerarContabilidade({ tipo: "P", codigo: t.codigo, criacao: !pago(t), aoConcluir: aoAlterar }); break;
             case "anexos": abrirAnexosRegistro({ url: `/contas_pagar/${encodeURIComponent(t.codigo)}/anexos`, subtitulo: titulo(t) }); break;
             case "historicos": historicos(t); break;
             case "tarefa": abrirTarefa({ tipo: "G", codigos: [t.codigo], subtitulo: titulo(t), aoConcluir: aoAlterar }); break;
