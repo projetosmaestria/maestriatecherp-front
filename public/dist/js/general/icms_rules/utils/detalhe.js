@@ -60,6 +60,7 @@ function desenhar(d, tela) {
                 linha("Cálculo", escapar((tela.calculos_st || {})[st.calculo] || "")), linha("Base", escapar((tela.bases_st || {})[st.base] || st.base)),
                 Number(d.presumido.aliquota) ? linha("Presumido", `${num(d.presumido.aliquota)}% sobre ${num(d.presumido.incidencia)}%`) : "",
             ].join("")) : "",
+            d.credito_presumido?.codigo ? bloco("Crédito presumido", linha("Benefício fiscal", `${escapar(d.credito_presumido.codigo)} · ${num(d.credito_presumido.percentual)}%`)) : "",
             d.difal.calcular === "S" ? bloco("DIFAL", linha("Pela alíquota da regra", `${num(d.difal.aliquota)}% · incidência ${num(d.difal.incidencia)}% · ${escapar(((tela.bases_difal || {})[d.difal.base] || "").toLowerCase())}`)) : "",
             bloco("Aplicação", [
                 linha("Empresa", escapar(tx.empresa)), linha("Emitente", escapar(tx.emitente)), linha("Destinatário", escapar(tx.destinatario)),
