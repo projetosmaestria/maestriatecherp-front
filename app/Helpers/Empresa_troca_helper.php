@@ -12,7 +12,7 @@
  * Quem entrou com usuário e senha da empresa não troca: aquela senha só vale para ela.
  */
 
-/** Sessão: ['tipo' => 'restrito' | 'xkey', 'usuario', 'senha' (cifrada), 'empresas' => [[cnpj, nome]] ou null (consultar)] */
+/** Sessão: ['tipo' => 'restrito' | 'xkey', 'usuario', 'senha' (cifrada), 'empresas' => [[cnpj, nome, contador]] ou null (consultar)] */
 const TROCA_SESSAO = 'troca_empresa';
 const TROCA_COOKIE = 'saxweb_troca';
 
@@ -81,10 +81,10 @@ function troca_empresa_esquecer(): void
     senha_esquecer(TROCA_COOKIE);
 }
 
-/** Só o que o seletor mostra */
+/** Só o que o seletor mostra e em quais o acesso é de contador (Painel do escritório) */
 function troca_empresa_lista(array $empresas): array
 {
-    return array_values(array_map(static fn (array $e): array => ['cnpj' => $e['cnpj'], 'nome' => $e['nome']], $empresas));
+    return array_values(array_map(static fn (array $e): array => ['cnpj' => $e['cnpj'], 'nome' => $e['nome'], 'contador' => !empty($e['contador'])], $empresas));
 }
 
 /** O usuário logado pode trocar de empresa pelo cabeçalho? Não durante o "Acessar como" outro colaborador. */

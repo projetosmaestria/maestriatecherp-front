@@ -1915,6 +1915,9 @@ $routes->group('', ['filter'=>['auth','modulo']], function($routes) {
         $routes->get('sped_fiscal', 'Sped_fiscal::index');
         $routes->get('sped_fiscal/exportar/(:alpha)', 'Sped_fiscal::exportar/$1');
         // Contábil e Escrita > SPED e arquivos > Contador > Pendências (pedidos entre a empresa e o contador)
+        $routes->get('office_panel', 'Office_panel::index');
+        $routes->get('office_panel/dados', 'Office_panel::dados');
+        $routes->get('office_panel/exportar/(:alpha)', 'Office_panel::exportar/$1');
         $routes->get('accountant_requests', 'Accountant_requests::index');
         $routes->get('accountant_requests/create', 'Accountant_requests::create');
         $routes->get('accountant_requests/view/(:num)', 'Accountant_requests::view/$1');

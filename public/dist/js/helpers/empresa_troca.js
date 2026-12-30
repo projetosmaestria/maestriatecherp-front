@@ -63,9 +63,12 @@
     }
     function descobrir() { if (cobertura && cobertura.open) cobertura.close(); }
 
-    /** Sai da página sem o aviso de alterações não salvas (já perguntado) e sem os filtros da empresa anterior */
-    function abrir(destino) {
-        try { sessionStorage.clear(); } catch (e) { /* armazenamento indisponível */ }
+    /** Sai da página sem o aviso de alterações não salvas (já perguntado) e sem os filtros da empresa anterior; `filtros` já são da nova */
+    function abrir(destino, filtros) {
+        try {
+            sessionStorage.clear();
+            Object.keys(filtros || {}).forEach(function (chave) { sessionStorage.setItem(chave, JSON.stringify(filtros[chave])); });
+        } catch (e) { /* armazenamento indisponível */ }
         cfg.saindo = true; // o aviso está no includes/empresa_troca.php, registrado antes dos das telas
         location.href = destino;
     }
@@ -221,16 +224,20 @@
         ]);
     }
 
-    function trocar(empresa) {
+    /** opcoes (Painel do escritório): destino = tela a abrir na empresa (nome aceito por Auth::mudarEmpresa); filtros = { chave: valor } dela */
+    function trocar(empresa, opcoes) {
+        opcoes = opcoes || {};
         trocando = true;
         cobrir("Entrando em " + empresa.nome, "Carregando os dados da empresa…");
-        chamar("mudar_empresa", { cnpj: empresa.cnpj }).then(function (r) {
-            if (r && r.ok) { abrir(r.destino); return; }
+        chamar("mudar_empresa", { cnpj: empresa.cnpj, destino: opcoes.destino }).then(function (r) {
+            if (r && r.ok) { abrir(r.destino, opcoes.filtros); return; }
             trocando = false;
             cobrir("Não foi possível entrar em " + empresa.nome, ((r && r.mensagem) || "Tente novamente em instantes.") + " Você continua em " + cfg.nome + ".",
                 [{ texto: "Fechar", principal: true, acao: function () { descobrir(); botao.focus(); conferirAba(); } }]);
         });
     }
+
+    window.SaxEmpresa.trocar = trocar;
 
     botao.addEventListener("click", function () { if (painel.hidden) abrirPainel(); else fecharPainel(true); });
     busca.addEventListener("input", function () { if (empresas) desenhar(); });

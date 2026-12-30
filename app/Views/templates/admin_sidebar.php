@@ -753,6 +753,8 @@
 						['Importação e antecipação (RS)', 'fa-ship', 'accounting/icms_rs', '1068.01', 'Accounting\Icms_rs'],
 					]],
 					['Contador', 'fa-comments', [
+						// Só para o contador que entra pela conta Xkey e atende mais de uma empresa: para os demais não há o que mostrar
+						...(\App\Libraries\PainelEscritorio::disponivel() ? [['Painel do escritório', 'fa-th-list', 'accounting/office_panel', '', 'Accounting\Office_panel']] : []),
 						['Pendências com o contador', 'fa-comments', 'accounting/accountant_requests', '1077.01', 'Accounting\Accountant_requests'],
 						['Documentos com o contador', 'fa-folder-open', 'accounting/accountant_documents', '1077.01', 'Accounting\Accountant_documents'],
 					]],

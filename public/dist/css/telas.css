@@ -57,6 +57,11 @@
 /* Conteúdo das células: título em destaque + linha secundária; números alinhados */
 .grid-titulo { font-weight: 600; color: #111827; line-height: 1.25; }
 .grid-subtitulo { font-size: .8rem; color: #6b7280; line-height: 1.25; }
+/* Grid com muitas colunas de situação (Painel do escritório): o texto quebra em vez de empurrar as outras para o "+" */
+.grid-celula-curta { max-width: 6.3rem; white-space: normal; }
+.grid-celula-media { max-width: 10.5rem; white-space: normal; }
+table.dataTable > tbody > tr.child .grid-celula-curta, table.dataTable > tbody > tr.child .grid-celula-media { max-width: none; }
+@media (max-width: 767.98px) { .grid-celula-media { max-width: none; } }
 .grid-numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Rodapé da grid: alinhamento perfeito do seletor de registros por página com o texto informativo e paginação */
