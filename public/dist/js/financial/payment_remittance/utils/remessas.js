@@ -16,7 +16,7 @@ function seloRetorno(r) {
         [r.agendados, "agendado", "agendados", "primary"], [r.pagos, "pago", "pagos", "success"],
         [r.recusados, "recusado", "recusados", "danger"], [r.cancelados, "cancelado", "cancelados", "secondary"],
     ].filter(([n]) => Number(n) > 0);
-    if (!partes.length) return `<span class="grid-subtitulo">${["E", "L"].includes(r.situacao) ? "aguardando o retorno" : "—"}</span>`;
+    if (!partes.length) return `<span class="grid-subtitulo">${["E", "L"].includes(r.situacao) ? (r.canal_api ? "aguardando o banco" : "aguardando o retorno") : "—"}</span>`;
     return `<div class="pr-retorno">${partes.map(([n, um, varios, cor]) => `<span class="badge badge-${cor}">${plural(n, um, varios)}</span>`).join("")}</div>`;
 }
 
@@ -27,7 +27,7 @@ const DESENHOS = {
         if (c.coluna !== "gerada_em") return texto ? `<span class="grid-numero">${texto}</span>` : '<span class="grid-subtitulo">—</span>';
         return `<div class="grid-numero text-nowrap">${texto}</div><div class="grid-subtitulo">${escapar(r.gerada_por_nome || "")}</div>`;
     },
-    arquivo: (r) => `<div class="grid-titulo">${escapar(r.nome_arquivo || `Remessa ${r.id}`)}</div><div class="grid-subtitulo">nº ${escapar(r.nsa)} · convênio ${escapar(r.convenio || "")}</div>`,
+    arquivo: (r) => `<div class="grid-titulo">${escapar(r.nome_arquivo || `Remessa ${r.id}`)}</div><div class="grid-subtitulo">${r.canal_api ? "enviada pela API do banco" : `${r.nsa ? `nº ${escapar(r.nsa)} · ` : ""}convênio ${escapar(r.convenio || "")}`}</div>`,
     tipo_remessa: (r) => seloTipo(r.tipo),
     retorno: (r) => seloRetorno(r),
     situacao_remessa: (r) => seloRemessa(r.situacao, r.situacao_nome),
@@ -132,7 +132,16 @@ export function desenharRemessa(r) {
     const titulo = escapar(r.nome_arquivo || `Remessa ${r.id}`);
     const subtitulo = `${escapar(r.conta_nome || "")} · ${seloTipo(r.tipo)} ${seloRemessa(r.situacao, r.situacao_nome)}`;
     const quem = (data, nome) => (data ? `${dataHora(data)}${nome ? ` · ${escapar(nome)}` : ""}` : "");
-    const proximo = {
+    const conferir = itens.filter((i) => i.andamento === "CONFERIR").length;
+    const assinatura = itens.filter((i) => i.andamento === "ASSINATURA").length;
+    const naFila = itens.filter((i) => i.andamento === "AGUARDA_DIA").length;
+    const passosApi = {
+        G: "Confira os pagamentos e libere o lote: eles vão direto ao Sicoob.",
+        L: "Lote liberado. O envio ao Sicoob é automático no dia de cada pagamento; use \"Enviar agora\" para não esperar.",
+        E: "Enviada ao Sicoob. A situação é consultada sozinha a cada 10 minutos.",
+        R: "Os pagos já foram baixados na conta do convênio; os recusados voltam para \"Títulos a enviar\".",
+    };
+    const proximo = (r.canal_api && passosApi[r.situacao]) || {
         G: "Confira os pagamentos e libere o lote para baixar o arquivo.",
         L: "Baixe o arquivo e envie pelo Internet Banking do Sicredi.",
         E: "Arquivo enviado: importe o retorno do banco quando ele estiver disponível.",
@@ -141,6 +150,9 @@ export function desenharRemessa(r) {
     }[r.situacao] || "";
     const corpo = `
         ${proximo ? `<div class="alert alert-light border small mt-2 mb-0">${proximo}</div>` : ""}
+        ${conferir ? `<div class="alert alert-light border border-danger small mt-2 mb-0"><strong class="text-danger">${plural(conferir, "pagamento sem resposta do banco", "pagamentos sem resposta do banco")}.</strong> Use "Consultar o banco"; se continuar, confira o extrato e clique em "Conferir".</div>` : ""}
+        ${assinatura ? `<div class="alert alert-light border border-warning small mt-2 mb-0"><strong>${plural(assinatura, "pagamento espera", "pagamentos esperam")} a assinatura</strong> do responsável no aplicativo do Sicoob. Sem ela, o banco não paga.</div>` : ""}
+        ${naFila && r.situacao !== "G" ? `<div class="alert alert-light border small mt-2 mb-0">${plural(naFila, "pagamento está", "pagamentos estão")} na fila: PIX e transferência entre contas do Sicoob saem só no dia do pagamento.</div>` : ""}
         <section class="pd-secao">
             <h3>Resumo</h3>
             <div class="pd-indicadores">
@@ -153,8 +165,8 @@ export function desenharRemessa(r) {
         </section>
         <section class="pd-secao">
             <h3>Remessa</h3>
-            ${linha("Arquivo", `${escapar(r.nome_arquivo || "")} · nº ${escapar(r.nsa)}`)}
-            ${linha("Convênio", `${escapar(r.convenio || "")} · ${escapar(r.conta_nome || "")}`)}
+            ${r.canal_api ? linha("Envio", "pela API do banco, sem arquivo") : linha("Arquivo", `${escapar(r.nome_arquivo || "")}${r.nsa ? ` · nº ${escapar(r.nsa)}` : ""}`)}
+            ${linha(r.canal_api ? "Conta" : "Convênio", `${r.canal_api ? "" : `${escapar(r.convenio || "")} · `}${escapar(r.conta_nome || "")}`)}
             ${linha("Gerada", quem(r.gerada_em, r.gerada_por_nome))}
             ${linha("Liberada", quem(r.liberada_em, r.liberada_por_nome))}
             ${linha("Enviada", quem(r.enviada_em, r.enviada_por_nome))}
